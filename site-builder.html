@@ -6623,15 +6623,16 @@ ${bleedBackgroundCSS('desktop')}
   const active=document.documentElement.dataset.msbActive||'desktop';
   const base=({desktop:1000,tablet:720,tabletLandscape:1024,mobile:390})[active]||1000;
   const zoom=Math.max(.2,Math.min(5,Number(window.__msbBrowserZoom?.())||1));
-  // Publish at native CSS layout size. Let the browser's page zoom enlarge
-  // the page instead of counteracting it with width-to-viewport auto-scaling:
-  // a 1000px authored canvas must not become 1700px at 100%, only to shrink
-  // back to 1000px at 110%. The independent bleed layer still covers the
-  // full viewport (background-size:cover).
-  // The browser-zoom-aware profile resolver chooses tablet/mobile layouts
-  // when the viewport becomes narrower; only shrink additionally when the
-  // selected authored layout is wider than the available CSS viewport.
-  const ratio=Math.max(.1,Math.min(1,w/base));
+  // Preserve the authored site's original fill-to-width display at normal
+  // desktop zoom.  A previous native-size change (ratio<=1) made every page
+  // much smaller at 100% and zoom-out.  On zoomed desktop, keep the painted
+  // content fitted to the visible viewport; do not drop abruptly from
+  // e.g. 1.7 at 100% to 1.0 at 110%.  On tablet/mobile profiles retain their
+  // original native-size zoom behavior, to avoid stretching those layouts.
+  // This does not try to override the device-profile switch.
+  const ratio=Math.max(.1,zoom>1.03
+    ?(active==='desktop'?w/base:Math.min(1,w/base))
+    :w*zoom/base);
   // A CSS zoom reflows text differently in Safari/WebKit and Chromium.
   // Transform scales the *painted* canvas but preserves the authored CSS
   // widths and therefore its line breaks. Reserve the scaled flow height.
