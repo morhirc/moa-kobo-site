@@ -2890,7 +2890,7 @@ html[data-msb-active="mobile"] .msb-carousel{--msb-car-visible:var(--msb-car-mob
      const selectHeight=clamp(num(st.choiceSelectHeight,40),32,100);
      const labelGap=clamp(num(st.choiceLabelGap,8),0,50);
      const rootStyle=`width:100%;height:100%;box-sizing:border-box;padding:9px 12px;overflow:auto;white-space:normal;font-family:${t.fontFamily};font-size:${Math.max(11,t.fontSize)}px;color:${validColor(t.color)};line-height:1.55;${choiceLayout==='free'?'display:flex;flex-direction:column;':''}`;
-     const head=`<div id="${attr(id)}" style="font-weight:700;margin-bottom:${labelGap}px;overflow-wrap:anywhere">${htmlEscape(label)}${required&&displayValue(e,'hideRequiredBadge',dev)!==true?'<span style="color:#bf2645;font-size:.78em;margin-left:.65em">必須</span>':''}</div>`;
+     const head=`<div id="${attr(id)}" style="font-weight:700;margin-bottom:${labelGap}px;overflow-wrap:anywhere">${htmlEscape(label)}${required&&displayValue(e,'hideRequiredBadge',dev)!==true?'<span style="white-space:nowrap;display:inline-block;color:#bf2645;font-size:.78em;margin-left:.65em">必須</span>':''}</div>`;
      const disabled=editor?' disabled':'';
      const owner=editor?'':` form="${attr(autofillOwnerId(dev))}"`;
      const choiceTextStyle=`color:${textColor};font-size:${fontSize}px;line-height:${lineHeight};letter-spacing:${letterSpacing}px;font-weight:${st.choiceOptionBold?'700':'400'};`;
@@ -2969,7 +2969,7 @@ html[data-msb-active="mobile"] .msb-carousel{--msb-car-visible:var(--msb-car-mob
      const padding=st.choiceFieldPadding==null?14:clamp(num(st.choiceFieldPadding),0,36);
      const placeholderColor=validColor(st.formPlaceholderColor||'#b8bbc2');
      const showLabel=displayValue(e,'formShowLabel',dev)===true;
-     const head=showLabel?`<label for="${attr(inputId)}" style="font-weight:700;color:${validColor(t.color)};font-size:${Math.max(11,t.fontSize)}px;margin-bottom:${clamp(num(st.choiceLabelGap,8),0,50)}px">${htmlEscape(label)}${e.formRequired&&displayValue(e,'hideRequiredBadge',dev)!==true?'<span style="color:#bf2645;font-size:.78em;margin-left:.65em">必須</span>':''}</label>`
+     const head=showLabel?`<label for="${attr(inputId)}" style="font-weight:700;color:${validColor(t.color)};font-size:${Math.max(11,t.fontSize)}px;margin-bottom:${clamp(num(st.choiceLabelGap,8),0,50)}px">${htmlEscape(label)}${e.formRequired&&displayValue(e,'hideRequiredBadge',dev)!==true?'<span style="white-space:nowrap;display:inline-block;color:#bf2645;font-size:.78em;margin-left:.65em">必須</span>':''}</label>`
        // Real associated label helps browser recognition without changing the
        // author's design when the visible label is deliberately disabled.
        :`<label for="${attr(inputId)}" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">${htmlEscape(label)}</label>`;
@@ -6186,7 +6186,7 @@ if(new URLSearchParams(location.search).get('msb_diag')==='1'){
     // Keep the physical iPad orientation path below untouched.
     if(!touch && pageZoom>1.03){
       if(w<720)return 'mobile';
-      if(w<1000)return 'tablet';
+      if(w<Math.max(1200,w*pageZoom*.8))return 'tablet';
       return 'desktop';
     }
     if(w<=520&&!fullTablet)return 'mobile';
@@ -6274,7 +6274,7 @@ if(new URLSearchParams(location.search).get('msb_diag')==='1'){
         const naturalWidth=Math.max(measure.scrollWidth,measure.offsetWidth);
         measure.remove();
         const fit=(e.width-4)/Math.max(naturalWidth,1);
-        if(fit<1&&fit>=.75)text.style.fontSize=(baseSize*fit-.25).toFixed(2)+'px';
+        if(canvas.dataset.msbFluid!=='true'&&fit<1&&fit>=.75)text.style.fontSize=(baseSize*fit-.25).toFixed(2)+'px';
       }
       const probe=text.cloneNode(true);
       probe.style.cssText+=';position:absolute!important;left:0!important;top:0!important;'+
@@ -6434,7 +6434,7 @@ if(new URLSearchParams(location.search).get('msb_diag')==='1'){
    };
    const H=codePage?hybridHeight(p,'desktop'):pageHeight('desktop',p),T=codePage?hybridHeight(p,'tablet'):pageHeight('tablet',p),L=codePage?hybridHeight(p,'tabletLandscape'):pageHeight('tabletLandscape',p),M=codePage?hybridHeight(p,'mobile'):pageHeight('mobile',p);
    const googleFonts=getGoogleFontUrl([{...p,elements:[...p.elements,...REGION_KEYS.flatMap(key=>regionPartList(p,key))]}]);
-   return `<!doctype html>\n<html lang="ja">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n${MSB_PUBLIC_PROFILE_BOOT}\n<title>${h(seoPageTitle(p))}</title>\n${seoPageDescription(p)?`<meta name="description" content="${attr(seoPageDescription(p))}">\n`:''}${seoCanonical(p)?`<link rel="canonical" href="${attr(seoCanonical(p))}">\n`:''}${faviconLink()}\n${googleFonts?`<link rel="stylesheet" href="${attr(googleFonts)}">\n`:''}<style>\n*{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}#page-top,.item[id^="anchor-part-"],.bg-band[id^="anchor-section-"]{scroll-margin-top:${showHeader&&headerPosition(hd)!=='normal'?clamp(num(hd.height,62),36,160)+12:12}px}body{margin:0;background:#e9eef4;font-family:${unifiedTextFont()?'"Noto Sans JP",Meiryo,sans-serif':'-apple-system,BlinkMacSystemFont,"Segoe UI",Meiryo,sans-serif'};color:#202936}main{width:100%;max-width:1000px;min-height:${H}px;position:relative;background-color:${attr(p.background||'#ffffff')};${bgCSS}margin:0 auto;overflow:hidden}.bg-band{position:absolute;left:0;width:100%;z-index:0;pointer-events:none}${bandStyles}.item{position:absolute;z-index:2;overflow:visible;overflow-wrap:anywhere}.item-body{display:block;width:100%;height:100%;overflow:hidden;text-decoration:none;color:inherit;transition:transform .18s ease,box-shadow .18s ease}.linked{cursor:pointer}.linked:focus-visible{outline:3px solid #2679dc;outline-offset:2px}.txt{display:block;width:100%;height:100%;white-space:pre-wrap;overflow-wrap:anywhere;-webkit-text-size-adjust:100%;text-size-adjust:100%}.view-tablet,.view-tabletLandscape,.view-mobile{display:none!important}.btn{display:flex;align-items:center;justify-content:center;padding:6px 12px;text-align:center}.shape{display:block;width:100%;height:100%}.shape.has-caption{display:flex;flex-direction:column;justify-content:center;white-space:pre-wrap;overflow-wrap:anywhere}.shape.has-caption>.shape-caption{display:block;width:100%;min-width:0}.line{display:block;border-top:2px solid;margin-top:7px} .item img,.item iframe,.item video{display:block;width:100%;height:100%;object-fit:cover;border:0} .item iframe[title="HTML埋め込み"]{zoom:var(--msb-embedded-inv-zoom,1)}.embed-wrap{display:flex;flex-direction:column;width:100%;height:100%;background:#fff;overflow:hidden}.embed-wrap iframe{display:block;width:100%;min-height:0;flex:1;border:0}.embed-open{display:block;flex:none;text-align:center;font-size:13px;line-height:1.4;padding:9px 5px;color:#125db1;background:#eef5fd;text-decoration:underline;word-break:break-word}.embed-open:focus-visible{outline:2px solid #2679dc;outline-offset:-2px}.embed-missing{height:100%;display:flex;align-items:center;justify-content:center;color:#697b92;background:#eff3f9;border:2px dashed #bbc9d9;font-size:14px}.video-empty{display:flex;align-items:center;justify-content:center;width:100%;height:100%;color:#fff;background:#19283e}.lift:hover .item-body{transform:translateY(-5px);box-shadow:0 12px 26px #152b463d}.hover-bubble{position:absolute;z-index:50;left:50%;top:calc(100% + 9px);transform:translateX(-50%);width:max-content;max-width:260px;min-width:100px;background:#223249;color:#fff;padding:9px 12px;font-size:12px;line-height:1.55;border-radius:7px;box-shadow:0 6px 16px #101a2b3d;white-space:pre-wrap;overflow-wrap:anywhere;pointer-events:none;opacity:0;transition:opacity .15s ease}.item:hover .hover-bubble,.item:focus-within .hover-bubble{opacity:1}\n${devBandCSS('desktop')}\n${devCSS('desktop')}\n/* v1.22: device profiles follow the orientation chosen by the shared resolver. */
+   return `<!doctype html>\n<html lang="ja">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n${MSB_PUBLIC_PROFILE_BOOT}\n<title>${h(seoPageTitle(p))}</title>\n${seoPageDescription(p)?`<meta name="description" content="${attr(seoPageDescription(p))}">\n`:''}${seoCanonical(p)?`<link rel="canonical" href="${attr(seoCanonical(p))}">\n`:''}${faviconLink()}\n${googleFonts?`<link rel="stylesheet" href="${attr(googleFonts)}">\n`:''}<style>\n*{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}#page-top,.item[id^="anchor-part-"],.bg-band[id^="anchor-section-"]{scroll-margin-top:${showHeader&&headerPosition(hd)!=='normal'?clamp(num(hd.height,62),36,160)+12:12}px}body{margin:0;background:#e9eef4;font-family:${unifiedTextFont()?'"Noto Sans JP",Meiryo,sans-serif':'-apple-system,BlinkMacSystemFont,"Segoe UI",Meiryo,sans-serif'};color:#202936}main{width:100%;max-width:1000px;min-height:${H}px;position:relative;background-color:${attr(p.background||'#ffffff')};${bgCSS}margin:0 auto;overflow:hidden}.bg-band{position:absolute;left:0;width:100%;z-index:0;pointer-events:none}${bandStyles}.item{position:absolute;z-index:2;overflow:visible;overflow-wrap:anywhere}.item-body{display:block;width:100%;height:100%;overflow:hidden;text-decoration:none;color:inherit;transition:transform .18s ease,box-shadow .18s ease}.linked{cursor:pointer}.linked:focus-visible{outline:3px solid #2679dc;outline-offset:2px}.txt{display:block;width:100%;height:100%;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;-webkit-text-size-adjust:100%;text-size-adjust:100%}.view-tablet,.view-tabletLandscape,.view-mobile{display:none!important}.btn{display:flex;align-items:center;justify-content:center;padding:6px 12px;text-align:center}.shape{display:block;width:100%;height:100%}.shape.has-caption{display:flex;flex-direction:column;justify-content:center;white-space:pre-wrap;overflow-wrap:anywhere}.shape.has-caption>.shape-caption{display:block;width:100%;min-width:0}.line{display:block;border-top:2px solid;margin-top:7px} .item img,.item iframe,.item video{display:block;width:100%;height:100%;object-fit:cover;border:0} .item iframe[title="HTML埋め込み"]{zoom:var(--msb-embedded-inv-zoom,1)}.embed-wrap{display:flex;flex-direction:column;width:100%;height:100%;background:#fff;overflow:hidden}.embed-wrap iframe{display:block;width:100%;min-height:0;flex:1;border:0}.embed-open{display:block;flex:none;text-align:center;font-size:13px;line-height:1.4;padding:9px 5px;color:#125db1;background:#eef5fd;text-decoration:underline;word-break:break-word}.embed-open:focus-visible{outline:2px solid #2679dc;outline-offset:-2px}.embed-missing{height:100%;display:flex;align-items:center;justify-content:center;color:#697b92;background:#eff3f9;border:2px dashed #bbc9d9;font-size:14px}.video-empty{display:flex;align-items:center;justify-content:center;width:100%;height:100%;color:#fff;background:#19283e}.lift:hover .item-body{transform:translateY(-5px);box-shadow:0 12px 26px #152b463d}.hover-bubble{position:absolute;z-index:50;left:50%;top:calc(100% + 9px);transform:translateX(-50%);width:max-content;max-width:260px;min-width:100px;background:#223249;color:#fff;padding:9px 12px;font-size:12px;line-height:1.55;border-radius:7px;box-shadow:0 6px 16px #101a2b3d;white-space:pre-wrap;overflow-wrap:anywhere;pointer-events:none;opacity:0;transition:opacity .15s ease}.item:hover .hover-bubble,.item:focus-within .hover-bubble{opacity:1}\n${devBandCSS('desktop')}\n${devCSS('desktop')}\n/* v1.22: device profiles follow the orientation chosen by the shared resolver. */
 </style><style data-msb-profile="tablet" media="not all">
 .view-desktop{display:none!important}.view-tablet{display:block!important}.view-tablet.btn{display:flex!important}main{max-width:720px;min-height:${T}px}
 ${devBandCSS('tablet')}
@@ -6623,29 +6623,66 @@ ${bleedBackgroundCSS('desktop')}
   const active=document.documentElement.dataset.msbActive||'desktop';
   const base=({desktop:1000,tablet:720,tabletLandscape:1024,mobile:390})[active]||1000;
   const zoom=Math.max(.2,Math.min(5,Number(window.__msbBrowserZoom?.())||1));
-  // Preserve the authored site's original fill-to-width display at normal
-  // desktop zoom.  A previous native-size change (ratio<=1) made every page
-  // much smaller at 100% and zoom-out.  On zoomed desktop, keep the painted
-  // content fitted to the visible viewport; do not drop abruptly from
-  // e.g. 1.7 at 100% to 1.0 at 110%.  On tablet/mobile profiles retain their
-  // original native-size zoom behavior, to avoid stretching those layouts.
-  // This does not try to override the device-profile switch.
-  const ratio=Math.max(.1,zoom>1.03
-    ?(active==='desktop'?w/base:Math.min(1,w/base))
-    :w*zoom/base);
-  // A CSS zoom reflows text differently in Safari/WebKit and Chromium.
-  // Transform scales the *painted* canvas but preserves the authored CSS
-  // widths and therefore its line breaks. Reserve the scaled flow height.
+  // Responsive optical scaling v2: At 100% retain the published site's
+  // original edge-to-edge size.  At higher browser zoom, keep the *vertical*
+  // scale and text sizes growing. Reduce only the horizontal geometry when
+  // necessary. This is materially different from fit-to-width scale(), which
+  // cancels browser zoom and makes 100%-150% look identical.
+  // Real tablets / mobile devices retain their previous independent layouts.
+  const desktopZoom=zoom>1.03 &&
+    !(matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>1) &&
+    window.self===window.top;
+  const baseAt100=Math.max(240,w*zoom);
+  // All three layouts use a scale derived from the SAME unzoomed window.
+  // 100% => 1x, tablet => .9x, mobile => .8x relative to the desktop
+  // optical size. This avoids the jarring size drops at 125/150/250%.
+  const desktopScale=baseAt100/1000;
+  // Optical continuity when zoom crosses the tablet -> mobile profile.
+  // Authored mobile typography is generally ~80% of the tablet font size.
+  // A separate .8 multiplier used to shrink it again, making 250% visually
+  // smaller than 200% even though the user zoomed in. Compensate for that
+  // profile change instead of scaling all layouts down indiscriminately.
+  // Beyond 250%, ease the compensation as the CSS viewport becomes narrower,
+  // preventing text from being forced into an excessively thin canvas.
+  const mobileOpticalScale=Math.max(.90,1.10-.08*Math.max(0,zoom-2.5));
+  const targetScale=desktopScale*(active==='desktop'?1:
+    active==='tablet'||active==='tabletLandscape'?.9:mobileOpticalScale);
+  const ratio=desktopZoom?targetScale:Math.max(.1,w*zoom/base);
+  // Fitting the page by reducing only X positions/sizes preserves legible
+  // font sizes and images' aspect ratios (images crop with object-fit:cover).
+  // Allow horizontal overflow only at extremely cramped widths.
+  const compressedWidth=desktopZoom?Math.min(base,w/ratio):base;
+  const xFactor=compressedWidth/base;
+  const parts=[...site.querySelectorAll(':scope > .item')];
+  for(const item of parts){
+    item.style.removeProperty('left');
+    item.style.removeProperty('width');
+  }
+  // Reset the authored canvas before reading its per-device geometry.
+  site.style.removeProperty('width');
+  const positions=desktopZoom?parts.map(item=>({
+    item,left:item.offsetLeft,width:item.offsetWidth,
+    visible:getComputedStyle(item).display!=='none'
+  })):[];
+  if(desktopZoom){
+    site.style.setProperty('width',compressedWidth+'px','important');
+    for(const pos of positions){
+      if(!pos.visible)continue;
+      pos.item.style.setProperty('left',Math.round(pos.left*xFactor*100)/100+'px','important');
+      const isText=!!pos.item.querySelector('.txt,.shape-caption');
+      const wanted=isText?pos.width:pos.width*xFactor;
+      const allowed=Math.max(36,compressedWidth-pos.left*xFactor-5);
+      pos.item.style.setProperty('width',Math.max(1,Math.round(Math.min(wanted,allowed)*100)/100)+'px','important');
+    }
+  }
   site.style.zoom='1';
-  // transform:scale() does not participate in CSS centering. Reserve the
-  // actual painted width and center that width, rather than the unscaled box.
-  // This is particularly important when Chrome is zoomed out to 25%-75%.
-  const paintedWidth=base*ratio;
+  const paintedWidth=compressedWidth*ratio;
   site.style.marginLeft=Math.max(0,(w-paintedWidth)/2)+'px';
   site.style.marginRight='0';
   site.style.transformOrigin='top left';
   site.style.transform='scale('+ratio+')';
   site.dataset.msbScale=String(ratio);
+  site.dataset.msbFluid=desktopZoom?'true':'false';
   site.style.setProperty('--msb-embedded-inv-zoom','1');
   site.style.marginBottom=((ratio-1)*site.offsetHeight)+'px';
   // Full-bleed sections must cover the available viewport at every browser
