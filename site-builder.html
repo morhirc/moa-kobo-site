@@ -6325,6 +6325,77 @@ if(new URLSearchParams(location.search).get('msb_diag')==='1'){
       if(s.delta)s.band.style.height=(s.height+s.delta)+'px';
     }
     if(pushed)canvas.style.setProperty('min-height',(initialHeight+pushed)+'px','important');
+    // Extreme browser zoom safety net. Normal zoom and physical mobile/iPad
+    // layouts are deliberately unchanged. At 400%+ the authored mobile
+    // columns are very narrow, and two independent text parts can intersect
+    // across a section boundary after line wrapping. Move the lower content
+    // and its section boundary together instead of compressing its font.
+    const pageZoom=Number(window.__msbBrowserZoom?.())||1;
+    if(pageZoom>=3.75&&canvas.dataset.msbFluid==='true'){
+      const content=entries.filter(e=>e.visible&&
+        ['heading','text','button'].includes(e.item.getAttribute('aria-label')||'')&&
+        e.item.textContent.trim()).sort((a,b)=>a.item.offsetTop-b.item.offsetTop);
+      const liveBands=sections.filter(s=>getComputedStyle(s.band).display!=='none');
+      const sourceOrder=new Map(entries.map((entry,index)=>[entry.item,index]));
+      const bandIndex=top=>{
+        let index=-1;
+        for(let i=0;i<liveBands.length;i++){
+          if(liveBands[i].band.offsetTop<=top+1)index=i;
+          else break;
+        }
+        return index;
+      };
+      // New rows can emerge when a wrapped neighbour has moved. Re-scan a
+      // small bounded number of times so those same-row collisions settle.
+      for(let pass=0;pass<3;pass++){
+      content.sort((a,b)=>a.item.offsetTop-b.item.offsetTop||
+        sourceOrder.get(a.item)-sourceOrder.get(b.item));
+      let adjusted=0;
+      for(let i=1;i<content.length;i++){
+        const current=content[i],el=current.item,top=el.offsetTop;
+        const left=el.offsetLeft,right=left+el.offsetWidth;
+        let required=0,blocker=null;
+        for(let j=0;j<i;j++){
+          const preceding=content[j],other=preceding.item;
+          if(other.offsetTop>top)continue;
+          const overlapWidth=Math.min(right,other.offsetLeft+other.offsetWidth)-
+            Math.max(left,other.offsetLeft);
+          if(overlapWidth<=Math.max(2,Math.min(el.offsetWidth,other.offsetWidth)*.08))continue;
+          const encroachment=other.offsetTop+other.offsetHeight-top;
+          if(encroachment>4&&encroachment>required){
+            required=encroachment;blocker=other;
+          }
+        }
+        if(!blocker||required<=0)continue;
+        const delta=Math.ceil(required+8);
+        const currentBand=bandIndex(top),previousBand=bandIndex(blocker.offsetTop);
+        // Anything below this row moves together, including form fields and
+        // decorative parts; only the relevant background band gets taller.
+        for(const e of entries){
+          const y=e.item.offsetTop;
+          // Keep the earlier cell of a wrapped row in place. Only the later
+          // cell and subsequent content flow down to the next visual row.
+          if(e.visible&&(y>top+1||(Math.abs(y-top)<=1&&
+              sourceOrder.get(e.item)>=sourceOrder.get(el)))){
+            e.item.style.top=(y+delta)+'px';
+          }
+        }
+        if(currentBand>=0){
+          const expansionBand=currentBand>previousBand&&currentBand>0?
+            currentBand-1:currentBand;
+          const expanded=liveBands[expansionBand].band;
+          expanded.style.height=(expanded.offsetHeight+delta)+'px';
+          for(let j=expansionBand+1;j<liveBands.length;j++){
+            const band=liveBands[j].band;
+            band.style.top=(band.offsetTop+delta)+'px';
+          }
+        }
+        canvas.style.setProperty('min-height',(canvas.offsetHeight+delta)+'px','important');
+        adjusted++;
+      }
+      if(!adjusted)break;
+      }
+    }
     window.dispatchEvent(new Event('msb:layoutchange'));
   }
   function schedule(){if(!queued)queued=requestAnimationFrame(run)}
