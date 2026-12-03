@@ -1292,6 +1292,29 @@ html[data-msb-active="mobile"] .msb-carousel{--msb-car-visible:var(--msb-car-mob
 #siteSettingsPanel .msb-url-more{border-top:1px solid #e1e7ef;margin-top:14px;padding-top:6px}
 #siteSettingsPanel .msb-url-more>summary{cursor:pointer;padding:10px 3px;font-weight:700;color:#37526e;list-style:revert}
 #siteSettingsPanel .msb-url-more[open]{padding-bottom:12px}
+
+/* Publish v1: target, scope, review and status; advanced operations collapsed. */
+#siteSettingsPanel .msb-existing-rows{display:grid;gap:7px;max-height:230px;overflow-y:auto;padding:7px 2px}
+#siteSettingsPanel .msb-existing-row{display:flex;gap:10px;align-items:center;padding:8px 9px;border:1px solid #d9e3ef;border-radius:7px;cursor:pointer;background:#fff;font-size:13px}
+#siteSettingsPanel .msb-existing-row input{width:17px;height:17px;accent-color:#2473d3;flex-shrink:0}
+#siteSettingsPanel .msb-existing-note{color:#566778;font-size:12px;line-height:1.55;margin:8px 0}
+#siteSettingsPanel .msb-existing-file{display:none}
+#siteSettingsPanel .msb-existing-upload{margin:8px 0}
+#siteSettingsPanel .msb-existing-methods{padding:8px 0 2px;display:grid;gap:9px}
+#siteSettingsPanel .msb-existing-methods details{border:0;padding:0;margin:0}
+#siteSettingsPanel .msb-existing-methods details summary{font-weight:700}
+#siteSettingsPanel .msb-existing-methods .small-btn{margin-top:8px}
+
+#siteSettingsPanel .msb-publish-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:8px 0 16px}
+#siteSettingsPanel .msb-publish-scope{grid-template-columns:repeat(2,minmax(0,1fr))}
+#siteSettingsPanel .msb-publish-choices button{min-width:0;border:1px solid #c4d2e3;border-radius:8px;background:#f5f8fc;color:#42546c;padding:11px 3px;font-size:12px;font-weight:750;cursor:pointer}
+#siteSettingsPanel .msb-publish-choices button[aria-pressed="true"]{border-color:#347bd2;background:#e5f1ff;color:#135698}
+#siteSettingsPanel .msb-publish-stat{padding:12px;margin:8px 0 16px;border:1px solid #d8e3f0;background:#f4f8fc;border-radius:8px;display:flex;gap:8px;align-items:center;justify-content:space-between;color:#31465e;font-size:13px}
+#siteSettingsPanel .msb-publish-stat strong{color:#1d538c;font-size:15px}
+#siteSettingsPanel .msb-publish-preview{font-size:12px;line-height:1.7;max-height:210px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#f9fbfe;padding:9px;border:1px solid #e2e8f3;border-radius:6px}
+#siteSettingsPanel .msb-publish-warning{font-size:12px;padding:9px 10px;background:#fff6e7;color:#6c4515;border:1px solid #ead5a9;border-radius:7px;margin:10px 0}
+#siteSettingsPanel .msb-publish-finish{font-weight:700}
+#siteSettingsPanel .msb-publish-choices button:focus-visible{outline:2px solid #2876db;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -1956,7 +1979,7 @@ html[data-msb-active="mobile"] .msb-carousel{--msb-car-visible:var(--msb-car-mob
  const pagePublicPath=p=>p?.slug==='index'?'':(pageUrlStyle(p)==='folder'?pageSlug(p)+'/':pageSlug(p)+'.html');
  // All SiteBuilder-managed links are relative to the current exported HTML page.
  // Folder pages live one level deeper, so they need ../ when linking to site root.
- const pageHref=(target,source)=>((source&&pageUrlStyle(source)==='folder'&&source.slug!=='index')?'../':'')+(pagePublicPath(target)||'./');
+ const pageHref=(target,source)=>{const prefix=(source&&pageUrlStyle(source)==='folder'&&source.slug!=='index')?'../':'';const pathname=pagePublicPath(target);return pathname?prefix+pathname:(prefix||'./')};
  const pagePublicUrl=(p,root=seoSiteRoot())=>root?new URL(pagePublicPath(p),root).href:'';
  function normalSiteLink(raw,source){
    const v=String(raw||'').trim();
@@ -6071,6 +6094,27 @@ html[data-msb-active="mobile"] .msb-carousel{--msb-car-visible:var(--msb-car-mob
    if(typeof project.header?.extraLinks==='string')project.header.extraLinks=rowLinks(project.header.extraLinks);
    return updates;
  }
+ // Preserve redirects for renamed URLs that were explicitly marked as published.
+ // For a page not yet published, no redirect is generated.
+ function rememberPublishedPageUrl(p,oldFile){
+   const baseline=publishedBaseline(),root=seoSiteRoot();
+   // 現在公開中のMOA工房のページIDと従来のURL。
+   // 公開済み確認のない新規ページでは、旧URLを自動登録しません。
+   const moaKnownFiles={
+     'e4e37rr0h':'index.html',
+     'efbmyvk1e':'pricing.html',
+     'eqhkgjni1':'contact.html',
+     'e1v7yorom':'q-a.html',
+     'exzxplgjn':'onsite-support.html'
+   };
+   const knownMOA=ghSiteMatches()&&moaKnownFiles[p?.id]===oldFile;
+   if((!baseline?.files?.[oldFile]&&!knownMOA)||!root)return;
+   const oldUrl=new URL(oldFile,root).href;
+   const exists=[p.legacyUrl,...(Array.isArray(p.legacyUrls)?p.legacyUrls:[])].filter(Boolean);
+   if(exists.includes(oldUrl))return;
+   if(!p.legacyUrl)p.legacyUrl=oldUrl;
+   else p.legacyUrls=[...new Set([...(Array.isArray(p.legacyUrls)?p.legacyUrls:[]),oldUrl])];
+ }
  function setPageFilename(p,raw){
    if(!p)return false;
    if(p.slug==='index')return false;
@@ -6080,6 +6124,7 @@ html[data-msb-active="mobile"] .msb-carousel{--msb-car-visible:var(--msb-car-mob
    const slug=urlSlugName(value);
    if(project.pages.some(q=>q!==p&&urlSlugName(q.slug)===slug)){alert('そのURL名は別のページが使用しています。');return false;}
    if(slug==='sitemap'&&pageUrlStyle(p)==='html'){alert('sitemap.html はサイトマップが使用します。');return false;}
+   if(old!==(pageUrlStyle(p)==='folder'?slug+'/index.html':slug+'.html'))rememberPublishedPageUrl(p,old);
    p.slug=slug;
    const moved=rewriteKnownPageLinks(old,pageFile(p));
    if(old!==pageFile(p))notify('URLを変更しました。内部リンク '+moved+' 件を更新しました。');
@@ -6088,21 +6133,24 @@ html[data-msb-active="mobile"] .msb-carousel{--msb-car-visible:var(--msb-car-mob
  function setPageUrlStyle(p,style){
    if(!p||p.slug==='index')return;
    if(style==='html'&&urlSlugName(p.slug)==='sitemap'){alert('sitemap.html はサイトマップが使用します。');return;}
-   const old=pageFile(p);p.urlStyle=style==='folder'?'folder':'html';
+   const old=pageFile(p);if(pageUrlStyle(p)!==(style==='folder'?'folder':'html'))rememberPublishedPageUrl(p,old);p.urlStyle=style==='folder'?'folder':'html';
    const moved=rewriteKnownPageLinks(old,pageFile(p));
    if(old!==pageFile(p))notify('URL形式を変更しました。内部リンク '+moved+' 件を更新しました。');
  }
  function redirectRows(){
    const root=migrationRoot();if(!root)return [];
-   return project.pages.flatMap(p=>{
-     const raw=String(p.legacyUrl||'').trim();if(!raw)return [];
-     const parsed=migrateOldUrl(raw);if(parsed.error)return [];
-     const newer=pagePublicUrl(p,root);
-     // / と /index.html は同じトップページを指すため、リダイレクトを作りません。
-     const before=new URL(parsed.url).pathname,after=new URL(newer).pathname;
-     if(before===after||(before.endsWith('/index.html')&&before.slice(0,-10)===after))return [];
-     return parsed.url!==newer?[{old:parsed.url,newUrl:newer,page:p}]:[];
-   });
+   const rows=[];const seen=new Set();
+   for(const p of project.pages){
+     for(const raw of [p.legacyUrl,...(Array.isArray(p.legacyUrls)?p.legacyUrls:[])]){
+       if(!String(raw||'').trim())continue;
+       const parsed=migrateOldUrl(raw);if(parsed.error)continue;
+       const newer=pagePublicUrl(p,root);
+       const before=new URL(parsed.url).pathname,after=new URL(newer).pathname;
+       if(before===after||(before.endsWith('/index.html')&&before.slice(0,-10)===after))continue;
+       if(parsed.url!==newer&&!seen.has(parsed.url)){seen.add(parsed.url);rows.push({old:parsed.url,newUrl:newer,page:p})}
+     }
+   }
+   return rows;
  }
  function sitePreflight(){
    const problems=[],warn=(message)=>problems.push({kind:'warning',message}),error=(message)=>problems.push({kind:'error',message});
@@ -6121,19 +6169,18 @@ html[data-msb-active="mobile"] .msb-carousel{--msb-car-visible:var(--msb-car-mob
      if(!String(p.seoDescription||'').trim())warn('「'+p.title+'」のdescriptionが未設定です。');
      if(String(p.seoCanonical||'').trim()&&!absoluteHttpUrl(p.seoCanonical))error('「'+p.title+'」のcanonicalが無効なURLです。');
      else if(root&&absoluteHttpUrl(p.seoCanonical)&&seoCanonical(p)!==seoAutoCanonical(p))warn('「'+p.title+'」の指定canonicalが自動URLと異なります。sitemap.xmlの対象外になる場合があります。');
-     if(project.creationMode==='migration'){
-       if(!String(p.legacyUrl||'').trim())warn('「'+p.title+'」の旧URLが未登録です。新規ページなら登録不要です。');
-       else{
-         const parsed=migrateOldUrl(p.legacyUrl);
-         if(parsed.error)error('「'+p.title+'」の旧URL：'+parsed.error);
-         else if(oldPaths.has(parsed.url))error('旧URLが重複しています：'+parsed.url);
-         else oldPaths.add(parsed.url);
-       }
+     for(const raw of [p.legacyUrl,...(Array.isArray(p.legacyUrls)?p.legacyUrls:[])]){
+       if(!String(raw||'').trim())continue;
+       const parsed=migrateOldUrl(raw);
+       if(parsed.error)error('「'+p.title+'」の旧URL：'+parsed.error);
+       else if(oldPaths.has(parsed.url))error('旧URLが重複しています：'+parsed.url);
+       else oldPaths.add(parsed.url);
      }
    }
-   if(project.creationMode==='migration'&&redirectRows().length){
+   if(redirectRows().length){
      const count=redirectRows().length;
-     if(project.migrationHost!=='apache')warn('URL変更 '+count+'件：GitHub Pages等では本ツールからサーバー側301リダイレクトを設定できません。');
+     if(effectivePublishTarget()==='github')warn('URL変更 '+count+'件：GitHub PagesはHTTP 301非対応です。GitHub公開時に転送用HTMLを生成します。');
+     else if(project.migrationHost!=='apache')warn('URL変更 '+count+'件：公開先のサーバーで転送設定をご確認ください。');
      else warn('URL変更 '+count+'件：ZIP内のApache用ルールをサーバーの.htaccessへ統合する必要があります。');
      for(const p of project.pages)if(String(p.htmlSource||'')&&redirectRows().some(r=>p.htmlSource.includes(new URL(r.old).pathname.split('/').at(-1))))warn('「'+p.title+'」のHTMLコード内に旧URLの参照が残っている可能性があります。');
    }
@@ -6151,6 +6198,204 @@ html[data-msb-active="mobile"] .msb-carousel{--msb-car-visible:var(--msb-car-mob
  }
 
  let siteSettingsView='general',siteSeoPageId=null;
+
+ // The editor never knows whether a downloaded ZIP was uploaded to a server.
+ // Keep an explicit, user-confirmed baseline. This state is included in JSON.
+ let publishScope='changed', lastPublishPackage=null;
+ // MOA工房はXserverドメインを使いますが、公開先はGitHub Pagesです。
+ const effectivePublishTarget=()=>['xserver','github','other'].includes(project.publishTarget)?project.publishTarget:
+   (/^https?:\/\/(?:www\.)?moa-kobo\.com(?:\/|$)/i.test(project.siteUrl||'')?'github':
+   project.migrationHost==='apache'?'xserver':
+   /github\.io(?:\/|$)/i.test(project.siteUrl||'')?'github':'other');
+ const PUBLISH_SUPPORT_FILES=new Set(['migration-urls.csv','redirects-apache.htaccess.txt','MIGRATION-README.txt']);
+ const publishedBaseline=()=>{
+   const snap=project.publishState;
+   return snap&&snap.version===1&&snap.target===effectivePublishTarget()&&snap.siteRoot===seoSiteRoot()&&snap.files&&typeof snap.files==='object'?snap:null;
+ };
+ // Compare emitted files rather than editor state. This catches shared navigation,
+ // canonical, favicons and other dependencies outside an edited page.
+ function publishFileSignatures(files){
+   const enc=new TextEncoder(),ret={};
+   for(const [name,content] of Object.entries(files)){
+     const bytes=enc.encode(content);
+     ret[name]=bytes.length+':'+crc32(bytes).toString(16).padStart(8,'0');
+   }
+   return ret;
+ }
+ function publishPlan(){
+   const allFiles=buildExportFiles();
+   const signatures=publishFileSignatures(allFiles),saved=publishedBaseline();
+   const changed=Object.keys(signatures).filter(name=>!saved||saved.files[name]!==signatures[name]);
+   const removed=saved?Object.keys(saved.files).filter(name=>!(name in signatures)):[];
+   const initial=!saved;
+   const included=(publishScope==='all'||initial)?Object.keys(signatures):changed;
+   return {allFiles,signatures,changed,removed,included,initial,target:effectivePublishTarget(),siteRoot:seoSiteRoot()};
+ }
+ function publishInstructions(plan){
+   const dest=plan.target==='xserver'?'Xserver のサイト公開フォルダー':plan.target==='github'?'GitHub Pages の公開リポジトリ':'公開先のWebサーバー';
+   const siteFiles=plan.included.filter(x=>!PUBLISH_SUPPORT_FILES.has(x));
+   const helperFiles=plan.included.filter(x=>PUBLISH_SUPPORT_FILES.has(x));
+   const list=siteFiles.length?siteFiles.map(v=>'  '+v).join('\n'):'  更新するファイルはありません';
+   return 'SiteBuilder 公開ファイル\n'+
+    '公開先: '+dest+'\n'+
+    '公開方法: ZIPを展開し、下記のファイルを同じ相対パスでアップロードしてください。\n'+
+    '既存ファイルの全削除やフォルダーの丸ごと置換はしないでください。\n\n'+
+    'アップロードするファイル\n'+list+'\n\n'+
+    (helperFiles.length?'補助資料（公開しないでください）\n'+helperFiles.map(x=>'  公開設定資料/'+x).join('\n')+'\n\n':'')+
+    (plan.removed.length?'要確認：以前の公開ファイル（削除・転送を確認するまで消さないでください）\n'+plan.removed.map(x=>'  '+x).join('\n')+'\n\n':'')+
+    'URLを変えた場合は旧URL転送を別途設定してください。\n'+
+    'Apache/Xserverでは redirects-apache.htaccess.txt を確認して、既存 .htaccess に必要な行だけ追記してください。\n'+
+    'GitHub Pagesではサーバー側の301リダイレクトを設定できません。\n'+
+    'アップロードを確認後、SiteBuilderの「公開完了を記録」を押して編集用JSONを保存してください。\n';
+ }
+ function exportPublishPlan(){
+   finishInlineEdit();
+   if(!confirmPublication())return;
+   const plan=publishPlan();
+   if(!plan.included.length&&!plan.removed.length){notify('公開する変更はありません。');return;}
+   const files={};
+   for(const name of plan.included)files[(PUBLISH_SUPPORT_FILES.has(name)?'公開設定資料/':'')+name]=plan.allFiles[name];
+   files['公開設定資料/公開手順.txt']=publishInstructions(plan);
+   download(zipFiles(files),validSlug(project.title)+(publishScope==='all'||plan.initial?'-all':'-changes')+'.zip');
+   // The recorded baseline is the ZIP contents AT EXPORT TIME, not later edits.
+   lastPublishPackage={target:plan.target,siteRoot:plan.siteRoot,files:Object.fromEntries(plan.included.map(name=>[name,plan.signatures[name]])),removed:plan.removed.slice(),count:plan.included.length};
+   notify('ZIPを作成しました。公開先へのアップロードは別途必要です。');
+   if(siteSettingsView==='publish')renderSiteSettingsPanel();
+ }
+ function recordPublishCompletion(){
+   const pkg=lastPublishPackage;
+   if(!pkg)return alert('先に公開用ZIPを書き出してください。');
+   if(pkg.target!==effectivePublishTarget()||pkg.siteRoot!==seoSiteRoot())return alert('公開先の設定が変わりました。ZIPを作り直してください。');
+   if(!confirm('ZIP内のファイルを実際に公開し、表示を確認しましたか？\n'+(pkg.removed.length?'旧ファイル '+pkg.removed.length+' 件は公開済みとして残ります。削除や転送を別途確認してください。\n':'')+'完了していなければ［キャンセル］を選んでください。'))return;
+   const before=publishedBaseline();
+   mutate(()=>{
+     const map={...(before?.files||{})};
+     Object.assign(map,pkg.files); // Do not silently mark untouched pages or deleted files as published.
+     project.publishState={version:1,target:pkg.target,siteRoot:pkg.siteRoot,files:map,recordedAt:new Date().toISOString()};
+   });
+   lastPublishPackage=null;
+   // The published baseline must survive moving this project to another PC.
+   $('saveBtn').click();
+   notify('公開状態を記録し、編集データ（JSON）を保存しました。');
+ }
+ // Existing live sites cannot be verified from a local/file:// browser automatically.
+ // Register only the paths explicitly checked against live publication, or import
+ // the precise original published ZIP. Never infer a baseline from site URL alone.
+ function recordKnownExistingPages(ids){
+   const chosen=project.pages.filter(p=>ids.includes(p.id));
+   if(!chosen.length)return alert('公開済みのページを選択してください。');
+   const paths=chosen.map(pageFile);
+   const msg='次の '+chosen.length+' ページが、現在のSiteBuilderの内容と同じ状態で公開済みであることを確認しましたか？\n'+
+     chosen.map(p=>'・'+p.title).join('\n')+'\n\n未公開の変更があるページは選択しないでください。';
+   if(!confirm(msg))return;
+   const files=buildExportFiles();const sig=publishFileSignatures(files);
+   const old=publishedBaseline();
+   const known={...(old?.files||{})};
+   for(const name of paths)known[name]=sig[name];
+   const target=effectivePublishTarget(),siteRoot=seoSiteRoot();
+   mutate(()=>{project.publishState={version:1,target,siteRoot,files:known,source:'verified-pages',recordedAt:new Date().toISOString()}});
+   lastPublishPackage=null;
+   $('saveBtn').click();
+   notify(chosen.length+' ページを公開済みとして登録しました。');
+ }
+ // Strict ZIP central directory parsing. Only relevant site HTML/text entries
+ // are compared. Other uploaded assets and files are never added as "deleted".
+ async function readPublishedZip(file){
+   if(!file||!/\.zip$/i.test(file.name))throw Error('ZIPファイルを選択してください。');
+   if(file.size>65*1024*1024)throw Error('65MB以下のZIPを選択してください。');
+   const buffer=await file.arrayBuffer(),view=new DataView(buffer),bytes=new Uint8Array(buffer);
+   const u16=o=>view.getUint16(o,true),u32=o=>view.getUint32(o,true);
+   let eocd=-1;
+   for(let off=buffer.byteLength-22;off>=Math.max(0,buffer.byteLength-65557);off--){
+     if(u32(off)===0x06054b50&&off+22+u16(off+20)===buffer.byteLength){eocd=off;break}
+   }
+   if(eocd<0)throw Error('ZIPの一覧を読み取れません。');
+   const entries=u16(eocd+10),size=u32(eocd+12),base=u32(eocd+16);
+   if(entries>3000||size>buffer.byteLength||base+size>buffer.byteLength)throw Error('ZIPの構造が大きすぎます。');
+   const decoder=new TextDecoder('utf-8',{fatal:true}),result=new Map();
+   let at=base;
+   for(let n=0;n<entries;n++){
+     if(at+46>buffer.byteLength||u32(at)!==0x02014b50)throw Error('ZIPの目次が不正です。');
+     const flag=u16(at+8),method=u16(at+10),crc=u32(at+16),compressed=u32(at+20),uncompressed=u32(at+24);
+     const namelen=u16(at+28),extra=u16(at+30),comment=u16(at+32),local=u32(at+42);
+     if(at+46+namelen+extra+comment>buffer.byteLength)throw Error('ZIPファイル名が不正です。');
+     // UTF-8 (standard modern ZIP) or CP932/Shift-JIS (older Windows ZIP).
+     const filenameBytes=bytes.subarray(at+46,at+46+namelen);
+     let name;
+     try{name=(flag&0x800?decoder:new TextDecoder('shift_jis')).decode(filenameBytes).normalize('NFC')}
+     catch{throw Error('ZIP内のファイル名を読み取れません。')}
+
+     at+=46+namelen+extra+comment;
+     if(name.endsWith('/'))continue;
+     if(name.startsWith('/')||name.includes('\\')||name.split('/').some(seg=>seg==='..'||seg==='.')||name.includes('\0'))throw Error('不正なファイル名を含むZIPです。');
+     if(result.has(name))throw Error('ZIPに同じファイル名が複数あります。');
+     if(uncompressed>8*1024*1024||compressed>8*1024*1024)continue;
+     if(local+30>buffer.byteLength||u32(local)!==0x04034b50)throw Error('ZIPの内容位置が不正です。');
+     const localName=u16(local+26),localExtra=u16(local+28);
+     const payload=local+30+localName+localExtra;
+     if(payload+compressed>buffer.byteLength)throw Error('ZIPのデータが途中で切れています。');
+     let plain;
+     if(method===0)plain=bytes.slice(payload,payload+compressed);
+     else if(method===8){
+       if(typeof DecompressionStream==='undefined')throw Error('ZIPの展開に対応したブラウザが必要です。');
+       try{
+         const stream=new Blob([bytes.slice(payload,payload+compressed)]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+         plain=new Uint8Array(await new Response(stream).arrayBuffer());
+       }catch{throw Error('圧縮ZIPを展開できません。別のZIP形式をお試しください。')}
+     }else continue;
+     if(plain.length!==uncompressed||crc32(plain)!==crc)throw Error('ZIPのチェックサムが一致しません。');
+     result.set(name,plain.length+':'+crc.toString(16).padStart(8,'0'));
+   }
+   return result;
+ }
+ async function importPublishedBaselineZip(file){
+   const existing=await readPublishedZip(file);
+   const current=buildExportFiles(),names=Object.keys(current);
+   // Backups from Xserver frequently include a common public_html/ prefix.
+   // Find a consistent root; never guess by individual basenames (index.html
+   // can exist in multiple application folders).
+   const prefixes=new Set(['']);
+   for(const sourceName of existing.keys())for(const wanted of names){
+     if(sourceName===wanted)prefixes.add('');
+     else if(sourceName.endsWith('/'+wanted))prefixes.add(sourceName.slice(0,-wanted.length));
+   }
+   let prefix='',best=0;
+   for(const candidate of prefixes){
+     const count=names.filter(wanted=>existing.has(candidate+wanted)).length;
+     if(count>best){prefix=candidate;best=count}
+   }
+   // Never register arbitrary files (apps, images or other unrelated content).
+   const selected=names.filter(name=>existing.has(prefix+name)).map(name=>[name,existing.get(prefix+name)]);
+   if(!selected.length)throw Error('現在のサイトと一致するファイル名が見つかりません。ZIPの配置を確認してください。');
+   const manifest=publishFileSignatures(current);
+   const matched=selected.filter(([name,signature])=>manifest[name]===signature).length;
+   const different=selected.length-matched;
+   const preview='検出 '+selected.length+' 件（内容一致 '+matched+' 件・差分 '+different+' 件）\n\n'+
+      'このZIPが実際に公開されたファイル一式であることを確認しましたか？\n'+
+      '現在のSiteBuilderの内容と異なるファイルは更新対象になります。';
+   if(!confirm(preview))return;
+   const old=publishedBaseline(),map={...(old?.files||{})};
+   for(const [name,sig] of selected)map[name]=sig;
+   const target=effectivePublishTarget(),siteRoot=seoSiteRoot();
+   mutate(()=>{project.publishState={version:1,target,siteRoot,files:map,source:'published-zip',recordedAt:new Date().toISOString()}});
+   lastPublishPackage=null;
+   $('saveBtn').click();
+   notify('公開済みZIPを登録しました。一致 '+matched+' 件、更新対象 '+different+' 件です。');
+ }
+
+ function existingPublicationForm(){
+   return `<div class="msb-existing-methods">
+     <div><label class="msb-existing-note" for="msbImportPublishedZip">以前の公開ZIP</label>
+       <input type="file" class="msb-existing-file" id="msbImportPublishedZip" accept=".zip,application/zip">
+       <button type="button" class="small-btn fullbtn" id="msbSelectPublishedZip">ZIPを選択</button>
+     </div>
+     <details><summary>ページを選んで登録</summary>
+       <div class="msb-existing-note">現在の公開サイトと内容が同じページだけ選択します。</div>
+       <div class="msb-existing-rows">${project.pages.map(p=>`<label class="msb-existing-row"><input type="checkbox" data-existing-page="${attr(p.id)}"><span>${htmlEscape(p.title)}<small style="display:block;color:#6d7d8b">${htmlEscape(pageFile(p))}</small></span></label>`).join('')}</div>
+       <button type="button" class="small-btn fullbtn" id="msbSaveExistingPages">選択ページを登録</button>
+     </details>
+   </div>`;
+ }
  function renderSiteSettingsPanel(){
    const panel=$('siteSettingsPanel');
    const priorExpanded=panel.dataset.settingsView===siteSettingsView?[...panel.querySelectorAll('details.msb-url-more[open] > summary')].map(x=>x.textContent.trim()):[];
@@ -6185,28 +6430,59 @@ html[data-msb-active="mobile"] .msb-carousel{--msb-car-visible:var(--msb-car-mob
        <div class="field"><label>表示形式</label><div class="msb-url-choice" role="group" aria-label="URL表示形式"><button type="button" data-url-style="html" aria-pressed="${style==='html'}" ${current?.slug==='index'?'disabled':''}>.html</button><button type="button" data-url-style="folder" aria-pressed="${style==='folder'}" ${current?.slug==='index'?'disabled':''}>/</button></div></div>
        <div class="msb-url-preview" title="公開時のページURL">${htmlEscape(proposed?decodeURI(proposed):(current?.slug==='index'?'/':(current?.slug||'page')+(style==='folder'?'/':'.html')))}</div>
        <details class="msb-url-more"><summary>旧URL・転送</summary>
-         <div class="field"><label for="siteMigrationHost">サーバー</label><select id="siteMigrationHost"><option value="other"${project.migrationHost!=='apache'?' selected':''}>GitHub Pages・その他</option><option value="apache"${project.migrationHost==='apache'?' selected':''}>Xserver / Apache</option></select></div>
          <div class="field"><label for="siteLegacyUrl">旧URL</label><input id="siteLegacyUrl" type="url" spellcheck="false" value="${attr(old)}" placeholder="https://example.com/pricing.html"></div>
          <div class="msb-migrate-actions"><button id="siteMigrationApply" type="button">旧URLを登録</button><button id="siteMigrationCapture" type="button">現在のURLを記録</button></div>
          <div class="msb-migrate-actions"><button id="siteMigrationCaptureAll" type="button">全ページを記録</button><button id="siteMigrationClear" type="button">旧URLを解除</button></div>
          ${redirectRows().length?`<div class="section-head">転送が必要なURL</div>${redirectRows().map(r=>`<div class="msb-check warning">${htmlEscape(r.page.title)}<div>${htmlEscape(r.old)} → ${htmlEscape(r.newUrl)}</div></div>`).join('')}`:''}
        </details>`;
    }else if(siteSettingsView==='publish'){
-     body=`<div class="section-head">公開・保存</div>
-       <button type="button" id="siteGithubPublish" class="small-btn fullbtn site-action-primary" ${ghPublishing?'disabled':''}>GitHub公開</button>
-       <p class="note">GitHub公開は、設定されたMOA工房の公開先に対応しています。その他のサイトではサイトの書き出しをご利用ください。</p>
-       <button type="button" id="siteExportProject" class="small-btn fullbtn site-action-primary site-action-secondary">サイト一式を書き出す（ZIP）</button>
-       <p class="note">HTML・CSS・必要なページとサイトマップをまとめて書き出します。</p>
-       <hr class="hr"><div class="section-head">公開前の実機プレビュー</div>
-       <button type="button" id="siteExportDevicePreview" class="small-btn fullbtn">iPad・スマホ実機プレビュー用ZIPを作成</button>
-       <p class="note" style="display:block!important">公開HTMLと同じファイルを作り、同じWi-FiのWindows PCから一時配信します。GitHub公開は不要です。ZIP内の「実機プレビューを開始.cmd」をPCで実行し、表示されたURLをiPad Safariに入力してください。テスト終了時はCtrl＋Cで停止します。</p>
-       <hr class="hr"><div class="section-head">公開前チェック</div>
-       <button type="button" id="siteRunPreflight" class="small-btn fullbtn">公開前チェックを再実行</button>
-       ${preflightMarkup()}
-       <p class="note">警告は確認後に続行できます。重複したURLや不正なcanonical等は修正が必要です。</p>
-       <hr class="hr"><div class="section-head">編集データ</div>
-       <button type="button" id="siteSaveProject" class="small-btn fullbtn">編集データ（JSON）を保存</button>
-       <button type="button" id="siteOpenProject" class="small-btn fullbtn">編集データを開く</button>`;
+     const target=effectivePublishTarget(),directGitHub=target==='github'&&ghSiteMatches();
+     // GitHub ActionsではJSONを送信すると毎回サイト全体をビルドするため、
+     // ZIP用の差分基準は計算・要求しません。
+     const plan=directGitHub?null:publishPlan();
+     const items=plan?.included||[];
+     const siteItemCount=items.filter(n=>!PUBLISH_SUPPORT_FILES.has(n)).length;
+     const helperItemCount=items.length-siteItemCount;
+     const label=plan?.initial?'公開基準が未登録':publishScope==='all'?'サイト全体':'変更ファイル';
+     const summary=plan?.initial?'未登録のため全ファイル候補':
+       ((plan?.changed?.length||0)?'変更 '+plan.changed.length+' 件':'変更なし');
+     body=`<div class="section-head">公開先</div>
+       <div class="msb-publish-choices" role="group" aria-label="公開先">
+         ${[['xserver','Xserver'],['github','GitHub Pages'],['other','その他']].map(([id,name])=>`<button type="button" data-publish-target="${id}" aria-pressed="${target===id}">${name}</button>`).join('')}
+       </div>
+       ${directGitHub?`<button type="button" id="siteGithubPublish" class="small-btn fullbtn site-action-primary" ${ghPublishing?'disabled':''}>GitHubに公開</button>
+         <p class="note">編集データを送信 → GitHub Actionsで自動公開</p>
+         <details class="msb-url-more"><summary>公開前チェック</summary><button type="button" id="siteRunPreflight" class="small-btn fullbtn">再チェック</button>${preflightMarkup()}</details>
+         <details class="msb-url-more"><summary>編集データ</summary><button type="button" id="siteSaveProject" class="small-btn fullbtn">JSONを保存</button><button type="button" id="siteOpenProject" class="small-btn fullbtn">JSONを開く</button></details>
+         <details class="msb-url-more"><summary>実機プレビュー</summary><button type="button" id="siteExportDevicePreview" class="small-btn fullbtn">iPad・スマホ確認用ZIP</button></details>
+         <details class="msb-url-more"><summary>公開用ZIP（手動確認用）</summary><button type="button" id="siteExportProject" class="small-btn fullbtn">公開用ZIPを書き出す</button></details>
+       `:`<div class="section-head">公開範囲</div>
+       <div class="msb-publish-choices msb-publish-scope" role="group" aria-label="公開範囲">
+         <button type="button" data-publish-scope="changed" aria-pressed="${publishScope==='changed'}" ${plan.initial?'title="公開記録がないため全ファイルを出力します"':''}>変更のみ</button>
+         <button type="button" data-publish-scope="all" aria-pressed="${publishScope==='all'}">サイト全体</button>
+       </div>
+       <div class="msb-publish-stat"><span>${htmlEscape(label)} · ${htmlEscape(summary)}</span><strong>${siteItemCount} 件${helperItemCount?` + 資料${helperItemCount}`:``}</strong></div>
+       ${plan.initial?`<details class="msb-url-more" id="siteExistingSetup"><summary>公開済みサイトを登録</summary>${existingPublicationForm()}</details>`:''}
+       <button type="button" id="siteExportProject" class="small-btn fullbtn site-action-primary" ${!items.length&&!plan.removed.length?'disabled':''}>公開用ZIPを書き出す</button>
+       ${lastPublishPackage&&lastPublishPackage.target===target&&lastPublishPackage.siteRoot===plan.siteRoot?`<div class="msb-publish-warning">アップロード後に完了を記録してください。</div><button type="button" id="siteMarkPublished" class="small-btn fullbtn msb-publish-finish">公開完了を記録</button>`:''}
+       <details class="msb-url-more"><summary>更新ファイル ${plan.changed.length}件${plan.removed.length?' / 旧ファイル '+plan.removed.length+'件':''}</summary>
+         <div class="msb-publish-preview">${htmlEscape((items.length?items.filter(n=>!PUBLISH_SUPPORT_FILES.has(n)).join('\n')+(helperItemCount?'\n\n設定資料\n'+items.filter(n=>PUBLISH_SUPPORT_FILES.has(n)).join('\n'):''):'更新ファイルはありません')+(plan.removed.length?'\n\n旧ファイル（削除・転送を確認）\n'+plan.removed.join('\n'):''))}</div>
+       </details>
+       <details class="msb-url-more"><summary>公開状態</summary>
+         <div class="msb-publish-stat"><span>公開済みの基準</span><strong>${plan.initial?'未登録':'登録済み'}</strong></div>
+         ${!plan.initial?`<details class="msb-url-more" id="siteExistingSetup"><summary>公開済み情報を追加</summary>${existingPublicationForm()}</details>`:''}
+         ${plan.removed.length?'<button type="button" id="siteClearOldPublished" class="small-btn fullbtn">旧ファイルの処理を完了</button>':''}
+       </details>
+       <details class="msb-url-more"><summary>実機プレビュー</summary>
+         <button type="button" id="siteExportDevicePreview" class="small-btn fullbtn">iPad・スマホ確認用ZIP</button>
+       </details>
+       <details class="msb-url-more"><summary>公開前チェック</summary>
+         <button type="button" id="siteRunPreflight" class="small-btn fullbtn">再チェック</button>${preflightMarkup()}
+       </details>
+       <details class="msb-url-more"><summary>編集データ</summary>
+         <button type="button" id="siteSaveProject" class="small-btn fullbtn">JSONを保存</button>
+         <button type="button" id="siteOpenProject" class="small-btn fullbtn">JSONを開く</button>
+       </details>`}`;
    }else{
      body=`<div class="section-head">サイト全体</div>
        <div class="field"><label for="siteGlobalTitle">サイト名</label><input id="siteGlobalTitle" type="text" value="${attr(project.title||'')}"></div>
@@ -6224,7 +6500,7 @@ html[data-msb-active="mobile"] .msb-carousel{--msb-car-visible:var(--msb-car-mob
        <p class="note">PNG・JPEG・WebP・GIF・ICOに対応しています。</p>
        </details><button type="button" id="siteOpenHeader" class="small-btn fullbtn">ヘッダー設定</button>`;
    }
-   panel.innerHTML=`<div class="section-head">サイト設定</div>${nav}<div class="msb-settings-panel">${body}</div>`;
+   panel.innerHTML=`${nav}<div class="msb-settings-panel">${body}</div>`;
    panel.dataset.settingsView=siteSettingsView;
    panel.querySelectorAll('details.msb-url-more').forEach(d=>{if(priorExpanded.includes(d.querySelector('summary')?.textContent.trim()))d.open=true});
    panel.querySelectorAll('[data-site-settings]').forEach(button=>button.onclick=()=>{
@@ -6242,7 +6518,6 @@ html[data-msb-active="mobile"] .msb-carousel{--msb-car-visible:var(--msb-car-mob
      $('siteSeoSlug').onchange=ev=>{const p=project.pages.find(p=>p.id===siteSeoPageId);if(p)mutate(()=>setPageFilename(p,ev.target.value))};
      panel.querySelectorAll('[data-url-style]').forEach(b=>b.onclick=()=>{const p=project.pages.find(p=>p.id===siteSeoPageId);if(p)mutate(()=>setPageUrlStyle(p,b.dataset.urlStyle))});
      $('siteGlobalUrl').onchange=ev=>mutate(()=>{let value=ev.target.value.trim();try{const u=new URL(value);if(/^https?:$/.test(u.protocol)&&/\/index\.html$/i.test(u.pathname)&&!u.search&&!u.hash){u.pathname=u.pathname.replace(/\/index\.html$/i,'/');value=u.href}}catch{}project.siteUrl=value});
-     $('siteMigrationHost').onchange=ev=>mutate(()=>{project.migrationHost=ev.target.value});
      $('siteMigrationApply').onclick=()=>{
        const p=project.pages.find(p=>p.id===siteSeoPageId),parsed=migrateOldUrl($('siteLegacyUrl').value);
        if(parsed.error)return alert(parsed.error);
@@ -6260,14 +6535,33 @@ html[data-msb-active="mobile"] .msb-carousel{--msb-car-visible:var(--msb-car-mob
        if(!confirm('旧URLが未設定のページに、現在のURLを記録しますか？'))return;
        mutate(()=>{project.creationMode='migration';for(const p of project.pages)if(!p.legacyUrl)p.legacyUrl=pagePublicUrl(p,root)});notify('旧URLを登録しました。');
      };
-     $('siteMigrationClear').onclick=()=>{const p=project.pages.find(p=>p.id===siteSeoPageId);if(p)mutate(()=>{p.legacyUrl=''})};
+     $('siteMigrationClear').onclick=()=>{const p=project.pages.find(p=>p.id===siteSeoPageId);if(p)mutate(()=>{p.legacyUrl='';p.legacyUrls=[]})};
    }else if(siteSettingsView==='publish'){
-     $('siteRunPreflight').onclick=()=>renderSiteSettingsPanel();
-     $('siteGithubPublish').onclick=ghShowDialog;
+     panel.querySelectorAll('[data-publish-target]').forEach(b=>b.onclick=()=>{
+       if(effectivePublishTarget()===b.dataset.publishTarget)return;
+       lastPublishPackage=null;
+       mutate(()=>{project.publishTarget=b.dataset.publishTarget;project.migrationHost=project.publishTarget==='xserver'?'apache':'other';});
+     });
+     panel.querySelectorAll('[data-publish-scope]').forEach(b=>b.onclick=()=>{publishScope=b.dataset.publishScope;renderSiteSettingsPanel()});
+     if($('siteRunPreflight'))$('siteRunPreflight').onclick=()=>renderSiteSettingsPanel();
+     const ghButton=$('siteGithubPublish');if(ghButton)ghButton.onclick=ghShowDialog;
      $('siteSaveProject').onclick=()=>$('saveBtn').click();
      $('siteOpenProject').onclick=()=>$('loadBtn').click();
-     $('siteExportProject').onclick=()=>$('exportBtn').click();
-     $('siteExportDevicePreview').onclick=()=>{finishInlineEdit();const files=buildExportFiles();files['実機プレビューを開始.cmd']=MSB_DEVICE_PREVIEW_CMD;files['preview-server.ps1']='\uFEFF'+MSB_DEVICE_PREVIEW_PS1;files['実機プレビュー手順.txt']=MSB_DEVICE_PREVIEW_README;download(zipFiles(files),validSlug(project.title)+'-device-preview.zip');notify('公開せず実機で確認するZIPを書き出しました。');};
+     if($('siteExportProject'))$('siteExportProject').onclick=exportPublishPlan;
+     const oldZip=$('msbImportPublishedZip'),chooseZip=$('msbSelectPublishedZip'),saveExisting=$('msbSaveExistingPages');
+     if(chooseZip&&oldZip){chooseZip.onclick=()=>oldZip.click();oldZip.onchange=async ev=>{
+       const f=ev.target.files?.[0];ev.target.value='';if(!f)return;
+       try{await importPublishedBaselineZip(f)}catch(error){alert('公開ZIPを登録できません。\n'+String(error.message||error))}
+     }}
+     if(saveExisting)saveExisting.onclick=()=>recordKnownExistingPages([...panel.querySelectorAll('[data-existing-page]:checked')].map(x=>x.dataset.existingPage));
+     const clearOld=$('siteClearOldPublished');if(clearOld)clearOld.onclick=()=>{
+       const plan=publishPlan();if(!plan.removed.length)return;
+       if(!confirm('旧ファイル '+plan.removed.length+' 件の削除・転送設定と表示確認は完了していますか？\n未確認なら［キャンセル］を選んでください。'))return;
+       mutate(()=>{if(project.publishState?.files)for(const name of plan.removed)delete project.publishState.files[name]});
+       $('saveBtn').click();notify('旧ファイルの処理を記録しました。');
+     };
+     const mark=$('siteMarkPublished');if(mark)mark.onclick=recordPublishCompletion;
+     if($('siteExportDevicePreview'))$('siteExportDevicePreview').onclick=()=>{finishInlineEdit();const files=buildExportFiles();files['実機プレビューを開始.cmd']=MSB_DEVICE_PREVIEW_CMD;files['preview-server.ps1']='\uFEFF'+MSB_DEVICE_PREVIEW_PS1;files['実機プレビュー手順.txt']=MSB_DEVICE_PREVIEW_README;download(zipFiles(files),validSlug(project.title)+'-device-preview.zip');notify('公開せず実機で確認するZIPを書き出しました。');};
    }else{
      $('siteGlobalTitle').onchange=ev=>mutate(()=>{project.title=ev.target.value||'新しいサイト'});
      $('siteCreationMode').onchange=ev=>{mutate(()=>{project.creationMode=ev.target.value==='migration'?'migration':'new'});if(project.creationMode==='migration'){siteSettingsView='migration';renderSiteSettingsPanel();}};
@@ -7599,7 +7893,7 @@ setView(initialView);
    files['sitemap.xml']='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+project.pages.filter(p=>seoCanonical(p)===seoAutoCanonical(p)).map(p=>'<url><loc>'+htmlEscape(seoAutoCanonical(p))+'</loc></url>').join('')+'</urlset>';
    files['robots.txt']='User-agent: *\nAllow: /\nSitemap: '+new URL('sitemap.xml',root).href+'\n'
    }
-   if(project.creationMode==='migration'){
+   if(project.creationMode==='migration'||project.pages.some(p=>p.legacyUrl||(p.legacyUrls||[]).length)){
      const redirects=redirectRows();
      if(redirects.length){
        const escapeCsv=v=>'"'+String(v).replace(/"/g,'""')+'"';
@@ -7629,7 +7923,7 @@ setView(initialView);
    $('msbNewCancel').onclick=closeModal;
    for(const [id,mode] of [['msbNewFresh','new'],['msbNewMigration','migration']])$(id).onclick=()=>{
      if(!confirm('編集内容を白紙サイトで置き換えますか？'))return;
-     mutate(()=>{project=blank();project.creationMode=mode;pageId=project.pages[0].id;selectedId=null;selectedSectionId=null;headerSelected=false});closeModal();
+     lastPublishPackage=null;mutate(()=>{project=blank();project.creationMode=mode;pageId=project.pages[0].id;selectedId=null;selectedSectionId=null;headerSelected=false});closeModal();
      if(mode==='migration'){siteSettingsView='general';openDock('site');}
    };
  };
@@ -7785,7 +8079,7 @@ setView(initialView);
    const site=htmlEscape(String(project.siteUrl||'（未設定）'));
    const pages=Array.isArray(project.pages)?project.pages.length:0;
    const known=!!ghSessionToken;
-   openModal(`<h2>GitHub公開</h2>
+   openModal(`<h2>MOA工房 GitHub連携（編集データ）</h2>
      <div class="gh-publish-meta">
        <div><strong>編集データ</strong><span>${title}（${pages}ページ）</span></div>
        <div><strong>公開URL</strong><span>${site}</span></div>
@@ -7943,7 +8237,7 @@ setView(initialView);
  $('githubPublishBtn').onclick=ghShowDialog;
 
  $('loadBtn').onclick=()=>$('openFile').click();
- $('openFile').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data.pages)||!data.pages.length||!data.pages.every(p=>p.id&&Array.isArray(p.elements)))throw Error('不正な形式');if(!confirm('現在の編集内容を読み込みファイルで置き換えますか？'))return;mutate(()=>{project=data;if(!Array.isArray(project.userColors))project.userColors=storedUserColors();else try{localStorage.setItem(USER_COLORS_KEY,JSON.stringify(cleanUserColors(project.userColors)))}catch{};normalizeIndependentLayouts(project);pageId=data.pages[0].id;selectedId=null;selectedSectionId=null});notify('プロジェクトを読み込みました。端末別の配置は個別に固定しています。')}catch(e){notify('JSONファイルを読み込めませんでした。')}finally{ev.target.value=''}};
+ $('openFile').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data.pages)||!data.pages.length||!data.pages.every(p=>p.id&&Array.isArray(p.elements)))throw Error('不正な形式');if(!confirm('現在の編集内容を読み込みファイルで置き換えますか？'))return;lastPublishPackage=null;mutate(()=>{project=data;if(!Array.isArray(project.userColors))project.userColors=storedUserColors();else try{localStorage.setItem(USER_COLORS_KEY,JSON.stringify(cleanUserColors(project.userColors)))}catch{};normalizeIndependentLayouts(project);pageId=data.pages[0].id;selectedId=null;selectedSectionId=null});notify('プロジェクトを読み込みました。端末別の配置は個別に固定しています。')}catch(e){notify('JSONファイルを読み込めませんでした。')}finally{ev.target.value=''}};
  $('carouselImageFile').onchange=async ev=>{
    const file=ev.target.files?.[0];ev.target.value='';const target=carouselImageTarget;carouselImageTarget=null;
    if(!file||!target)return;
@@ -7982,7 +8276,7 @@ setView(initialView);
  $('paper').addEventListener('dragover',ev=>ev.preventDefault());
  $('paper').addEventListener('drop',async ev=>{ev.preventDefault();const f=[...ev.dataTransfer.files].find(f=>f.type.startsWith('image/')||/\.(?:jpe?g|jpe|png|webp|gif|avif|heic|heif|svg)$/i.test(f.name));if(!f)return notify('画像ファイルをドロップしてください。');const r=$('paper').getBoundingClientRect();const at=normalizedPlacement('image',(ev.clientX-r.left)/editorZoom,(ev.clientY-r.top)/editorZoom);cancelPlacement();selectedId=null;await readImage(f,at)});
 
- $('exportBtn').onclick=()=>{finishInlineEdit();if(!confirmPublication())return;const files=buildExportFiles();download(zipFiles(files),validSlug(project.title)+'.zip');notify('HTML一式をZIPで書き出しました。')};
+ $('exportBtn').onclick=exportPublishPlan;;
  $('previewBtn').onclick=()=>{finishInlineEdit();const f=new Blob([buildSitePreview()],{type:'text/html;charset=utf-8'});const u=URL.createObjectURL(f);const w=window.open(u,'_blank');if(!w)notify('ポップアップを許可してください。');setTimeout(()=>URL.revokeObjectURL(u),60000)};
  $('undoBtn').onclick=undo;$('redoBtn').onclick=redo;
  $('toggleDockPanel').onclick=()=>{dockOpen=!dockOpen;refreshPanelLayout();persistEditorView()};
