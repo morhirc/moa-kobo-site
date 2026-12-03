@@ -1,74 +1,84 @@
 /**
- * MOA工房 / morhirc Site Builder JSON -> GitHub Pages
- * Site Builder本体の buildExportFiles() を呼び出すことで生成ロジックを一本化します。
+ * MOA工房 / SiteBuilder JSON -> GitHub Pages
+ * 編集用 site-builder.html の buildExportFiles() を再利用して公開HTMLを生成します。
+ * 日本語URL・/folder/index.html・旧URL転送ページに対応。
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const inputPath = path.join(root, 'site-project.json');
 const editorPath = path.join(root, 'site-builder.html');
 const outputDir = path.join(root, 'dist');
 const expectedWebsite = 'https://www.moa-kobo.com/';
 
-// 旧URLから現在のページへの即時HTML転送。GitHub PagesではHTTP 301ではなく
-// meta refresh(0秒)として公開。Googleは恒久的な転送シグナルとして扱います。
-// フォルダー/index.html 形式にすることで /qa → /qa/ → 新URL と移動できます。
-const legacyRedirects = Object.freeze({
-  'qa': 'q-a.html',
-  '詳しい料金表': 'pricing.html',
-  'お問い合わせ・ご相談': 'contact.html',
-  '訪問サポートについて': 'onsite-support.html',
-  'ホーム': 'index.html',
+// このリポジトリで公開済みの旧URLを、ページの固定IDで管理します。
+// ページ名やURLを改名しても、旧URLはそのページの新URLに転送されます。
+// 既存の日本語URL転送ページも引き継ぎます。
+const knownPageAliases = Object.freeze({
+  e4e37rr0h: ['index.html', 'ホーム/index.html'],
+  efbmyvk1e: ['pricing.html', '詳しい料金表/index.html', 'page.html'],
+  eqhkgjni1: ['contact.html', 'お問い合わせ・ご相談/index.html', 'page-2.html'],
+  e1v7yorom: ['q-a.html', 'qa/index.html'],
+  exzxplgjn: ['onsite-support.html', '訪問サポートについて/index.html', 'page-3.html'],
 });
-const legacyRedirectFiles = new Map(
-  Object.entries(legacyRedirects).map(([oldPath, target]) => [`${oldPath}/index.html`, target])
-);
-function htmlEscape(s) {
-  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-function makeLegacyRedirect(target) {
-  const newUrl = new URL(target === 'index.html' ? '' : target, expectedWebsite).href;
-  const u = htmlEscape(newUrl);
-  return `<!doctype html><html lang="ja"><head><meta charset="utf-8">
-<meta http-equiv="refresh" content="0; url=${u}">
-<link rel="canonical" href="${u}"><title>ページを移動しました</title>
-</head><body><p>ページを移動しました。<a href="${u}">こちらから移動してください。</a></p></body></html>`;
-}
 
+const safeSlug = /^[\p{L}\p{N}\p{M}_-]+$/u;
+const reservedName = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$/i;
+const singleHtml = /^[\p{L}\p{N}\p{M}_-]+\.html$/u;
+const folderHtml = /^[\p{L}\p{N}\p{M}_-]+\/index\.html$/u;
+const extraPublicFiles = new Set(['sitemap.xml', 'robots.txt', 'sitemap.html']);
+
+function normalizedSlug(slug) {
+  return String(slug ?? '').trim().normalize('NFC').toLowerCase();
+}
+function pageFile(page) {
+  const slug = normalizedSlug(page.slug);
+  return slug === 'index' ? 'index.html' : page.urlStyle === 'folder' ? `${slug}/index.html` : `${slug}.html`;
+}
+function pagePath(page) {
+  const slug = normalizedSlug(page.slug);
+  return slug === 'index' ? '' : page.urlStyle === 'folder' ? `${slug}/` : `${slug}.html`;
+}
 function validateProject(project) {
   if (!project || !Array.isArray(project.pages) || !project.pages.length ||
       !project.pages.every(p => p && typeof p.id === 'string' && Array.isArray(p.elements))) {
-    throw new Error('編集保存したSite BuilderのJSONではありません。');
+    throw new Error('編集保存したSiteBuilderのJSONではありません。');
   }
-  let siteUrl;
-  try { siteUrl = new URL(String(project.siteUrl || '')).href; }
-  catch { throw new Error('サイトの公開URLが未設定です。'); }
-  if (siteUrl !== expectedWebsite) {
-    throw new Error(`公開URLが想定と異なります: ${siteUrl}\n期待値: ${expectedWebsite}`);
-  }
+  let url;
+  try { url = new URL(String(project.siteUrl ?? '')).href; }
+  catch { throw new Error('公開URLが未設定です。'); }
+  if (url !== expectedWebsite) throw new Error(`公開URLが想定と異なります: ${url}`);
+
   const slugs = new Set();
+  const files = new Set();
+  const ids = new Set();
   for (const p of project.pages) {
-    const slug = String(p.slug || '').trim();
-    if (!/^[a-z0-9-]+$/.test(slug)) throw new Error(`不正なファイル名: ${slug}`);
-    if (slugs.has(slug)) throw new Error(`ファイル名重複: ${slug}`);
+    const slug = normalizedSlug(p.slug);
+    if (!slug || !safeSlug.test(slug) || reservedName.test(slug) ||
+        [...new TextEncoder().encode(slug)].length > 240 || slug.length > 80) {
+      throw new Error(`不正なURL名: ${p.title} (${String(p.slug)})`);
+    }
+    if (slugs.has(slug)) throw new Error(`URL名が重複しています: ${slug}`);
     slugs.add(slug);
+    const filename = pageFile(p);
+    if (files.has(filename) || extraPublicFiles.has(filename)) throw new Error(`公開ファイルが重複しています: ${filename}`);
+    files.add(filename);
+    if (ids.has(p.id)) throw new Error(`ページIDが重複しています: ${p.id}`);
+    ids.add(p.id);
   }
   if (!slugs.has('index')) throw new Error('indexページが必要です。');
 }
-function insertExportBridge(editorHTML) {
-  // 表示用バージョンでは判定せず、公開生成に必要な関数だけを確認します。
-  if (!editorHTML.includes('function buildExportFiles()') ||
-      !editorHTML.includes('function normalizeIndependentLayouts(')) {
-    throw new Error('SiteBuilderの公開生成に必要な機能が見つかりません。');
+function insertExportBridge(html) {
+  if (!html.includes('function buildExportFiles()') || !html.includes('function normalizeIndependentLayouts(')) {
+    throw new Error('SiteBuilderの公開生成に必要な関数が見つかりません。');
   }
   const anchor = ' refreshPanelLayout();\n renderAll();\n})();';
-  if (editorHTML.split(anchor).length !== 2) {
-    throw new Error('SiteBuilderの末尾構造が変更されています。生成ブリッジを確認してください。');
-  }
+  if (html.split(anchor).length !== 2) throw new Error('SiteBuilderの末尾構造が変更されています。生成ブリッジを確認してください。');
   const bridge = `
- // GitHub Actions専用: エディター画面を表示せず、同じ関数で公開HTMLを出力します。
+ // GitHub Actions専用の生成ブリッジ。UIと公開処理は同じSiteBuilderの関数を使用します。
  window.__buildSiteFromProjectJSON = (json) => {
    if (!json || !Array.isArray(json.pages) || !json.pages.length) throw Error('Invalid Site Builder JSON');
    project = json;
@@ -78,75 +88,127 @@ function insertExportBridge(editorHTML) {
    return buildExportFiles();
  };
  `;
-  return editorHTML.replace(anchor, bridge + anchor);
+  return html.replace(anchor, bridge + anchor);
 }
+function htmlEscape(value) {
+  return String(value).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+}
+function redirectHtml(targetUrl) {
+  const target = htmlEscape(targetUrl);
+  return `<!doctype html><html lang="ja"><head><meta charset="utf-8">
+<meta http-equiv="refresh" content="0; url=${target}">
+<link rel="canonical" href="${target}"><title>ページを移動しました</title>
+</head><body><p>ページを移動しました。<a href="${target}">こちらから移動してください。</a></p></body></html>`;
+}
+function filenameForOldUrl(raw) {
+  let u;
+  try { u = new URL(String(raw)); }
+  catch { throw new Error(`旧URLが不正です: ${String(raw)}`); }
+  const base = new URL(expectedWebsite);
+  if (u.origin !== base.origin || u.search || u.hash || !u.pathname.startsWith(base.pathname)) {
+    throw new Error(`旧URLはサイト内のパスにしてください: ${u.href}`);
+  }
+  let rel;
+  try { rel = decodeURIComponent(u.pathname.slice(base.pathname.length)).normalize('NFC'); }
+  catch { throw new Error(`旧URLの文字コードが不正です: ${u.href}`); }
+  if (!rel || rel === 'index.html') return 'index.html';
+  if (rel.endsWith('/')) rel += 'index.html';
+  if (!rel.endsWith('.html') || rel.startsWith('/') || rel.includes('\\') || rel.includes('..') || rel.includes('\0')) {
+    throw new Error(`旧URLを転送ページとして生成できません: ${u.href}`);
+  }
+  if (rel.split('/').length > 2) throw new Error(`階層の深い旧URLは非対応です: ${u.href}`);
+  return rel;
+}
+function safeGeneratedName(filename, aliasFiles) {
+  if (extraPublicFiles.has(filename) || filename === 'index.html' || singleHtml.test(filename) || folderHtml.test(filename)) return true;
+  return aliasFiles.has(filename); // 以前から公開していた日本語記号を含む旧URLに限り許可
+}
+function redirectFiles(project, existingFiles) {
+  const redirects = new Map();
+  const aliasFiles = new Set();
+  const realFiles = new Map(project.pages.map(p => [pageFile(p), p.id]));
+
+  for (const p of project.pages) {
+    const canonical = new URL(pagePath(p), expectedWebsite).href;
+    const oldPaths = [...(knownPageAliases[p.id] ?? [])];
+    for (const old of [p.legacyUrl, ...(Array.isArray(p.legacyUrls) ? p.legacyUrls : [])]) {
+      if (String(old || '').trim()) oldPaths.push(filenameForOldUrl(old));
+    }
+    for (const original of oldPaths) {
+      const old = original.normalize('NFC');
+      aliasFiles.add(old);
+      // 同じURLをそのページ自身が使っている場合は転送不要。
+      if (old === pageFile(p)) continue;
+      // ホームは既存のindex.htmlを利用するため、別ファイルとして生成しません。
+      if (old === 'index.html') continue;
+      const owner = realFiles.get(old);
+      if (owner && owner !== p.id) throw new Error(`旧URLが別ページの新URLと衝突しています: ${old}`);
+      if (Object.prototype.hasOwnProperty.call(existingFiles, old)) {
+        throw new Error(`旧URLがサイトマップ等と衝突しています: ${old}`);
+      }
+      const before = redirects.get(old);
+      if (before && before !== canonical) throw new Error(`旧URLの転送先が重複しています: ${old}`);
+      redirects.set(old, canonical);
+    }
+  }
+  return { redirects, aliasFiles };
+}
+
 async function main() {
-  const [jsonText, sourceHTML] = await Promise.all([
-    fs.readFile(inputPath, 'utf8'), fs.readFile(editorPath, 'utf8'),
-  ]);
+  const [jsonText, sourceHTML] = await Promise.all([fs.readFile(inputPath, 'utf8'), fs.readFile(editorPath, 'utf8')]);
   const project = JSON.parse(jsonText);
   validateProject(project);
   const editorHTML = insertExportBridge(sourceHTML);
   const browser = await chromium.launch({
     headless: true,
-    ...(process.env.SITE_BUILDER_CHROMIUM_PATH
-      ? { executablePath: process.env.SITE_BUILDER_CHROMIUM_PATH }
-      : {}),
+    ...(process.env.SITE_BUILDER_CHROMIUM_PATH ? { executablePath: process.env.SITE_BUILDER_CHROMIUM_PATH } : {}),
   });
   let files;
   try {
     const page = await browser.newPage();
-    page.on('pageerror', error => console.error('Site Builder page error:', error.message));
+    page.on('pageerror', error => console.error('SiteBuilder page error:', error.message));
     await page.evaluate(() => {
-      Object.defineProperty(window, 'localStorage', {
-        configurable: true,
-        value: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
-      });
+      Object.defineProperty(window, 'localStorage', { configurable: true,
+        value: { getItem: () => null, setItem: () => {}, removeItem: () => {} } });
     });
     await page.setContent(editorHTML, { waitUntil: 'domcontentloaded', timeout: 120000 });
     if (await page.evaluate(() => typeof window.__buildSiteFromProjectJSON) !== 'function') {
-      throw new Error('Site Builderの生成ブリッジを読み込めませんでした。');
+      throw new Error('SiteBuilderの生成ブリッジを読み込めませんでした。');
     }
     files = await page.evaluate(json => window.__buildSiteFromProjectJSON(json), project);
     await page.close();
-  } finally {
-    await browser.close();
-  }
-  if (!files || typeof files !== 'object' || !files['index.html']) {
-    throw new Error('index.htmlが生成されませんでした。');
-  }
-  // サイト本体を生成した後で旧URLの転送ページを追加。site-project.jsonの設定は変更しません。
-  for (const [oldFile, target] of legacyRedirectFiles) {
-    if (!Object.prototype.hasOwnProperty.call(files, target))
-      throw new Error(`旧URLの転送先が生成されませんでした: ${target}`);
-    if (Object.prototype.hasOwnProperty.call(files, oldFile))
-      throw new Error(`旧URLが既存の公開ファイルと衝突しています: ${oldFile}`);
-    files[oldFile] = makeLegacyRedirect(target);
-  }
+  } finally { await browser.close(); }
+  if (!files || typeof files !== 'object' || !files['index.html']) throw new Error('index.htmlが生成されませんでした。');
+
+  // GitHub Pagesは301のHTTPレスポンスを設定できないため、HTML転送ページを生成します。
+  const { redirects, aliasFiles } = redirectFiles(project, files);
+  for (const [old, target] of redirects) files[old] = redirectHtml(target);
+
   const tempDir = path.join(root, 'dist-build-temp');
   await fs.rm(tempDir, { recursive: true, force: true });
   await fs.mkdir(tempDir, { recursive: true });
   try {
     let size = 0;
+    let publishedCount = 0;
     for (const [filename, content] of Object.entries(files)) {
-      // 移行用付属ファイルを許可（公開されても機密情報は含めないこと）。
-      if (!/^(?:[a-z0-9-]+\.html|sitemap\.xml|robots\.txt|migration-urls\.csv|redirects-apache\.htaccess\.txt|MIGRATION-README\.txt)$/.test(filename) && !legacyRedirectFiles.has(filename)) {
-        throw new Error(`予期しない生成ファイル名: ${filename}`);
-      }
+      // 移行管理資料を一般公開しない。公開サイトに必要なHTML・XML・robots.txtのみ。
+      if (['migration-urls.csv', 'redirects-apache.htaccess.txt', 'MIGRATION-README.txt'].includes(filename)) continue;
+      if (!safeGeneratedName(filename, aliasFiles)) throw new Error(`予期しない生成ファイル名: ${filename}`);
       if (typeof content !== 'string') throw new Error(`${filename}の内容が文字列ではありません。`);
       const bytes = Buffer.byteLength(content, 'utf8');
       size += bytes;
-      await fs.mkdir(path.dirname(path.join(tempDir, filename)), { recursive: true });
-      await fs.writeFile(path.join(tempDir, filename), content, 'utf8');
+      publishedCount++;
+      const destination = path.join(tempDir, filename);
+      if (!destination.startsWith(tempDir + path.sep)) throw new Error(`公開先パスが不正です: ${filename}`);
+      await fs.mkdir(path.dirname(destination), { recursive: true });
+      await fs.writeFile(destination, content, 'utf8');
       console.log(`OK ${filename}: ${(bytes / 1024).toFixed(1)} KiB`);
     }
-    if (!files['sitemap.xml'] || !files['robots.txt']) {
-      throw new Error('sitemap.xmlまたはrobots.txtが生成されませんでした。');
-    }
+    if (!files['sitemap.xml'] || !files['robots.txt']) throw new Error('sitemap.xmlまたはrobots.txtが生成されませんでした。');
     await fs.writeFile(path.join(tempDir, '.nojekyll'), '');
     await fs.rm(outputDir, { recursive: true, force: true });
     await fs.rename(tempDir, outputDir);
-    console.log(`公開HTML生成完了: ${Object.keys(files).length} files / ${(size / 1024 / 1024).toFixed(2)} MiB`);
+    console.log(`公開HTML生成完了: ${publishedCount} files / ${(size / 1024 / 1024).toFixed(2)} MiB`);
   } catch (error) {
     await fs.rm(tempDir, { recursive: true, force: true });
     throw error;
