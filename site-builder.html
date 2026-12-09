@@ -5,7 +5,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>morhirc Site Builder v2.56 - 175％倍率微調整版</title>
+<title>morhirc Site Builder v2.57 - 完全削除・不要データ整理版</title>
 <!-- 2026-11-27: fixes landscape text overlap after automatic text height adjustment -->
 <style>
   :root {font-family: -apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Kaku Gothic ProN",Meiryo,sans-serif; color:#202936; background:#eef1f5; font-size:14px}
@@ -1622,7 +1622,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
 </head>
 <body>
 <header class="top" id="editorTopBar">
-  <div class="brand"><span class="brand-full">morhirc Site Builder</span><span class="brand-short" aria-hidden="true">m</span><span class="version">v2.56 / 175％倍率微調整版</span></div>
+  <div class="brand"><span class="brand-full">morhirc Site Builder</span><span class="brand-short" aria-hidden="true">m</span><span class="version">v2.57 / 完全削除・不要データ整理版</span></div>
   <input id="projectName" class="project-name" value="新しいサイト" title="サイト名" aria-label="サイト名">
   <button id="newBtn" class="hide-narrow" title="新しい白紙サイト">新規</button>
   <button id="undoBtn" title="元に戻す Ctrl+Z">↶</button>
@@ -1765,7 +1765,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
   </div>
   <div data-context-kind="part">
   <button type="button" data-part-action="copy" role="menuitem">コピー</button>
-  <button type="button" data-part-action="cut" role="menuitem">切り取り</button>
+  <button type="button" data-part-action="cut" role="menuitem">切り取り（この端末）</button>
   <button type="button" data-part-action="paste" role="menuitem">貼り付け</button>
   <button type="button" data-part-action="duplicate" role="menuitem">複製</button>
   <div class="context-divider" role="separator"></div>
@@ -1774,7 +1774,8 @@ body.msb-top-collapsed .msb-topbar-toggle{
   <button type="button" data-part-action="front" role="menuitem">最前面へ移動</button>
   <button type="button" data-part-action="back" role="menuitem">最背面へ移動</button>
   <div class="context-divider" role="separator"></div>
-  <button type="button" data-part-action="delete" role="menuitem" class="danger-action">この端末から非表示</button>
+  <button type="button" data-part-action="hide" role="menuitem">この端末で非表示</button>
+  <button type="button" data-part-action="delete" role="menuitem" class="danger-action">削除（全端末・完全削除）</button>
   </div>
   <div data-context-kind="section" class="hidden">
     <button type="button" data-section-action="edit" role="menuitem">詳細編集</button>
@@ -1788,7 +1789,8 @@ body.msb-top-collapsed .msb-topbar-toggle{
     <button type="button" data-section-action="duplicate" role="menuitem">すぐ下へ複製</button>
     <div class="context-divider" role="separator"></div>
     <button type="button" data-section-action="hide" role="menuitem" class="danger-action">この端末で非表示</button>
-    <button type="button" data-section-action="deleteWithParts" role="menuitem" class="danger-action">セクション＋中のパーツをこの端末から削除</button>
+    <button type="button" data-section-action="hideWithParts" role="menuitem">セクション＋中のパーツをこの端末で非表示</button>
+    <button type="button" data-section-action="deleteWithParts" role="menuitem" class="danger-action">セクション＋中のパーツを完全削除</button>
   </div>
 </div>
 <div id="colorPalette" class="color-palette hidden" role="dialog" aria-label="基本色とユーザー設定の色">
@@ -2727,10 +2729,8 @@ body.msb-top-collapsed .msb-topbar-toggle{
    if(visible)existing.delete(dev);else existing.add(dev);
    e.hiddenDevices=[...existing];
  }
- // v1.01: deleting a part is device-scoped. The underlying part is
- // retained whenever any other viewport still uses it. All deletion entry
- // points (inspector, context menu, keyboard, multi-select, cut) use this.
- function removePartsOnActiveDevice(ids,p=page()){
+ // Device-local non-display is reversible. Complete deletion is separate.
+ function hidePartsOnActiveDevice(ids,p=page()){
    const toRemove=new Set(ids);
    if(!toRemove.size)return;
    // Never physically remove an object that can still be used by another
@@ -2739,6 +2739,61 @@ body.msb-top-collapsed .msb-topbar-toggle{
      if(toRemove.has(part.id))setPartVisible(part,device,false);
    }
    selectedId=null;selectedSectionId=null;clearMultiSelection();
+ }
+ // v2.57: complete deletion is separate from reversible device visibility.
+ function allPagePartLists(p){return [p.elements||[],...Object.values(p.regionElements||{}).filter(Array.isArray)];}
+ function pruneDeletedReferences(p,partIds,sectionIds){
+   for(const list of allPagePartLists(p))for(const part of list){
+     if(Array.isArray(part.clickTargets))part.clickTargets=part.clickTargets.filter(id=>!partIds.has(id));
+     if(partIds.has(part.clickOwnerId))delete part.clickOwnerId;
+     const target=String(part.linkAnchorTarget||'');
+     if((target.startsWith('part:')&&partIds.has(target.slice(5)))||(target.startsWith('section:')&&sectionIds.has(target.slice(8)))){
+       part.linkAnchorTarget='top';
+       if(part.linkType==='anchor')part.linkType='none';
+     }
+   }
+   if(partIds.has(p.popupFramePartId))p.popupFramePartId='';
+   for(const sec of p.sections||[])for(const [dev,ids] of Object.entries(sec.hiddenWithPartsByDevice||{})){
+     if(Array.isArray(ids))sec.hiddenWithPartsByDevice[dev]=ids.filter(id=>!partIds.has(id));
+   }
+   for(const [dev,ids] of Object.entries(p.sectionOrder||{}))if(Array.isArray(ids))p.sectionOrder[dev]=ids.filter(id=>!sectionIds.has(id));
+ }
+ function removePartsCompletely(ids,p=page()){
+   const wanted=new Set(ids),removed=new Set((p.elements||[]).filter(e=>wanted.has(e.id)).map(e=>e.id));
+   p.elements=(p.elements||[]).filter(e=>!removed.has(e.id));
+   pruneDeletedReferences(originalPage(),removed,new Set());
+   selectedId=null;selectedSectionId=null;headerSelected=false;clearMultiSelection();
+ }
+ function deletePartsCompletely(ids){
+   const wanted=new Set(ids),parts=(page().elements||[]).filter(e=>wanted.has(e.id));
+   if(!parts.length)return;
+   if(!confirm(`${parts.length}個のパーツを全端末から完全削除しますか？\n編集データからも消去します。［元に戻す］で取り消せます。`))return;
+   if(editingId)finishInlineEdit();
+   if(partDetailOpen)closePartDetails();
+   mutate(()=>removePartsCompletely(wanted,page()));
+   notify(`${parts.length}個のパーツを完全削除しました。`);
+ }
+ function hiddenCleanupCandidates(p){
+   const allHidden=e=>PART_DEVICES.every(d=>(e.hiddenDevices||[]).includes(d));
+   return {parts:allPagePartLists(p).flat().filter(e=>allHidden(e)&&PART_DEVICES.every(d=>!partVisibleOnDevice(e,p,d))),sections:(p.sections||[]).filter(allHidden)};
+ }
+ function cleanupHiddenProject(){
+   const plans=(project.pages||[]).map(p=>({p,...hiddenCleanupCandidates(p)}));
+   const n=plans.reduce((sum,x)=>sum+x.parts.length,0),m=plans.reduce((sum,x)=>sum+x.sections.length,0);
+   if(!n&&!m){notify('全端末で非表示のデータはありません。');return;}
+   if(!confirm(`サイト全体の全端末で非表示のパーツ ${n}個・セクション ${m}個を完全削除しますか？\n意図的に非表示にしたデータも対象です。必要なデータは事前にJSONを保存してください。\n［元に戻す］で取り消せます。`))return;
+   if(editingId)finishInlineEdit();
+   mutate(()=>{
+     for(const {p,parts,sections} of plans){
+       const ids=new Set(parts.map(e=>e.id)),secIds=new Set(sections.map(e=>e.id));
+       p.elements=(p.elements||[]).filter(e=>!ids.has(e.id));
+       for(const key of Object.keys(p.regionElements||{}))if(Array.isArray(p.regionElements[key]))p.regionElements[key]=p.regionElements[key].filter(e=>!ids.has(e.id));
+       if(Array.isArray(p.sections))p.sections=p.sections.filter(e=>!secIds.has(e.id));
+       pruneDeletedReferences(p,ids,secIds);
+     }
+     selectedId=null;selectedSectionId=null;headerSelected=false;clearMultiSelection();
+   },true,true);
+   notify(`不要データを整理しました（パーツ ${n}個・セクション ${m}個）。`);
  }
  function hiddenDeviceParts(p=page(),dev=device){
    return (p.elements||[]).filter(e=>!partVisibleOnDevice(e,p,dev));
@@ -3272,7 +3327,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
    }
    return added;
  }
- function mutate(fn,render=true){
+ function mutate(fn,render=true,allDevices=false){
    record();
    const originalProject=project,originalDevice=device;
    const guard=captureForeignVisualState(project,originalDevice);
@@ -3282,7 +3337,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
    if(project===originalProject&&sharedMenuBefore&&selectedId===sharedMenuBefore.id)syncSharedMenuFrom(sharedMenuBefore);
    seedProjectBackgrounds(project);
    // Project replacement (new/import) intentionally replaces every layout.
-   if(project===originalProject)enforceForeignVisualState(project,guard);
+   if(project===originalProject&&!allDevices)enforceForeignVisualState(project,guard);
    responsiveCache=new WeakMap();
    saveLocal();if(render)renderAll();
  }
@@ -6635,7 +6690,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
  }
  function hideContextParts(parts){
    const ids=new Set(parts.map(e=>e.id));
-   mutate(()=>removePartsOnActiveDevice(ids,page()));
+   mutate(()=>hidePartsOnActiveDevice(ids,page()));
  }
  // This operation is local to the editing viewport. Hidden on this screen,
  // retained in JSON for other screens and Undo/restore.
@@ -6659,13 +6714,13 @@ body.msb-top-collapsed .msb-topbar-toggle{
      else{part.layouts=part.layouts||{};part.layouts[dev]={...r,y:nextY};}
    }
  }
- function removeSectionWithPartsHere(id=selectedSectionId){
+ function hideSectionWithPartsHere(id=selectedSectionId){
    const p=page(),s=sections(p,device).find(item=>item.id===id);
    if(!s)return;
    const current=sectionContentsOnDevice(p,id);
    if(!current.band)return;
    const name=({desktop:'PC',tablet:'タブレット縦',tabletLandscape:'タブレット横',mobile:'スマホ'})[device];
-   if(!confirm(`「${s.title||'セクション'}」と中のパーツ ${current.contents.length}個を${name}から削除しますか？\n他の端末は変更しません。［元に戻す］で取り消せます。`))return;
+   if(!confirm(`「${s.title||'セクション'}」と中のパーツ ${current.contents.length}個を${name}で非表示にしますか？\n他の端末は変更しません。［元に戻す］で取り消せます。`))return;
    finishInlineEdit();
    mutate(()=>{
      if(device!=='desktop'&&isAutoMode(p,device))freezeDeviceLayout(p,device);
@@ -6679,7 +6734,30 @@ body.msb-top-collapsed .msb-topbar-toggle{
      moveSectionFollowersOnDevice(followers,band.h);
      selectedId=null;selectedSectionId=null;headerSelected=false;clearMultiSelection();
    });
-   notify(`${name}からセクションと${current.contents.length}個のパーツを削除しました。`);
+   notify(`${name}でセクションと${current.contents.length}個のパーツを非表示にしました。`);
+ }
+ function deleteSectionCompletely(id=selectedSectionId){
+   const p=originalPage(),s=(p.sections||[]).find(item=>item.id===id);
+   if(!s)return;
+   const snapshots=PART_DEVICES.map(dev=>({dev,...sectionContentsOnDevice(p,id,dev)}));
+   const ids=new Set(snapshots.flatMap(x=>x.contents.map(({part})=>part.id)));
+   // The local hide-with-contents operation records hidden former contents.
+   for(const list of Object.values(s.hiddenWithPartsByDevice||{}))if(Array.isArray(list))for(const partId of list)ids.add(partId);
+   const existing=new Set((p.elements||[]).map(e=>e.id));for(const partId of ids)if(!existing.has(partId))ids.delete(partId);
+   if(!confirm(`「${s.title||'セクション'}」と関連するパーツ ${ids.size}個を全端末から完全削除しますか？\n別の端末で他の位置に配置された同じパーツも消去します。［元に戻す］で取り消せます。`))return;
+   if(editingId)finishInlineEdit();
+   if(partDetailOpen)closePartDetails();
+   mutate(()=>{
+     for(const dev of PART_DEVICES)if(dev!=='desktop'&&isAutoMode(p,dev))freezeDeviceLayout(p,dev);
+     responsiveCache=new WeakMap();
+     const shifts=PART_DEVICES.map(dev=>({dev,...sectionContentsOnDevice(p,id,dev)}));
+     for(const {dev,band,followers} of shifts)if(band)moveSectionFollowersOnDevice(followers.filter(({part})=>!ids.has(part.id)),band.h,dev);
+     p.elements=(p.elements||[]).filter(e=>!ids.has(e.id));
+     p.sections=(p.sections||[]).filter(item=>item.id!==id);
+     pruneDeletedReferences(p,ids,new Set([id]));
+     selectedId=null;selectedSectionId=null;headerSelected=false;clearMultiSelection();
+   },true,true);
+   notify('セクションと中のパーツを完全削除しました。');
  }
  function restoreHiddenSectionHere(p,s,dev=device){
    // Find its original insertion point even though the section is hidden.
@@ -6716,7 +6794,8 @@ body.msb-top-collapsed .msb-topbar-toggle{
    if(action==='cut'&&parts.length)hideContextParts(parts);
    if(action==='paste')pastePart();
    if(action==='duplicate'&&parts.length){copyContextParts(parts);pastePart({x:Math.min(...parts.map(e=>rect(e).x))+25,y:Math.min(...parts.map(e=>rect(e).y))+25});}
-   if(action==='delete'&&parts.length)hideContextParts(parts);
+   if(action==='hide'&&parts.length)hideContextParts(parts);
+   if(action==='delete'&&parts.length)deletePartsCompletely(parts.map(e=>e.id));
    if(['front','back'].includes(action)&&e)mutate(()=>{const ids=new Set(parts.map(e=>e.id));const selected=p.elements.filter(part=>ids.has(part.id));p.elements=p.elements.filter(part=>!ids.has(part.id));if(action==='front')p.elements.push(...selected);else p.elements.unshift(...selected);selectedId=e.id});
    hidePartContextMenu();
  }
@@ -6738,7 +6817,8 @@ body.msb-top-collapsed .msb-topbar-toggle{
      const s=allSections(page()).find(s=>s.id===id);
      if(s)mutate(()=>{setSectionVisible(s,device,false);selectedSectionId=null;});
    }
-   if(action==='deleteWithParts')removeSectionWithPartsHere(id);
+   if(action==='hideWithParts')hideSectionWithPartsHere(id);
+   if(action==='deleteWithParts')deleteSectionCompletely(id);
  }
  $('paper').addEventListener('contextmenu',ev=>{
    const part=ev.target.closest('.element');
@@ -7239,7 +7319,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
        ${field('幅（px）',Math.round(rects[0].w),'multiWidth','number')}
        ${field('高さ（px）',Math.round(rects[0].h),'multiHeight','number')}
      </div></details>
-     <button class="small-btn danger fullbtn" id="multiDelete">選択した${count}件を削除</button>
+     <button class="small-btn danger fullbtn" id="multiDelete">選択した${count}件を完全削除</button>
      <p class="msb-multi-help">Ctrl＋クリックで追加・解除。選択中のパーツをドラッグするとまとめて移動します。</p>`;
    panel.dataset.msbMultiSignature=signature;
    if(expanded){
@@ -7291,7 +7371,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
    });
    $('multiAlignLeft').onclick=()=>moveGroup('left');$('multiAlignTop').onclick=()=>moveGroup('top');
    $('multiAlignCenter').onclick=()=>moveGroup('center');$('multiDistribute').onclick=()=>moveGroup('distribute');
-   $('multiDelete').onclick=()=>{if(!confirm(`${count}件のパーツをこの端末から削除しますか？`))return;const ids=new Set(parts.map(p=>p.id));closePartDetails();mutate(()=>{removePartsOnActiveDevice(ids,page())})};
+   $('multiDelete').onclick=()=>deletePartsCompletely(parts.map(p=>p.id));
  }
 
  // v1.10: retain the user's disclosure choices through inspector re-renders.
@@ -7572,7 +7652,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
    if(s){
      delete panel.dataset.msbDisclosureScope;
      const sectionBg=backgroundValues(s,device),index=sections(p).indexOf(s),h=sectionHeight(s),bg=safeBackgroundImage(sectionBg.backgroundImage);
-     panel.innerHTML=`<div class="section-head">▤ セクション設定（${{desktop:'PC',tablet:'タブレット縦',tabletLandscape:'タブレット横',mobile:'スマホ'}[device]}） <button id="closeSectionProps" class="small-btn">戻る</button></div><p class="muted">${index+1}番目の背景です。高さを変更すると、下のセクションとそのパーツが一緒に移動します。</p>${field('セクション名',s.title||'セクション '+(index+1),'sectionTitle')}<div class="msb-section-slide-config"><div class="section-head">▤ セクション切替</div>${field('隣のセクションと切り替え',!!s.slideEnabled,'sectionSlideEnabled','checkbox')}${field('切り替え（秒）',Math.max(2,Math.min(30,Number(s.slideSeconds)||6)),'sectionSlideSeconds','number')}${field('左右ボタン',s.slideArrows!==false,'sectionSlideArrows','checkbox')}<button type="button" class="small-btn fullbtn" id="msbSectionDeckPreview">▶ プレビュー</button></div>${msbBackgroundSlidesFields(s)}${field('背景色',sectionBg.background||'#ffffff','sectionBg','color')}<div class="background-preview" id="sectionBgPreview"></div><button class="small-btn fullbtn" id="chooseSectionBg">背景画像を選択・変更</button><div style="height:8px"></div><button class="small-btn fullbtn" id="removeSectionBg" ${bg?'':'disabled'}>背景画像を削除</button>${field('画像の表示方法',backgroundSize(sectionBg.backgroundSize),'sectionSize','select',['cover','contain','auto'])}${field('画像の配置',backgroundPosition(sectionBg.backgroundPosition),'sectionPosition','select',['center','top','bottom','left','right'])}<hr class="hr"><div class="section-head">セクションの高さ（${{desktop:'PC',tablet:'タブレット縦',tabletLandscape:'タブレット横',mobile:'スマホ'}[device]}）</div>${field('高さ（px）',h,'sectionHeight','number')}<p class="note">最小高さは10pxです。必要に応じて細い区切り帯にもできます。全幅公開時は背景画像の横方向に空白を残さない表示になります。</p><p class="note">キャンバス上の背景の下端をドラッグして高さを調整できます。端末ごとに異なる高さを保存できます。</p><button id="resetSectionSize" class="small-btn fullbtn" ${device==='desktop'?'disabled':''}>PCの高さをこの端末に取得（下のパーツも移動）</button><hr class="hr"><div class="section-head">空白セクションを追加</div><div class="twocol"><button id="insertSectionBefore" class="small-btn">＋ 上に追加</button><button id="insertSectionAfter" class="small-btn">＋ 下に追加</button></div><p class="note">現在の端末に空白セクションを追加します。後続パーツは下へ移動し、ほかの端末の配置は変わりません。</p><hr class="hr"><div class="section-head">セクション全体をコピー</div><p class="note">背景・文字・画像など、このセクション内のパーツをまとめて複製できます。別ページへ貼り付けることもできます。</p><div class="twocol"><button id="copySection" class="small-btn">コピー</button><button id="duplicateSection" class="small-btn">すぐ下に複製</button></div><div style="height:8px"></div><button id="pasteSection" class="small-btn fullbtn" ${sectionClipboard?'':'disabled'}>選択セクションの下へ貼り付け</button><p class="note">コピー後、別のセクションを選んで［貼り付け］できます。ページタブの［貼り付け］は末尾へ追加します。Ctrl+C / Ctrl+Vも利用できます。</p><hr class="hr"><div class="twocol"><button id="sectionUp" class="small-btn" ${index===0?'disabled':''}>↑ 上へ移動</button><button id="sectionDown" class="small-btn" ${index===sections(p).length-1?'disabled':''}>↓ 下へ移動</button></div><div style="height:12px"></div><button id="deleteSection" class="small-btn fullbtn danger">この端末でセクションを非表示</button><p class="note">この端末のみ非表示です。ほかの端末とパーツは残ります。</p><button id="deleteSectionAll" class="small-btn fullbtn danger">セクション＋中のパーツをこの端末から削除</button><p class="note">編集中の端末だけから削除します。ほかの端末のパーツ・配置は残ります。右クリックからも操作できます。</p>`;
+     panel.innerHTML=`<div class="section-head">▤ セクション設定（${{desktop:'PC',tablet:'タブレット縦',tabletLandscape:'タブレット横',mobile:'スマホ'}[device]}） <button id="closeSectionProps" class="small-btn">戻る</button></div><p class="muted">${index+1}番目の背景です。高さを変更すると、下のセクションとそのパーツが一緒に移動します。</p>${field('セクション名',s.title||'セクション '+(index+1),'sectionTitle')}<div class="msb-section-slide-config"><div class="section-head">▤ セクション切替</div>${field('隣のセクションと切り替え',!!s.slideEnabled,'sectionSlideEnabled','checkbox')}${field('切り替え（秒）',Math.max(2,Math.min(30,Number(s.slideSeconds)||6)),'sectionSlideSeconds','number')}${field('左右ボタン',s.slideArrows!==false,'sectionSlideArrows','checkbox')}<button type="button" class="small-btn fullbtn" id="msbSectionDeckPreview">▶ プレビュー</button></div>${msbBackgroundSlidesFields(s)}${field('背景色',sectionBg.background||'#ffffff','sectionBg','color')}<div class="background-preview" id="sectionBgPreview"></div><button class="small-btn fullbtn" id="chooseSectionBg">背景画像を選択・変更</button><div style="height:8px"></div><button class="small-btn fullbtn" id="removeSectionBg" ${bg?'':'disabled'}>背景画像を削除</button>${field('画像の表示方法',backgroundSize(sectionBg.backgroundSize),'sectionSize','select',['cover','contain','auto'])}${field('画像の配置',backgroundPosition(sectionBg.backgroundPosition),'sectionPosition','select',['center','top','bottom','left','right'])}<hr class="hr"><div class="section-head">セクションの高さ（${{desktop:'PC',tablet:'タブレット縦',tabletLandscape:'タブレット横',mobile:'スマホ'}[device]}）</div>${field('高さ（px）',h,'sectionHeight','number')}<p class="note">最小高さは10pxです。必要に応じて細い区切り帯にもできます。全幅公開時は背景画像の横方向に空白を残さない表示になります。</p><p class="note">キャンバス上の背景の下端をドラッグして高さを調整できます。端末ごとに異なる高さを保存できます。</p><button id="resetSectionSize" class="small-btn fullbtn" ${device==='desktop'?'disabled':''}>PCの高さをこの端末に取得（下のパーツも移動）</button><hr class="hr"><div class="section-head">空白セクションを追加</div><div class="twocol"><button id="insertSectionBefore" class="small-btn">＋ 上に追加</button><button id="insertSectionAfter" class="small-btn">＋ 下に追加</button></div><p class="note">現在の端末に空白セクションを追加します。後続パーツは下へ移動し、ほかの端末の配置は変わりません。</p><hr class="hr"><div class="section-head">セクション全体をコピー</div><p class="note">背景・文字・画像など、このセクション内のパーツをまとめて複製できます。別ページへ貼り付けることもできます。</p><div class="twocol"><button id="copySection" class="small-btn">コピー</button><button id="duplicateSection" class="small-btn">すぐ下に複製</button></div><div style="height:8px"></div><button id="pasteSection" class="small-btn fullbtn" ${sectionClipboard?'':'disabled'}>選択セクションの下へ貼り付け</button><p class="note">コピー後、別のセクションを選んで［貼り付け］できます。ページタブの［貼り付け］は末尾へ追加します。Ctrl+C / Ctrl+Vも利用できます。</p><hr class="hr"><div class="twocol"><button id="sectionUp" class="small-btn" ${index===0?'disabled':''}>↑ 上へ移動</button><button id="sectionDown" class="small-btn" ${index===sections(p).length-1?'disabled':''}>↓ 下へ移動</button></div><div style="height:12px"></div><button id="deleteSection" class="small-btn fullbtn danger">この端末でセクションを非表示</button><p class="note">この端末のみ非表示です。ほかの端末とパーツは残ります。</p><button id="hideSectionAllHere" class="small-btn fullbtn">セクション＋中のパーツをこの端末で非表示</button><button id="deleteSectionAll" class="small-btn fullbtn danger">セクション＋中のパーツを完全削除</button><p class="note">完全削除は全端末の編集データから消去します。右クリックからも操作できます。</p>`;
      const prev=$('sectionBgPreview');prev.style.backgroundColor=sectionBg.background||'#fff';prev.style.backgroundImage=bg?`url("${bg}")`:'';prev.style.backgroundSize=backgroundSize(sectionBg.backgroundSize);prev.style.backgroundPosition=backgroundPosition(sectionBg.backgroundPosition);
      $('closeSectionProps').onclick=()=>{closePartDetails();selectedSectionId=null;renderCanvas();renderInspector();renderPages();renderSections();openDock('pages')};
      $('chooseSectionBg').onclick=()=>{bgTarget={kind:'section',pageId:p.id,id:s.id};$('pageBgFile').click()};
@@ -7590,7 +7670,8 @@ body.msb-top-collapsed .msb-topbar-toggle{
      $('duplicateSection').onclick=()=>duplicateSection();
      $('pasteSection').onclick=()=>pasteSection(s.id);
      $('deleteSection').onclick=()=>{if(!confirm('この端末で背景セクションを非表示にしますか？他の端末と文字・画像などのパーツは残ります。'))return;mutate(()=>{setSectionVisible(s,device,false);selectedSectionId=null})};
-     $('deleteSectionAll').onclick=()=>removeSectionWithPartsHere(s.id);
+     $('hideSectionAllHere').onclick=()=>hideSectionWithPartsHere(s.id);
+     $('deleteSectionAll').onclick=()=>deleteSectionCompletely(s.id);
      return;
    }
    if(!e){if(msbPageSettingsTab==='import'){msbRenderHtmlImport(panel,p);return;}const pageBg=backgroundValues(p,device),bg=safeBackgroundImage(pageBg.backgroundImage);
@@ -7699,7 +7780,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
    ${isEdgeMenu?'':field('ボタンの文字（空欄でも可）',e.text??'メニュー','menuCaption')+`<div class="field"><label for="field-menuButtonIcon">ボタンのマーク</label>${menuIconPickerMarkup(e.menuButtonIcon||'hamburger',e.menuButtonImage,'button','',true)}</div>`}
    ${!isEdgeMenu?`<div class="field"><label for="field-menuPin">表示位置</label><select id="field-menuPin"><option value="none"${menuPin(e)==='none'?' selected':''}>自由配置（通常スクロール）</option><option value="top-left"${menuPin(e)==='top-left'?' selected':''}>画面左上に固定</option><option value="top-right"${menuPin(e)==='top-right'?' selected':''}>画面右上に固定</option></select></div><p class="note">固定時はスクロールしても表示されます。位置はプレビュー・公開画面に反映され、編集キャンバスでは移動・サイズ調整が可能です。</p><div class="field"><label for="field-menuMode">開き方</label><select id="field-menuMode"><option value="click"${menuMode(e)==='click'?' selected':''}>クリックで開閉</option><option value="hover"${menuMode(e)==='hover'?' selected':''}>カーソルを重ねる</option></select></div>`:''}
    <div class="field"><label for="field-menuSide">${isEdgeMenu?'配置する画面端（右端は左方向に展開）':'展開方向'}</label><select id="field-menuSide"><option value="left"${menuSide(e)==='left'?' selected':''}>左</option><option value="right"${menuSide(e)==='right'?' selected':''}>右</option></select></div>
-   ${isEdgeMenu?`<button type="button" id="sidebarDeleteTop" class="small-btn fullbtn danger">このサイドバーを削除</button><p class="note">削除は元に戻す操作で取り消せます。</p>`:''}
+   ${isEdgeMenu?`<button type="button" id="sidebarDeleteTop" class="small-btn fullbtn danger">このサイドバーを完全削除</button><p class="note">削除は元に戻す操作で取り消せます。</p>`:''}
    ${isEdgeMenu?`<div class="field"><label for="field-menuEdgePlacement">サイドバーの展開方式</label><select id="field-menuEdgePlacement"><option value="overlay"${menuEdgePlacement(e)==='overlay'?' selected':''}>オーバーレイ型（本文の上に展開）</option><option value="push"${menuEdgePlacement(e)==='push'?' selected':''}>プッシュ型（展開時に本文を移動）</option><option value="column"${menuEdgePlacement(e)==='column'?' selected':''}>固定カラム型（常時展開）</option><option value="outside"${menuEdgePlacement(e)==='outside'?' selected':''}>スクロールバー外側（自動開閉）</option></select></div><p class="note">外側＝本文のスクロール領域を独立させ、その外側に縮小バーを固定します。カーソルを重ねると展開します。</p>`:''}
    ${isEdgeMenu?`<div class="section-head">縮小バーの表示</div><div class="field"><label for="field-menuRailLabelMode">表示文字・マーク</label><select id="field-menuRailLabelMode">${[['english','MENU'],['lower','menu'],['menu','メニュー'],['hamburger','☰ 三本線'],['bars','≡ 三本線（細）'],['grid','▦ グリッド'],['dots','⋮ 縦三点'],['home','⌂ ホーム'],['custom','自由入力'],['none','表示なし']].map(([v,t])=>`<option value="${v}"${(e.menuRailLabelMode||'english')===v?' selected':''}>${t}</option>`).join('')}</select></div>
    ${field('自由入力の文字・記号',e.menuRailLabelText??'','menuRailLabelText')}
@@ -7922,7 +8003,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
      text:(['heading','text','button','box'].includes(e.type)?`<div id="msbTextFormatScope" class="msb-text-format-scope"><div class="msb-text-scope-buttons"><button type="button" data-msb-text-scope="selection" aria-pressed="${partDetailTextScope==='selection'}">選択部分</button><button type="button" data-msb-text-scope="whole" aria-pressed="${partDetailTextScope==='whole'}">文章全体</button></div><p id="msbTextScopeStatus"></p></div>`:'')+(e.qaDedicated?textSection:'')+boldSection+fontSection+(['heading','text','button','box'].includes(e.type)?colorSection:'')+alignSection,
      appearance:(['line','icon'].includes(e.type)?colorSection:'')+bgSection+radiusSection+decorativeSection+partBackgroundGradientSection+gradientSection+(e.type==='line'?`<div class="field"><label for="field-lineOrientation">線の向き</label><select id="field-lineOrientation"><option value="horizontal"${st.lineOrientation!=='vertical'?' selected':''}>横線</option><option value="vertical"${st.lineOrientation==='vertical'?' selected':''}>縦線</option></select></div>`:'')+(e.type==='line'?field('回転角度（-180〜180°）',num(st.lineAngle,0),'lineAngle','number'):'')+lineGradientSection+(e.type==='line'?field('線の太さ（px）',num(st.lineWidth,2),'lineWidth','number'):''),
      actions:hoverSection+menuSection+fileButtonSection+(['video','pdf','form','menu','html','carousel','filePicker'].includes(e.type)||!!e.qaDedicated||CHOICE_TYPES.has(e.type)||FORM_INPUT_TYPES.has(e.type)?'':linkFields(e))+(e.qaDedicated?'':clickActionFields(e,p))+fxPanelHTML(e),
-     geometry:`<details id="msbPositionSize" class="style-feature msb-group" open><summary>位置・サイズ（${deviceLabel}）</summary><div class="msb-group-content"><div class="twocol">${rectInput}</div>${field('印刷時に非表示',e.printHide,'printHide','checkbox')}</div></details>${hideThisDevice?'<button class="small-btn fullbtn" id="hideOnThisDevice" type="button">この端末では非表示</button>':''}<div class="twocol"><button class="small-btn" id="duplicate">複製</button><button class="small-btn danger" id="deleteElement">この端末から削除</button></div>`
+     geometry:`<details id="msbPositionSize" class="style-feature msb-group" open><summary>位置・サイズ（${deviceLabel}）</summary><div class="msb-group-content"><div class="twocol">${rectInput}</div>${field('印刷時に非表示',e.printHide,'printHide','checkbox')}</div></details>${hideThisDevice?'<button class="small-btn fullbtn" id="hideOnThisDevice" type="button">この端末では非表示</button>':''}<div class="twocol"><button class="small-btn" id="duplicate">複製</button><button class="small-btn danger" id="deleteElement">完全削除</button></div>`
    });
    panel.innerHTML=`<div class="section-head">${htmlEscape(e.qaDedicated&&e.type==='button'?'Q&Aボタン':names[e.type]||'パーツ')} <button id="closeProps" class="small-btn">閉じる</button></div>${ownerLink}${categories}`;
 
@@ -8446,20 +8527,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
      panel.querySelectorAll('[data-msb-image-remove]').forEach(btn=>btn.addEventListener('click',()=>mutate(()=>{const target=page().elements.find(x=>x.id===e.id);if(target?.type==='image'&&Array.isArray(target.imageSlideExtras))target.imageSlideExtras.splice(Number(btn.dataset.msbImageRemove),1)})));
    }
    
-   const deleteSelectedPart=()=>{
-     const targetId=e.id;
-     const targetPageId=p.id;
-     if(e.type==='sidebar'&&!confirm('このサイドバーを削除しますか？'))return;
-     // Remove from the live page object, then redraw editor rails and inspector.
-     // Capture identifiers before closing the floating detail window.
-     if(partDetailOpen)closePartDetails();
-     mutate(()=>{
-       const targetPage=project.pages.find(pg=>pg.id===targetPageId);
-       if(targetPage){const parts=activeLayoutRegion==='main'?targetPage.elements:regionPartList(targetPage,activeLayoutRegion);const part=parts.find(item=>item.id===targetId);if(part)setPartVisible(part,device,false)}
-       selectedId=null;selectedSectionId=null;
-     });
-     notify('この端末からパーツを削除しました。他端末には影響しません。');
-   };
+   const deleteSelectedPart=()=>deletePartsCompletely([e.id]);
    $('deleteElement').onclick=deleteSelectedPart;
    if($('sidebarDeleteTop'))$('sidebarDeleteTop').onclick=deleteSelectedPart;
    $('duplicate').onclick=()=>{partClipboard=makePartClipboard(e);pastePart({x:rect(e).x+25,y:rect(e).y+25});};
@@ -8930,10 +8998,11 @@ body.msb-top-collapsed .msb-topbar-toggle{
        <button id="siteChooseFavicon" type="button" class="small-btn fullbtn">ファビコンを選択・変更</button>
        <button id="siteClearFavicon" type="button" class="small-btn fullbtn" ${safeFavicon(project.favicon)?'':'disabled'}>ファビコンを削除</button>
        <p class="note">PNG・JPEG・WebP・GIF・ICOに対応しています。</p>
-       </details><button type="button" id="siteOpenHeader" class="small-btn fullbtn">ヘッダー設定</button>`;
+       </details><button type="button" id="siteOpenHeader" class="small-btn fullbtn">ヘッダー設定</button><details class="msb-url-more"><summary>不要データ整理</summary><p>全端末で非表示のパーツ・セクションだけを削除します。確認後に実行し、元に戻す操作で取り消せます。</p><button type="button" id="siteCleanupHidden" class="small-btn fullbtn danger">全端末で非表示のデータを整理</button></details>`;
    }
    panel.innerHTML=`${nav}<div class="msb-settings-panel">${body}</div>`;
    panel.dataset.settingsView=siteSettingsView;
+   if($('siteCleanupHidden'))$('siteCleanupHidden').onclick=cleanupHiddenProject;
    panel.querySelectorAll('details.msb-url-more').forEach(d=>{if(priorExpanded.includes(d.querySelector('summary')?.textContent.trim()))d.open=true});
    panel.querySelectorAll('[data-site-settings]').forEach(button=>button.onclick=()=>{
      siteSettingsView=button.dataset.siteSettings;
@@ -11858,10 +11927,11 @@ setView(initialView);
    const title={desktop:'PC',tablet:'タブレット縦',tabletLandscape:'タブレット横',mobile:'スマホ'}[device];
    const rows=parts.map(e=>{
      const name=String(e.text||e.type||'パーツ').replace(/\s+/g,' ').slice(0,56);
-     return `<div style="display:flex;align-items:center;gap:8px;margin:8px 0;padding:8px 10px;border:1px solid #dbe4ed;border-radius:8px"><span style="flex:1;min-width:0;overflow-wrap:anywhere">${htmlEscape(name)}</span><button type="button" class="small-btn" data-show-hidden="${attr(e.id)}">表示する</button></div>`;
+     return `<div style="display:flex;align-items:center;gap:8px;margin:8px 0;padding:8px 10px;border:1px solid #dbe4ed;border-radius:8px"><span style="flex:1;min-width:0;overflow-wrap:anywhere">${htmlEscape(name)}</span><button type="button" class="small-btn" data-show-hidden="${attr(e.id)}">表示する</button><button type="button" class="small-btn danger" data-delete-hidden="${attr(e.id)}">完全削除</button></div>`;
    }).join('');
    openModal(`<h2>${title}：非表示パーツ</h2><div>${rows}</div><button type="button" class="small-btn" id="closeHiddenParts">閉じる</button>`);
    $('closeHiddenParts').onclick=closeModal;
+   $('modalContent').querySelectorAll('[data-delete-hidden]').forEach(btn=>btn.onclick=()=>{const id=btn.dataset.deleteHidden;closeModal();deletePartsCompletely([id]);});
    $('modalContent').querySelectorAll('[data-show-hidden]').forEach(btn=>btn.onclick=()=>{
      const id=btn.dataset.showHidden,part=p.elements.find(e=>e.id===id);if(!part)return;
      // Put the re-enabled part in the viewport, not at an off-canvas legacy coordinate.
@@ -12231,7 +12301,7 @@ setView(initialView);
    }
    if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='z'&&!inField){ev.preventDefault();ev.shiftKey?redo():undo()}
    if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='y'&&!inField){ev.preventDefault();redo()}
-   if((ev.key==='Delete'||ev.key==='Backspace')&&!inField&&selected()){ev.preventDefault();const ids=new Set(groupParts().length>1?groupParts().map(p=>p.id):[selectedId]);mutate(()=>{removePartsOnActiveDevice(ids,page())})}
+   if((ev.key==='Delete'||ev.key==='Backspace')&&!inField&&!ev.repeat){if(selected()){ev.preventDefault();deletePartsCompletely(groupParts().length>1?groupParts().map(p=>p.id):[selectedId]);}else if(selectedSectionId){ev.preventDefault();deleteSectionCompletely(selectedSectionId);}}
    if(ev.key==='Escape'){if(partDetailOpen){closePartDetails();return}if(pendingPlacementType){cancelPlacement();notify('位置指定を中止しました。');return}closeModal();if(editingId)return;selectedId=null;clearMultiSelection();selectedSectionId=null;renderCanvas();renderInspector();renderSections()}
  });
  normalizeIndependentLayouts(project);
