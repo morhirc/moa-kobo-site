@@ -5,7 +5,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>morhirc Site Builder v2.58 - 公開画像分離版</title>
+<title>morhirc Site Builder v2.59 - アクセシビリティ改善版</title>
 <!-- 2026-11-27: fixes landscape text overlap after automatic text height adjustment -->
 <style>
   :root {font-family: -apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Kaku Gothic ProN",Meiryo,sans-serif; color:#202936; background:#eef1f5; font-size:14px}
@@ -1622,7 +1622,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
 </head>
 <body>
 <header class="top" id="editorTopBar">
-  <div class="brand"><span class="brand-full">morhirc Site Builder</span><span class="brand-short" aria-hidden="true">m</span><span class="version">v2.58 / 公開画像分離版</span></div>
+  <div class="brand"><span class="brand-full">morhirc Site Builder</span><span class="brand-short" aria-hidden="true">m</span><span class="version">v2.59 / アクセシビリティ改善版</span></div>
   <input id="projectName" class="project-name" value="新しいサイト" title="サイト名" aria-label="サイト名">
   <button id="newBtn" class="hide-narrow" title="新しい白紙サイト">新規</button>
   <button id="undoBtn" title="元に戻す Ctrl+Z">↶</button>
@@ -3925,7 +3925,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
      if(!enabled||st.visible===false&&(!editor||key!=='icon'))return '';
      return `<div class="msb-file-piece msb-file-${key}${editor&&filePieceEditorId===e.id&&filePieceEditorTarget===key?' is-edit-selected':''}" data-msb-file-piece="${key}"${key==='status'?' role="status" aria-live="polite"':''}${editor?` style="${attr(filePieceStyleText(st))}"`:''}>${body[key]}${editor?'<span class="msb-file-piece-resize" title="ドラッグして内側パーツのサイズを変更"></span>':''}</div>`;
    }).join('');
-   return `<div class="msb-file-part${editor?' msb-file-editor':''}" data-msb-file-part="${attr(e.id)}" aria-label="ファイル受付エリア" data-msb-file-preset="${attr(e.filePreset||'pdf')}" data-msb-file-accept="${attr(accept)}" data-msb-file-click="${allowClick?'true':'false'}" data-msb-file-drop="${allowDrop?'true':'false'}" data-msb-file-multiple="${e.fileMultiple===true?'true':'false'}" data-msb-file-callback="${attr(e.fileCallback||'')}" style="${attr(fileZoneStyleText(e))}">
+   return `<div class="msb-file-part${editor?' msb-file-editor':''}" data-msb-file-part="${attr(e.id)}" role="group" aria-label="ファイル受付エリア" data-msb-file-preset="${attr(e.filePreset||'pdf')}" data-msb-file-accept="${attr(accept)}" data-msb-file-click="${allowClick?'true':'false'}" data-msb-file-drop="${allowDrop?'true':'false'}" data-msb-file-multiple="${e.fileMultiple===true?'true':'false'}" data-msb-file-callback="${attr(e.fileCallback||'')}" style="${attr(fileZoneStyleText(e))}">
      ${parts}<input class="msb-file-input" type="file" accept="${attr(accept)}"${e.fileMultiple===true?' multiple':''} aria-label="${attr(label)}" tabindex="-1">
    </div>`;
  }
@@ -4693,7 +4693,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
      const content=`<div class="msb-slide-card"><div class="msb-slide-image">${img}</div><div class="msb-slide-caption"><strong>${htmlEscape(row.title||`スライド ${i+1}`)}</strong>${row.description?`<p>${htmlEscape(row.description)}</p>`:''}</div></div>`;
      return `<div class="msb-slide" data-msb-slide="${i}">${!editor&&row.url&&row.url!=='#'?`<a href="${attr(row.url)}"${/^https?:/i.test(row.url)?' target="_blank" rel="noopener noreferrer"':''}>${content}</a>`:content}</div>`;
    }).join('');
-   return `<div class="msb-carousel" data-msb-carousel data-carousel-autoplay="${e.carouselAutoplay!==false}" data-carousel-loop="${e.carouselLoop!==false}" data-carousel-interval="${clamp(num(e.carouselInterval,5),2,30)}" style="--msb-car-desktop:${cols};--msb-car-tablet:${tablet};--msb-car-mobile:${mobile}"><div class="msb-carousel-window"><div class="msb-carousel-track">${cards||'<p class="msb-slide-empty">スライドを登録してください</p>'}</div></div>${!editor&&e.carouselShowArrows!==false?'<button class="msb-carousel-prev" type="button" aria-label="前のスライド">‹</button><button class="msb-carousel-next" type="button" aria-label="次のスライド">›</button>':''}${!editor&&e.carouselShowDots!==false?'<div class="msb-carousel-dots" aria-label="スライド位置"></div>':''}</div>`;
+   return `<div class="msb-carousel" data-msb-carousel data-carousel-autoplay="${e.carouselAutoplay!==false}" data-carousel-loop="${e.carouselLoop!==false}" data-carousel-interval="${clamp(num(e.carouselInterval,5),2,30)}" style="--msb-car-desktop:${cols};--msb-car-tablet:${tablet};--msb-car-mobile:${mobile}"><div class="msb-carousel-window"><div class="msb-carousel-track">${cards||'<p class="msb-slide-empty">スライドを登録してください</p>'}</div></div>${!editor&&e.carouselShowArrows!==false?'<button class="msb-carousel-prev" type="button" aria-label="前のスライド">‹</button><button class="msb-carousel-next" type="button" aria-label="次のスライド">›</button>':''}${!editor&&e.carouselShowDots!==false?'<div class="msb-carousel-dots" role="group" aria-label="スライド位置"></div>':''}</div>`;
  }
  function menuButtonMark(e){
    const marks={hamburger:'☰',bars:'≡',dots:'⋮',none:''};
@@ -9773,7 +9773,7 @@ if(new URLSearchParams(location.search).get('msb_diag')==='1'){
     // A text item is an absolute-positioned rectangle, so increasing only its
     // height causes overlapping text. Preserve the original gaps as well.
     for(const e of entries){
-      if(!e.visible||!['text','heading'].includes(e.item.getAttribute('aria-label')||''))continue;
+      if(!e.visible||!['text','heading'].includes(e.item.getAttribute('data-msb-part-type')||''))continue;
       const text=[...e.item.querySelectorAll('.txt')]
         .find(el=>getComputedStyle(el).display!=='none'&&el.getClientRects().length);
       if(!text)continue;
@@ -9857,7 +9857,7 @@ if(new URLSearchParams(location.search).get('msb_diag')==='1'){
     const pageZoom=Number(window.__msbBrowserZoom?.())||1;
     if(pageZoom>=3.75&&canvas.dataset.msbFluid==='true'){
       const content=entries.filter(e=>e.visible&&
-        ['heading','text','button'].includes(e.item.getAttribute('aria-label')||'')&&
+        ['heading','text','button'].includes(e.item.getAttribute('data-msb-part-type')||'')&&
         e.item.textContent.trim()).sort((a,b)=>a.item.offsetTop-b.item.offsetTop);
       const liveBands=sections.filter(s=>getComputedStyle(s.band).display!=='none');
       const sourceOrder=new Map(entries.map((entry,index)=>[entry.item,index]));
@@ -10199,6 +10199,37 @@ if(new URLSearchParams(location.search).get('msb_diag')==='1'){
  }
 
 
+ // v2.59: keep internal part metadata separate from accessible names.
+ function msbExportLinkName(e,p,href){
+   const clean=v=>String(v??'').replace(/\s+/g,' ').trim();
+   const decode=v=>{try{return decodeURIComponent(v)}catch{return v}};
+   const custom=clean(e.accessibleLabel||e.alt||e.hoverText);
+   if(custom)return custom;
+   const target=project.pages.find(q=>q.id===e.linkPageId);
+   const kind=linkKind(e);
+   if(kind==='anchor'||kind==='page-anchor'){
+     const q=kind==='page-anchor'&&target?target:p;
+     const key=String(e.linkAnchorTarget||'');
+     const id=key.slice(key.indexOf(':')+1);
+     const part=key.startsWith('part:')?(q.elements||[]).find(x=>x.id===id):null;
+     const sec=key.startsWith('section:')?allSections(q).find(x=>x.id===id):null;
+     const label=clean(part?.text||sec?.title);
+     return (q!==p?clean(q.title)+'：':'')+(label||'ページの先頭');
+   }
+   if(kind==='page'&&target)return clean(target.title)||'ページを開く';
+   try{
+     const u=new URL(href,seoSiteRoot()||'https://example.invalid/');
+     if(u.protocol==='mailto:')return decode(u.pathname)+' にメールする';
+     if(u.protocol==='tel:')return decode(u.pathname)+' に電話する';
+     if(u.protocol==='http:'||u.protocol==='https:'){
+       const pathname=decode(u.pathname).replace(/\/+$/,'');
+       const tail=pathname.split('/').pop();
+       const name=tail&&tail!=='index.html'?tail.replace(/\.html?$/i,''):u.hostname;
+       return 'リンク先：'+name+(name!==u.hostname?'（'+u.hostname+'）':'');
+     }
+   }catch{}
+   return 'リンク先：'+(clean(decode(href))||'ページを開く');
+ }
  function renderExportPage(p){
    const siteTitle=project.title||'サイト',h=htmlEscape;
    // Hybrid code pages must remain truly responsive. Scaling a nested iframe via CSS zoom breaks hit testing in Chromium.
@@ -10267,9 +10298,11 @@ if(new URLSearchParams(location.search).get('msb_diag')==='1'){
      const action=clickActionType(e),actionEnabled=action!=='none'&&['button','heading','text','box','image','icon'].includes(e.type);
      const href=actionEnabled||e.type==='button'&&e.fileOpenTargetId?'':linkHref(e,p),clickable=href&&href!=='#';
      // Video components are interactive players. Leave their playback unobstructed.
+     const needsLinkName=e.type==='icon'||(e.type==='image'&&!String(e.text||'').trim())||(['heading','text','button','box'].includes(e.type)&&!PART_DEVICES.some(dev=>String(partText(e,dev)||'').trim()));
+     const linkNameAttr=needsLinkName&&clickable?` aria-label="${attr(msbExportLinkName(e,p,href))}"`:'';
      const qaIndicatorAttrs=e.qaDedicated&&action==='dropdown'?` data-msb-qa-closed="${attr(msbQaMarkerPair(e).closed)}" data-msb-qa-open="${attr(msbQaMarkerPair(e).open)}"`:'';
      const inner=actionEnabled?`<button type="button" class="item-body msb-action-trigger"${qaIndicatorAttrs}${['accordion','toggle','dropdown'].includes(action)?' aria-expanded="false"':''}${action==='tab'?' aria-pressed="false"':''} aria-label="${attr(String(partText(e,'desktop')||e.text||'操作').slice(0,100))}"${clickTargetIds(e).length?' aria-controls="'+attr(clickTargetIds(e).map(id=>'anchor-part-'+id).join(' '))+'"':''}>${body}</button>`:
-       clickable&&!['video','pdf','form'].includes(e.type)?`<a class="item-body linked" href="${attr(href)}"${e.newTab?' target="_blank" rel="noopener noreferrer"':''}>${body}</a>`:`<div class="item-body">${body}</div>`;
+       clickable&&!['video','pdf','form'].includes(e.type)?`<a class="item-body linked" href="${attr(href)}"${linkNameAttr}${e.newTab?' target="_blank" rel="noopener noreferrer"':''}>${body}</a>`:`<div class="item-body">${body}</div>`;
      const contents=`<div class="fx-motion-enter"><div class="fx-motion-loop">${inner}</div></div>`;
      const tooltip=e.hoverText?`<span class="hover-bubble" role="tooltip" style="${attr(hoverTooltipCss(e))}">${h(e.hoverText)}</span>`:'';
      const formKind=FORM_INPUT_TYPES.has(e.type)?e.type:CHOICE_TYPES.has(e.type)?e.type:'';
@@ -10279,7 +10312,7 @@ if(new URLSearchParams(location.search).get('msb_diag')==='1'){
       const fileTrigger=e.type==='button'&&e.fileOpenTargetId?` data-msb-file-trigger="${attr(e.fileOpenTargetId)}"`:'';
        const clickAttrs=actionEnabled?` data-msb-click-action="${attr(action)}" data-msb-click-targets="${attr(clickTargetIds(e).join(','))}" data-msb-copy-text="${attr(e.clickCopyText||'')}" data-msb-popup-page="${attr(e.clickPopupPageId||'')}" data-msb-popup-title="${attr(e.clickPopupTitle||'')}" data-msb-popup-text="${attr(e.clickPopupText||'')}" data-msb-dropdown-text="${attr(e.clickDropdownText||'')}" data-msb-dropdown-bg="${attr(e.clickDropdownBg||'#ffffff')}" data-msb-dropdown-color="${attr(e.clickDropdownColor||'#263649')}" data-msb-dropdown-width="${clamp(num(e.clickDropdownWidth,0),0,1000)}" data-msb-dropdown-height="${clamp(num(e.clickDropdownHeight,320),100,900)}" data-msb-dropdown-fixed="${e.clickDropdownFixedHeight===true?'true':'false'}" data-msb-qa-wide="${e.qaDedicated&&e.qaWideAuto===true?'true':'false'}" data-msb-dropdown-radius="${clamp(num(e.clickDropdownRadius,10),0,100)}" data-msb-dropdown-font="${attr(fontStack(e.clickDropdownFontFamily||'system'))}" data-msb-dropdown-size="${clamp(num(e.clickDropdownFontSize,15),8,72)}" data-msb-dropdown-weight="${clamp(num(e.clickDropdownFontWeight,400),100,900)}" data-msb-dropdown-line="${clamp(num(e.clickDropdownLineHeight,1.75),.8,3.5)}" data-msb-dropdown-letter="${clamp(num(e.clickDropdownLetterSpacing,0),-3,20)}" data-msb-dropdown-align="${attr(['left','center','right'].includes(e.clickDropdownAlign)?e.clickDropdownAlign:'left')}" data-msb-dropdown-pad-x="${clamp(num(e.clickDropdownPaddingX,19),0,90)}" data-msb-dropdown-pad-y="${clamp(num(e.clickDropdownPaddingY,16),0,90)}" data-msb-dropdown-border="${clamp(num(e.clickDropdownBorderWidth,1),0,12)}" data-msb-dropdown-border-color="${attr(validColor(e.clickDropdownBorderColor||'#d3deeb'))}" data-msb-dropdown-shadow="${clamp(num(e.clickDropdownShadow,2),0,3)}" data-msb-dropdown-side="${attr(['left','center','right'].includes(e.clickDropdownSide)?e.clickDropdownSide:'left')}" data-msb-dropdown-gap="${clamp(num(e.clickDropdownGap,6),0,60)}" data-msb-dropdown-arrow="${e.clickDropdownArrow===false?'false':'true'}" data-msb-click-group="${attr(e.clickTabGroup||'default')}" data-msb-start-open="${e.clickStartOpen===true?'true':'false'}" data-msb-submit-url="${attr(e.clickSubmitUrl||'')}" data-msb-confirm-order="${attr(e.clickConfirmOrder||'')}" data-msb-confirm-show-empty="${e.clickConfirmShowEmpty===false?'false':'true'}"`:'';
      const qaIndicatorVars=e.qaDedicated&&action==='dropdown'?`;--msb-qa-mark-size:${clamp(num(e.clickDropdownMarkSize,20),8,60)}px;--msb-qa-mark-right:${clamp(num(e.clickDropdownMarkRight,12),0,80)}px;--msb-qa-mark-color:${e.clickDropdownMarkColor?attr(validColor(e.clickDropdownMarkColor)):'currentColor'}`:'';
-     return `<div id="anchor-part-${id}"${clickAttrs}${appFileAttrs}${fileTrigger}${formAttrs} class="item item-${id}${e.type==='line'?' item-line':''}${e.qaDedicated&&e.type==='button'?' msb-qa-dedicated':''}${['box','button','heading','text','image'].includes(e.type)?' msb-painted-surface':''}${e.printHide?' no-print':''}${['menu','sidebar'].includes(e.type)?' menu-part':''}${menuPin(e)!=='none'?' msb-button-fixed msb-button-fixed-'+(menuPin(e)==='top-left'?'left':'right'):''} ${fxClassList(e)}${hasHoverContent(e)?' has-hover-swap':''}${hasUnbreakableContact?' msb-has-nowrap-contact':''}" style="${attr(fxVariables(e))}${qaIndicatorVars}${e.type==='html'&&e.htmlAppMode==='resource'?';display:none!important':''}" aria-label="${attr(e.type)}">${contents}${tooltip}</div>`;
+     return `<div id="anchor-part-${id}"${clickAttrs}${appFileAttrs}${fileTrigger}${formAttrs} class="item item-${id}${e.type==='line'?' item-line':''}${e.qaDedicated&&e.type==='button'?' msb-qa-dedicated':''}${['box','button','heading','text','image'].includes(e.type)?' msb-painted-surface':''}${e.printHide?' no-print':''}${['menu','sidebar'].includes(e.type)?' menu-part':''}${menuPin(e)!=='none'?' msb-button-fixed msb-button-fixed-'+(menuPin(e)==='top-left'?'left':'right'):''} ${fxClassList(e)}${hasHoverContent(e)?' has-hover-swap':''}${hasUnbreakableContact?' msb-has-nowrap-contact':''}" style="${attr(fxVariables(e))}${qaIndicatorVars}${e.type==='html'&&e.htmlAppMode==='resource'?';display:none!important':''}" data-msb-part-type="${attr(e.type)}">${contents}${tooltip}</div>`;
    }).join('\n');
    const codePage=hybridCodePage(p);
    const codeHost=codePage?`<div class="msb-code-host"><iframe title="${attr(p.title)}" referrerpolicy="no-referrer" sandbox="${attr(hybridSandbox(p))}" srcdoc="${attr(visitorThemeCodeSrc(p))}"></iframe></div>`:'';
@@ -10300,7 +10333,7 @@ if(new URLSearchParams(location.search).get('msb_diag')==='1'){
    const outsideOpenW=side=>outsideRail(side)?Math.max(outsideW(side),Math.min(900,Number(outsideRail(side).menuDrawerWidth)||280)):0;
    const railGutterCSS=`:root{--msb-push-left:${pushDelta('left')}px;--msb-push-right:${pushDelta('right')}px;--msb-column-left:${colWidth('left')}px;--msb-column-right:${colWidth('right')}px;--msb-outside-left:${outsideW('left')}px;--msb-outside-right:${outsideW('right')}px;--msb-outside-left-open:${outsideOpenW('left')}px;--msb-outside-right-open:${outsideOpenW('right')}px}`;
    const bands=(codePage?[]:allSections(p)).map(s=>`<div class="bg-band band-${validSlug(s.id)}" aria-hidden="true"></div>`).join('\n');
-   const anchoredBands=(codePage?[]:allSections(p)).map(s=>`<div id="anchor-section-${attr(s.id)}" class="bg-band band-${validSlug(s.id)}" aria-hidden="true"></div>`).join('\n');
+   const anchoredBands=(codePage?[]:allSections(p)).map(s=>`<div id="anchor-section-${attr(s.id)}" class="bg-band band-${validSlug(s.id)}"></div>`).join('\n');
    const bandStyles=(codePage?[]:allSections(p)).map(s=>{const st=backgroundValues(s,'desktop'),bg=safeBackgroundImage(st.backgroundImage);return `.band-${validSlug(s.id)}{background-color:${validColor(st.background||'#ffffff')};background-image:${bg?`url("${bg}")`:'none'};background-size:${backgroundSize(st.backgroundSize)};background-position:${backgroundPosition(st.backgroundPosition)};background-repeat:no-repeat;}`}).join('\n');
    const devBandCSS=dev=>{if(codePage)return '';const visible=new Map(sectionRects(p,dev).map(r=>[r.id,r]));return allSections(p).map(s=>{const r=visible.get(s.id),st=backgroundValues(s,dev),src=safeBackgroundImage(st.backgroundImage);return `.band-${validSlug(s.id)}{${r?`display:block!important;top:${r.y}px;height:${r.h}px`:'display:none!important;'};background-color:${validColor(st.background||'#ffffff')};background-image:${src?`url("${src}")`:'none'};background-size:${backgroundSize(st.backgroundSize)};background-position:${backgroundPosition(st.backgroundPosition)};background-repeat:no-repeat;}`}).join('\n')};
    const bg=safeBackgroundImage(p.backgroundImage);const bgCSS=bg&&!sections(p,'desktop').length?`background-image:url("${bg}");background-size:${backgroundSize(p.backgroundSize)};background-position:${backgroundPosition(p.backgroundPosition)};background-repeat:no-repeat;`:'';
@@ -11057,7 +11090,7 @@ function fit(){
   }
   for(const prop of ['width','max-width','zoom','transform','transform-origin','margin-left','margin-right','margin-bottom','min-height'])site.style.removeProperty(prop);
   const sourceParts=parts.map(node=>({node,y:node.offsetTop,x:node.offsetLeft,
-    w:node.offsetWidth,h:node.offsetHeight,type:node.getAttribute('aria-label')||'',
+    w:node.offsetWidth,h:node.offsetHeight,type:node.getAttribute('data-msb-part-type')||'',
     visible:getComputedStyle(node).display!=='none'&&getComputedStyle(node).position!=='fixed'}));
   const sourceBands=bands.filter(node=>getComputedStyle(node).display!=='none')
     .map(node=>({node,y:node.offsetTop,h:node.offsetHeight})).sort((a,b)=>a.y-b.y);
@@ -11130,11 +11163,11 @@ function fit(){
       // v2.09: match browser zoom continuously; the former 1.12 cap flattened 110-125%.
       const factor=browserZoom;
       for(const el of visible){
-        if(!/^(?:heading|text|button)$/.test(el.getAttribute('aria-label')||''))continue;
+        if(!/^(?:heading|text|button)$/.test(el.getAttribute('data-msb-part-type')||''))continue;
         const t=el.querySelector('.txt.view-desktop');
         if(!t)continue;
         msbApplyTextZoom(t,factor);
-        if(el.getAttribute('aria-label')==='heading'&&!t.textContent.includes(String.fromCharCode(10))){
+        if(el.getAttribute('data-msb-part-type')==='heading'&&!t.textContent.includes(String.fromCharCode(10))){
           const origX=el.offsetLeft, origW=el.offsetWidth;
           const expanded=Math.min(available,origW*factor*1.02);
           el.style.left=Math.max(0,origX-(expanded-origW)/2)+'px';
@@ -11170,7 +11203,7 @@ function fit(){
     site.style.setProperty('max-width','none','important');
     const sourceHeight=site.offsetHeight;
     const sourceBands=bands.filter(b=>getComputedStyle(b).display!=='none').map(b=>({node:b,y:b.offsetTop,h:b.offsetHeight})).sort((a,b)=>a.y-b.y);
-    const data=visible.map(el=>({node:el,x:el.offsetLeft,y:el.offsetTop,w:el.offsetWidth,h:el.offsetHeight,type:el.getAttribute('aria-label')||''}));
+    const data=visible.map(el=>({node:el,x:el.offsetLeft,y:el.offsetTop,w:el.offsetWidth,h:el.offsetHeight,type:el.getAttribute('data-msb-part-type')||''}));
     const pad=available<=420?14:available<=700?18:26;
     const gap=available<=700?16:22;
     // Switch to a single visual column before 250%, so 200% enlarges
