@@ -29,6 +29,7 @@ const safeSlug = /^[\p{L}\p{N}\p{M}_-]+$/u;
 const reservedName = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$/i;
 const singleHtml = /^[\p{L}\p{N}\p{M}_-]+\.html$/u;
 const folderHtml = /^[\p{L}\p{N}\p{M}_-]+\/index\.html$/u;
+const assetName = /^assets\/msb-[0-9a-f]+-[0-9a-f]{8}-[0-9a-f]{8}(?:-[1-9][0-9]*)?\.(?:png|jpg|webp|gif|ico|avif)$/;
 const extraPublicFiles = new Set(['sitemap.xml', 'robots.txt', 'sitemap.html']);
 
 function normalizedSlug(slug) {
@@ -120,6 +121,7 @@ function filenameForOldUrl(raw) {
   return rel;
 }
 function safeGeneratedName(filename, aliasFiles) {
+  if (assetName.test(filename)) return true;
   if (extraPublicFiles.has(filename) || filename === 'index.html' || singleHtml.test(filename) || folderHtml.test(filename)) return true;
   return aliasFiles.has(filename); // 以前から公開していた日本語記号を含む旧URLに限り許可
 }
@@ -191,17 +193,25 @@ async function main() {
     let size = 0;
     let publishedCount = 0;
     for (const [filename, content] of Object.entries(files)) {
-      // 移行管理資料を一般公開しない。公開サイトに必要なHTML・XML・robots.txtのみ。
+      // 移行管理資料を一般公開しない。公開サイトに必要なHTML・画像・XML・robots.txtのみ。
       if (['migration-urls.csv', 'redirects-apache.htaccess.txt', 'MIGRATION-README.txt'].includes(filename)) continue;
       if (!safeGeneratedName(filename, aliasFiles)) throw new Error(`予期しない生成ファイル名: ${filename}`);
-      if (typeof content !== 'string') throw new Error(`${filename}の内容が文字列ではありません。`);
-      const bytes = Buffer.byteLength(content, 'utf8');
+      let payload;
+      if (assetName.test(filename)) {
+        if (!content || typeof content.base64 !== 'string' || !/^[A-Za-z0-9+/]+={0,2}$/.test(content.base64)) throw new Error(`不正な画像データ: ${filename}`);
+        payload = Buffer.from(content.base64, 'base64');
+        if (payload.toString('base64').replace(/=+$/, '') !== content.base64.replace(/=+$/, '')) throw new Error(`画像データが破損しています: ${filename}`);
+      } else {
+        if (typeof content !== 'string') throw new Error(`${filename}の内容が文字列ではありません。`);
+        payload = Buffer.from(content, 'utf8');
+      }
+      const bytes = payload.length;
       size += bytes;
       publishedCount++;
       const destination = path.join(tempDir, filename);
       if (!destination.startsWith(tempDir + path.sep)) throw new Error(`公開先パスが不正です: ${filename}`);
       await fs.mkdir(path.dirname(destination), { recursive: true });
-      await fs.writeFile(destination, content, 'utf8');
+      await fs.writeFile(destination, payload);
       console.log(`OK ${filename}: ${(bytes / 1024).toFixed(1)} KiB`);
     }
     if (!files['sitemap.xml'] || !files['robots.txt']) throw new Error('sitemap.xmlまたはrobots.txtが生成されませんでした。');
