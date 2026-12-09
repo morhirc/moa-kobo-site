@@ -5,7 +5,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>morhirc Site Builder v2.57 - 完全削除・不要データ整理版</title>
+<title>morhirc Site Builder v2.58 - 公開画像分離版</title>
 <!-- 2026-11-27: fixes landscape text overlap after automatic text height adjustment -->
 <style>
   :root {font-family: -apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Kaku Gothic ProN",Meiryo,sans-serif; color:#202936; background:#eef1f5; font-size:14px}
@@ -1622,7 +1622,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
 </head>
 <body>
 <header class="top" id="editorTopBar">
-  <div class="brand"><span class="brand-full">morhirc Site Builder</span><span class="brand-short" aria-hidden="true">m</span><span class="version">v2.57 / 完全削除・不要データ整理版</span></div>
+  <div class="brand"><span class="brand-full">morhirc Site Builder</span><span class="brand-short" aria-hidden="true">m</span><span class="version">v2.58 / 公開画像分離版</span></div>
   <input id="projectName" class="project-name" value="新しいサイト" title="サイト名" aria-label="サイト名">
   <button id="newBtn" class="hide-narrow" title="新しい白紙サイト">新規</button>
   <button id="undoBtn" title="元に戻す Ctrl+Z">↶</button>
@@ -8708,7 +8708,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
  function publishFileSignatures(files){
    const enc=new TextEncoder(),ret={};
    for(const [name,content] of Object.entries(files)){
-     const bytes=enc.encode(content);
+     const bytes=msbExportBytes(content,enc);
      ret[name]=bytes.length+':'+crc32(bytes).toString(16).padStart(8,'0');
    }
    return ret;
@@ -11683,7 +11683,7 @@ setView(initialView);
 
  function buildSitemapHtml(){return `<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>サイトマップ | ${htmlEscape(project.title)}</title>${faviconLink()}<style>body{font:16px/1.8 sans-serif;max-width:800px;margin:60px auto;padding:0 20px;color:#243246}a{color:#1868c2}li{margin:10px 0}</style></head><body><h1>サイトマップ</h1><ul>${publishedPages().map(p=>`<li><a href="${attr(pagePublicPath(p)||'./')}">${htmlEscape(p.title)}</a></li>`).join('')}</ul></body></html>`}
 
- const MSB_DEVICE_PREVIEW_PS1="# morhirc SiteBuilder v1.22 - LAN-only disposable preview server.\n# Read-only server; serves local files to devices on the SAME trusted Wi-Fi.\n$ErrorActionPreference = 'Stop'\n$root = Split-Path -Parent $MyInvocation.MyCommand.Path\n$port = 8765\n$utf8 = [System.Text.Encoding]::UTF8\n$ascii = [System.Text.Encoding]::ASCII\n$listener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Any, $port)\ntry {\n  $listener.Start()\n} catch {\n  Write-Host '起動できませんでした。ポート8765が使用中か確認してください。' -ForegroundColor Red\n  Write-Host $_.Exception.Message\n  exit 1\n}\nWrite-Host ''\nWrite-Host 'MOA工房 / SiteBuilder 実機プレビュー' -ForegroundColor Cyan\nWrite-Host 'PCでは http://localhost:8765/ を開いてください。'\n$addresses = [System.Net.Dns]::GetHostAddresses([System.Net.Dns]::GetHostName()) |\n  Where-Object { $_.AddressFamily -eq [System.Net.Sockets.AddressFamily]::InterNetwork -and -not [System.Net.IPAddress]::IsLoopback($_) -and -not $_.ToString().StartsWith('169.254.') }\nforeach ($ip in $addresses) { Write-Host ('iPad・スマホ: http://' + $ip.ToString() + ':8765/') -ForegroundColor Green }\nWrite-Host '同じWi-Fi内だけで使用し、終了時は Ctrl+C を押してください。'\nWrite-Host 'Windows ファイアウォールが確認を表示したら、信頼できるプライベートネットワークのみ許可してください。'\nWrite-Host ''\ntry {\n while ($true) {\n  $client = $listener.AcceptTcpClient()\n  try {\n   $client.ReceiveTimeout = 5000\n   $client.SendTimeout = 5000\n   $stream = $client.GetStream()\n   $reader = [System.IO.StreamReader]::new($stream, $ascii, $false, 1024, $true)\n   $request = $reader.ReadLine()\n   if ([string]::IsNullOrEmpty($request)) { continue }\n   for ($n=0; $n -lt 50; $n++) {\n     $line = $reader.ReadLine()\n     if ([string]::IsNullOrEmpty($line)) { break }\n   }\n   $parts = $request.Split(' ')\n   $status = '200 OK'\n   $payload = [byte[]]@()\n   $mime = 'text/plain; charset=utf-8'\n   if ($parts.Length -lt 2 -or $parts[0] -ne 'GET') {\n     $status='405 Method Not Allowed'; $payload=$utf8.GetBytes('GET only')\n   } else {\n     $urlPath = ($parts[1] -split '[?#]')[0]\n     $relative = [System.Uri]::UnescapeDataString($urlPath).TrimStart('/')\n     if (-not $relative) { $relative='index.html' }\n     elseif ($relative.EndsWith('/')) { $relative += 'index.html' }\n     # Only root files and one-level page directories are served.\n     $segments=$relative.Split('/')\n     if ($segments.Count -gt 2 -or $relative.Contains('..') -or $relative.Contains(':') -or $relative.Contains('\\')) {\n       $status='403 Forbidden'; $payload=$utf8.GetBytes('Forbidden')\n     } else {\n       $path=Join-Path $root $relative\n       $extension=[System.IO.Path]::GetExtension($relative).ToLowerInvariant()\n       $types=@{'.html'='text/html; charset=utf-8';'.css'='text/css; charset=utf-8';'.js'='text/javascript; charset=utf-8';'.svg'='image/svg+xml';'.png'='image/png';'.jpg'='image/jpeg';'.jpeg'='image/jpeg';'.webp'='image/webp';'.ico'='image/x-icon';'.xml'='application/xml; charset=utf-8';'.txt'='text/plain; charset=utf-8'}\n       if (-not $types.ContainsKey($extension)) { $status='403 Forbidden'; $payload=$utf8.GetBytes('Forbidden') }\n       elseif (-not [System.IO.File]::Exists($path)) { $status='404 Not Found'; $payload=$utf8.GetBytes('Not Found') }\n       else { $payload=[System.IO.File]::ReadAllBytes($path); $mime=$types[$extension] }\n     }\n   }\n   $response = \"HTTP/1.1 $status`r`nContent-Type: $mime`r`nContent-Length: $($payload.Length)`r`nCache-Control: no-store`r`nX-Content-Type-Options: nosniff`r`nConnection: close`r`n`r`n\"\n   $header=$ascii.GetBytes($response)\n   $stream.Write($header,0,$header.Length)\n   if($payload.Length) { $stream.Write($payload,0,$payload.Length) }\n   $stream.Flush()\n  } catch { Write-Warning $_.Exception.Message }\n  finally { $client.Dispose() }\n }\n} finally { $listener.Stop() }\n";
+ const MSB_DEVICE_PREVIEW_PS1="# morhirc SiteBuilder v1.22 - LAN-only disposable preview server.\n# Read-only server; serves local files to devices on the SAME trusted Wi-Fi.\n$ErrorActionPreference = 'Stop'\n$root = Split-Path -Parent $MyInvocation.MyCommand.Path\n$port = 8765\n$utf8 = [System.Text.Encoding]::UTF8\n$ascii = [System.Text.Encoding]::ASCII\n$listener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Any, $port)\ntry {\n  $listener.Start()\n} catch {\n  Write-Host '起動できませんでした。ポート8765が使用中か確認してください。' -ForegroundColor Red\n  Write-Host $_.Exception.Message\n  exit 1\n}\nWrite-Host ''\nWrite-Host 'MOA工房 / SiteBuilder 実機プレビュー' -ForegroundColor Cyan\nWrite-Host 'PCでは http://localhost:8765/ を開いてください。'\n$addresses = [System.Net.Dns]::GetHostAddresses([System.Net.Dns]::GetHostName()) |\n  Where-Object { $_.AddressFamily -eq [System.Net.Sockets.AddressFamily]::InterNetwork -and -not [System.Net.IPAddress]::IsLoopback($_) -and -not $_.ToString().StartsWith('169.254.') }\nforeach ($ip in $addresses) { Write-Host ('iPad・スマホ: http://' + $ip.ToString() + ':8765/') -ForegroundColor Green }\nWrite-Host '同じWi-Fi内だけで使用し、終了時は Ctrl+C を押してください。'\nWrite-Host 'Windows ファイアウォールが確認を表示したら、信頼できるプライベートネットワークのみ許可してください。'\nWrite-Host ''\ntry {\n while ($true) {\n  $client = $listener.AcceptTcpClient()\n  try {\n   $client.ReceiveTimeout = 5000\n   $client.SendTimeout = 5000\n   $stream = $client.GetStream()\n   $reader = [System.IO.StreamReader]::new($stream, $ascii, $false, 1024, $true)\n   $request = $reader.ReadLine()\n   if ([string]::IsNullOrEmpty($request)) { continue }\n   for ($n=0; $n -lt 50; $n++) {\n     $line = $reader.ReadLine()\n     if ([string]::IsNullOrEmpty($line)) { break }\n   }\n   $parts = $request.Split(' ')\n   $status = '200 OK'\n   $payload = [byte[]]@()\n   $mime = 'text/plain; charset=utf-8'\n   if ($parts.Length -lt 2 -or $parts[0] -ne 'GET') {\n     $status='405 Method Not Allowed'; $payload=$utf8.GetBytes('GET only')\n   } else {\n     $urlPath = ($parts[1] -split '[?#]')[0]\n     $relative = [System.Uri]::UnescapeDataString($urlPath).TrimStart('/')\n     if (-not $relative) { $relative='index.html' }\n     elseif ($relative.EndsWith('/')) { $relative += 'index.html' }\n     # Only root files and one-level page directories are served.\n     $segments=$relative.Split('/')\n     if ($segments.Count -gt 2 -or $relative.Contains('..') -or $relative.Contains(':') -or $relative.Contains('\\')) {\n       $status='403 Forbidden'; $payload=$utf8.GetBytes('Forbidden')\n     } else {\n       $path=Join-Path $root $relative\n       $extension=[System.IO.Path]::GetExtension($relative).ToLowerInvariant()\n       $types=@{'.html'='text/html; charset=utf-8';'.css'='text/css; charset=utf-8';'.js'='text/javascript; charset=utf-8';'.svg'='image/svg+xml';'.png'='image/png';'.jpg'='image/jpeg';'.jpeg'='image/jpeg';'.webp'='image/webp';'.gif'='image/gif';'.avif'='image/avif';'.ico'='image/x-icon';'.xml'='application/xml; charset=utf-8';'.txt'='text/plain; charset=utf-8'}\n       if (-not $types.ContainsKey($extension)) { $status='403 Forbidden'; $payload=$utf8.GetBytes('Forbidden') }\n       elseif (-not [System.IO.File]::Exists($path)) { $status='404 Not Found'; $payload=$utf8.GetBytes('Not Found') }\n       else { $payload=[System.IO.File]::ReadAllBytes($path); $mime=$types[$extension] }\n     }\n   }\n   $response = \"HTTP/1.1 $status`r`nContent-Type: $mime`r`nContent-Length: $($payload.Length)`r`nCache-Control: no-store`r`nX-Content-Type-Options: nosniff`r`nConnection: close`r`n`r`n\"\n   $header=$ascii.GetBytes($response)\n   $stream.Write($header,0,$header.Length)\n   if($payload.Length) { $stream.Write($payload,0,$payload.Length) }\n   $stream.Flush()\n  } catch { Write-Warning $_.Exception.Message }\n  finally { $client.Dispose() }\n }\n} finally { $listener.Stop() }\n";
  const MSB_DEVICE_PREVIEW_CMD="@echo off\r\nchcp 65001 >nul\r\ncd /d \"%~dp0\"\r\npowershell.exe -NoProfile -ExecutionPolicy Bypass -File \"%~dp0preview-server.ps1\"\r\npause\r\n";
  const MSB_DEVICE_PREVIEW_README="morhirc SiteBuilder v1.22 - 公開前の実機プレビュー\n\n目的: GitHubへ公開せずに、完成したHTMLの表示をiPad・スマホの本物のブラウザで確認します。\n\n1. ZIPをWindows PCの任意のフォルダーへ展開してください。\n2. PCとiPadを同じ信頼できるWi-Fi/LANに接続してください。\n3. 「実機プレビューを開始.cmd」をダブルクリックしてください。\n4. 黒い画面に表示される http://192.168...:8765/ などのURLをiPadのSafariで開いてください。\n5. PCのブラウザでは http://localhost:8765/ で確認できます。\n6. 確認後、黒い画面を選択して Ctrl+C で停止してください。\n\n※この機能は公開HTMLをそのまま表示します。PCのiframeプレビューにある端末切り替えのCSS模擬処理は含まれません。\n※同じWi-Fi内からプレビュー内容へアクセスできる一時サーバーです。信頼できないネットワークでは使用しないでください。\n※Windowsファイアウォールの確認があれば、プライベートネットワークだけ許可してください。ファイアウォールを無効化する必要はありません。\n※このZIPにプロジェクト編集用JSONは含まれません。表示されるHTMLと画像等は未公開情報として扱ってください。\n※Google Fontsなど外部ライブラリの読み込みにはネット接続が必要な場合があります。\n※ブラウザの安全な接続(HTTPS)を必要とするAPIや一部Webアプリの機能は、このHTTPプレビューでは動作しない場合があります。表示・改行・配置の検証が主目的です。\n※PCをスリープさせないでください。起動できない場合は8765番ポートの使用状況を確認してください。\n※サイトデータ・編集パーツの位置・高さは変更しません。\n";
  function buildExportFiles(){const files={};publishedPages().forEach(p=>{files[pageFile(p)]=renderExportPageWithPopups(p)});files['sitemap.html']=buildSitemapHtml();const root=seoSiteRoot();if(root){
@@ -11699,11 +11699,44 @@ setView(initialView);
      }
      files['MIGRATION-README.txt']='既存サイトの移行\n\n1. 旧URLと新URLの対応を確認してください。\n2. URLを維持したページにリダイレクトは不要です。\n3. URLが変わった場合、Apache / Xserverでは生成したリダイレクトの内容を既存.htaccessへ統合してください。\n4. GitHub Pages等にはサーバー側の301機能がありません。別の対応が必要です。\n5. sitemap.xml / robots.txtを公開し、Search Consoleで確認してください。\n6. HTMLコード内のリンクや外部からのリンクは自動で修正されません。\n7. 旧サイトのHTML・画像そのものをURLから取得する機能ではありません。\n';
    }
-   return files}
+   return msbExternalizeExportImages(files)}
+ // v2.58: split only published site packages; editor JSON and standalone preview stay self-contained.
+ function msbExportBytes(content,enc=new TextEncoder()){
+   if(typeof content==='string')return enc.encode(content);
+   if(content&&typeof content.base64==='string')return Uint8Array.from(atob(content.base64),c=>c.charCodeAt(0));
+   throw Error('不正な公開ファイル形式です。');
+ }
+ function msbExternalizeExportImages(files){
+   const types={png:'png',jpeg:'jpg',jpg:'jpg',webp:'webp',gif:'gif','x-icon':'ico','vnd.microsoft.icon':'ico',avif:'avif'};
+   const byData=new Map(),assets=Object.create(null);
+   // Match raster data URLs in generated HTML, CSS, and serialized popup/slider markup.
+   // No image decoding/re-encoding: preserve every original byte and alpha channel.
+   const pattern=/data:image\/(png|jpeg|jpg|webp|gif|x-icon|vnd\.microsoft\.icon|avif);base64,([A-Za-z0-9+/]+={0,2})/gi;
+   for(const [filename,html] of Object.entries(files)){
+     if(!filename.endsWith('.html')||typeof html!=='string')continue;
+     const prefix='../'.repeat(filename.split('/').length-1);
+     files[filename]=html.replace(pattern,(url,type,b64)=>{
+       let name=byData.get(url);
+       if(!name){
+         let raw;try{raw=atob(b64)}catch{return url;}
+         if(!raw.length)return url;
+         const bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));
+         let hash=2166136261;for(const b of bytes)hash=Math.imul(hash^b,16777619)>>>0;
+         const stem='assets/msb-'+bytes.length.toString(16)+'-'+crc32(bytes).toString(16).padStart(8,'0')+'-'+hash.toString(16).padStart(8,'0');
+         const ext=types[type.toLowerCase()];let n=0;
+         do{name=stem+(n?'-'+n:'')+'.'+ext;n++;}while(assets[name]&&assets[name].base64!==b64);
+         if(!assets[name])assets[name]={base64:b64};
+         byData.set(url,name);
+       }
+       return prefix+name;
+     });
+   }
+   return Object.assign(files,assets);
+ }
  function crc32(bytes){let crc=0xffffffff;for(const b of bytes){crc^=b;for(let k=0;k<8;k++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)}return (crc^0xffffffff)>>>0}
  function zipFiles(files){const enc=new TextEncoder(),chunks=[],central=[];let offset=0;const u16=(a,n)=>{a.push(n&255,(n>>>8)&255)},u32=(a,n)=>{a.push(n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255)};
    for(const [name,content] of Object.entries(files)){
-     const filename=enc.encode(name),data=enc.encode(content),crc=crc32(data),header=[];
+     const filename=enc.encode(name),data=msbExportBytes(content,enc),crc=crc32(data),header=[];
      u32(header,0x04034b50);u16(header,20);u16(header,0x0800);u16(header,0);u16(header,0);u16(header,0);u32(header,crc);u32(header,data.length);u32(header,data.length);u16(header,filename.length);u16(header,0);
      chunks.push(new Uint8Array(header),filename,data);
      const cen=[];u32(cen,0x02014b50);u16(cen,20);u16(cen,20);u16(cen,0x0800);u16(cen,0);u16(cen,0);u16(cen,0);u32(cen,crc);u32(cen,data.length);u32(cen,data.length);u16(cen,filename.length);u16(cen,0);u16(cen,0);u16(cen,0);u16(cen,0);u32(cen,0);u32(cen,offset);central.push(new Uint8Array(cen),filename);offset+=header.length+filename.length+data.length;
