@@ -5,7 +5,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>morhirc Site Builder v2.72 - 非表示データ直接削除版</title>
+<title>morhirc Site Builder v2.74 - 未使用データ整理版</title>
 <!-- 2026-11-27: fixes landscape text overlap after automatic text height adjustment -->
 <style>
   :root {font-family: -apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Kaku Gothic ProN",Meiryo,sans-serif; color:#202936; background:#eef1f5; font-size:14px}
@@ -1650,7 +1650,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
 </head>
 <body>
 <header class="top" id="editorTopBar">
-  <div class="brand"><span class="brand-full">morhirc Site Builder</span><span class="brand-short" aria-hidden="true">m</span><span class="version">v2.72 / 非表示データ直接削除版</span></div>
+  <div class="brand"><span class="brand-full">morhirc Site Builder</span><span class="brand-short" aria-hidden="true">m</span><span class="version">v2.74 / 未使用データ整理版</span></div>
   <input id="projectName" class="project-name" value="新しいサイト" title="サイト名" aria-label="サイト名">
   <button id="newBtn" class="hide-narrow" title="新しい白紙サイト">新規</button>
   <button id="undoBtn" title="元に戻す Ctrl+Z">↶</button>
@@ -2689,7 +2689,8 @@ body.msb-top-collapsed .msb-topbar-toggle{
  // visible on every device until that specific device edits it.
  const allSections=p=>Array.isArray(p?.sections)?p.sections:[];
  const sectionVisibleOnDevice=(s,dev=device)=>!((s.hiddenDevices||[]).includes(dev));
- function setSectionVisible(s,dev,visible){
+ function setSectionVisible(s,dev,visible,explicit=true){
+   msbRecordHiddenIntent(s,dev,visible,explicit);
    const hidden=new Set(Array.isArray(s.hiddenDevices)?s.hiddenDevices:[]);
    if(visible)hidden.delete(dev);else hidden.add(dev);
    s.hiddenDevices=PART_DEVICES.filter(d=>hidden.has(d));
@@ -2752,8 +2753,10 @@ body.msb-top-collapsed .msb-topbar-toggle{
    // Other manual screens must not inherit a new element from this screen.
    // The PC is independent as well when adding from a tablet or phone.
    e.hiddenDevices=PART_DEVICES.filter(dev=>dev!==origin&&(dev==='desktop'||!isAutoMode(p,dev)));
+   e.explicitHiddenDevices=[];
  }
- function setPartVisible(e,dev,visible){
+ function setPartVisible(e,dev,visible,explicit=true){
+   msbRecordHiddenIntent(e,dev,visible,explicit);
    const existing=new Set(Array.isArray(e.hiddenDevices)?e.hiddenDevices:[]);
    if(visible)existing.delete(dev);else existing.add(dev);
    e.hiddenDevices=[...existing];
@@ -2807,11 +2810,11 @@ body.msb-top-collapsed .msb-topbar-toggle{
    const allHidden=e=>PART_DEVICES.every(d=>(e.hiddenDevices||[]).includes(d));
    return {parts:allPagePartLists(p).flat().filter(e=>allHidden(e)&&PART_DEVICES.every(d=>!partVisibleOnDevice(e,p,d))),sections:(p.sections||[]).filter(allHidden)};
  }
- function cleanupHiddenProject(){
-   const plans=(project.pages||[]).map(p=>({p,...hiddenCleanupCandidates(p)}));
+ function cleanupHiddenProject(targetPageId=null){
+   const plans=(project.pages||[]).filter(p=>!targetPageId||p.id===targetPageId).map(p=>({p,...hiddenCleanupCandidates(p)}));
    const n=plans.reduce((sum,x)=>sum+x.parts.length,0),m=plans.reduce((sum,x)=>sum+x.sections.length,0);
    if(!n&&!m){notify('全端末で非表示のデータはありません。');return;}
-   if(!confirm(`サイト全体の全端末で非表示のパーツ ${n}個・セクション ${m}個を完全削除しますか？\n意図的に非表示にしたデータも対象です。必要なデータは事前にJSONを保存してください。\n［元に戻す］で取り消せます。`))return;
+   if(!confirm(`${targetPageId?"このページ":"サイト全体"}の全端末で非表示のパーツ ${n}個・セクション ${m}個を完全削除しますか？\n意図的に非表示にしたデータも対象です。必要なデータは事前にJSONを保存してください。\n［元に戻す］で取り消せます。`))return;
    if(editingId)finishInlineEdit();
    mutate(()=>{
      for(const {p,parts,sections} of plans){
@@ -2825,8 +2828,34 @@ body.msb-top-collapsed .msb-topbar-toggle{
    },true,true);
    notify(`不要データを整理しました（パーツ ${n}個・セクション ${m}個）。`);
  }
+ // v2.73: hiddenDevices remains the rendering/export source of truth.
+ // explicitHiddenDevices records user intent only; a legacy flag alone cannot
+ // distinguish a hide action from an element created for another device.
+ function msbRecordHiddenIntent(obj,dev,visible,explicit){
+   const marks=new Set(Array.isArray(obj.explicitHiddenDevices)?obj.explicitHiddenDevices:[]);
+   if(visible||!explicit)marks.delete(dev);else marks.add(dev);
+   obj.explicitHiddenDevices=PART_DEVICES.filter(d=>marks.has(d));
+ }
+ function msbAllPartHidden(e,p){return PART_DEVICES.every(d=>!partVisibleOnDevice(e,p,d));}
+ function msbAllSectionHidden(s){return PART_DEVICES.every(d=>!sectionVisibleOnDevice(s,d));}
+ function msbExplicitPartHidden(e,p,dev){
+   return !partVisibleOnDevice(e,p,dev)&&((e.explicitHiddenDevices||[]).includes(dev)||msbAllPartHidden(e,p)||
+     allSections(p).some(s=>!sectionVisibleOnDevice(s,dev)&&Array.isArray(s.hiddenWithPartsByDevice?.[dev])&&s.hiddenWithPartsByDevice[dev].includes(e.id)));
+ }
+ function msbExplicitSectionHidden(s,dev){
+   return !sectionVisibleOnDevice(s,dev)&&((s.explicitHiddenDevices||[]).includes(dev)||msbAllSectionHidden(s)||Array.isArray(s.hiddenWithPartsByDevice?.[dev]));
+ }
  function hiddenDeviceParts(p=page(),dev=device){
-   return (p.elements||[]).filter(e=>!partVisibleOnDevice(e,p,dev));
+   return (p.elements||[]).filter(e=>msbExplicitPartHidden(e,p,dev));
+ }
+ function hiddenDeviceSections(p,dev=device){
+   return allSections(p).filter(s=>msbExplicitSectionHidden(s,dev));
+ }
+ function msbCanDeleteHiddenSection(p,s){
+   if(!msbAllSectionHidden(s))return false;
+   const ids=new Set(PART_DEVICES.flatMap(d=>sectionContentsOnDevice(p,s.id,d).contents.map(({part})=>part.id)));
+   for(const list of Object.values(s.hiddenWithPartsByDevice||{}))if(Array.isArray(list))for(const id of list)ids.add(id);
+   return (p.elements||[]).every(e=>!ids.has(e.id)||msbAllPartHidden(e,p));
  }
  function freezeDeviceLayout(p,dev){
    if(dev==='desktop'||!isAutoMode(p,dev))return;
@@ -2910,7 +2939,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
    const p=page();p.sections=p.sections||[];
    const first=sections(p).length===0;
    const activeBg=backgroundValues(p,device);
-   const s={id:uid(),title:'セクション '+(sections(p).length+1),height:240,background:first?(activeBg.background||'#ffffff'):'#f1f5f9',backgroundImage:first?(activeBg.backgroundImage||''):'',backgroundSize:first?backgroundSize(activeBg.backgroundSize):'cover',backgroundPosition:first?backgroundPosition(activeBg.backgroundPosition):'center',layouts:{},hiddenDevices:PART_DEVICES.filter(dev=>dev!==device)};
+   const s={id:uid(),title:'セクション '+(sections(p).length+1),height:240,background:first?(activeBg.background||'#ffffff'):'#f1f5f9',backgroundImage:first?(activeBg.backgroundImage||''):'',backgroundSize:first?backgroundSize(activeBg.backgroundSize):'cover',backgroundPosition:first?backgroundPosition(activeBg.backgroundPosition):'center',layouts:{},hiddenDevices:PART_DEVICES.filter(dev=>dev!==device),explicitHiddenDevices:[]};
    if(device!=='desktop')s.layouts[device]={height:240};
    p.sections.push(s);if(Array.isArray(p.sectionOrder?.[device]))saveSectionOrder(p,device,[...sections(p,device).map(x=>x.id).filter(id=>id!==s.id),s.id]);selectedSectionId=s.id;selectedId=null;headerSelected=false;
  });
@@ -2942,7 +2971,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
      }
      const sec={id:uid(),title:'セクション '+(allSections(p).length+1),height,
        background:'#ffffff',backgroundImage:'',backgroundSize:'cover',backgroundPosition:'center',
-       layouts:{},hiddenDevices:PART_DEVICES.filter(dev=>dev!==device)};
+       layouts:{},hiddenDevices:PART_DEVICES.filter(dev=>dev!==device),explicitHiddenDevices:[]};
      if(device!=='desktop')sec.layouts[device]={height};
      const underlying=allSections(p).findIndex(s=>s.id===referenceId);
      p.sections=p.sections||[];
@@ -3019,6 +3048,8 @@ body.msb-top-collapsed .msb-topbar-toggle{
      sec.layouts=sec.layouts||{};
      if(device!=='desktop')sec.layouts[device]={height};
      sec.hiddenDevices=PART_DEVICES.filter(dev=>dev!==device);
+     sec.explicitHiddenDevices=[];
+     delete sec.hiddenWithPartsByDevice;
      const underlyingIndex=afterId?allSections(p).findIndex(s=>s.id===afterId)+1:allSections(p).length;
      p.sections=p.sections||[];p.sections.splice(Math.max(0,underlyingIndex),0,sec);
      saveSectionOrder(p,device,[...oldOrder.slice(0,insertAt),sec.id,...oldOrder.slice(insertAt)]);
@@ -3050,15 +3081,17 @@ body.msb-top-collapsed .msb-topbar-toggle{
    copySection(id);pasteSection(id);
  }
  function openHiddenSections(targetId=pageId){
-   const p=project.pages.find(pg=>pg.id===targetId),hidden=allSections(p).filter(sec=>!sectionVisibleOnDevice(sec,device));
+   const p=project.pages.find(pg=>pg.id===targetId),hidden=hiddenDeviceSections(p,device);
    if(!hidden.length){closeModal();return notify('この端末の非表示セクションはありません。');}
-   const html=hidden.map(s=>`<div class="msb-hidden-row"><span>${htmlEscape(s.title||'セクション')}</span><button type="button" class="small-btn" data-restore-section="${attr(s.id)}">復元</button><button type="button" class="small-btn msb-hidden-delete" data-delete-section="${attr(s.id)}" title="全端末から完全削除（中のパーツを含む）">削除</button></div>`).join('');
+   const html=hidden.map(s=>`<div class="msb-hidden-row"><span>${htmlEscape(s.title||'セクション')}</span><button type="button" class="small-btn" data-restore-section="${attr(s.id)}">復元</button>${msbCanDeleteHiddenSection(p,s)?`<button type="button" class="small-btn msb-hidden-delete" data-delete-section="${attr(s.id)}" title="全端末から完全削除（中のパーツを含む）">削除</button>`:''}</div>`).join('');
    openModal(`<h2>非表示セクション（${hidden.length}件）</h2><div class="msb-hidden-list">${html}</div><button type="button" class="small-btn" id="closeSectionRestore">閉じる</button>`);
    $('closeSectionRestore').onclick=closeModal;
    $('modalContent').querySelectorAll('[data-delete-section]').forEach(btn=>btn.onclick=()=>{
      const scroll=$('modalContent').querySelector('.msb-hidden-list')?.scrollTop||0;
+     const sec=allSections(p).find(s=>s.id===btn.dataset.deleteSection);
+     if(!sec||!msbCanDeleteHiddenSection(p,sec))return;
      if(!deleteSectionCompletely(btn.dataset.deleteSection,p))return;
-     if(allSections(p).some(sec=>!sectionVisibleOnDevice(sec,device))){openHiddenSections(targetId);const list=$('modalContent').querySelector('.msb-hidden-list');if(list)list.scrollTop=scroll;}
+     if(hiddenDeviceSections(p,device).length){openHiddenSections(targetId);const list=$('modalContent').querySelector('.msb-hidden-list');if(list)list.scrollTop=scroll;}
      else closeModal();
    });
    $('modalContent').querySelectorAll('[data-restore-section]').forEach(btn=>btn.onclick=()=>{
@@ -3149,7 +3182,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
        for(const e of p.elements){
          if(takeAutoSnapshot){
            const shouldShow=!((e.hiddenDevices||[]).includes('desktop'));
-           setPartVisible(e,dev,shouldShow);
+           setPartVisible(e,dev,shouldShow,false);
          }
          if(!partVisibleOnDevice(e,p,dev))continue;
          e.layouts=e.layouts||{};
@@ -5113,8 +5146,17 @@ body.msb-top-collapsed .msb-topbar-toggle{
        const paste=document.createElement('button');paste.id='pasteSectionAtEnd';paste.className='small-btn';paste.textContent='貼り付け';paste.title='コピーしたセクションをこのページの最後に貼り付け（パーツも含む）';paste.disabled=!sectionClipboard;paste.onclick=()=>pasteSection(null);
        head.append(paste);subtree.append(head);
        const list=document.createElement('div');list.id='sectionList';list.className='section-items';subtree.append(list);
-       const suppressed=allSections(p).filter(sec=>!sectionVisibleOnDevice(sec,device));
+       const suppressed=hiddenDeviceSections(p,device);
        if(suppressed.length){const restore=document.createElement('button');restore.type='button';restore.className='small-btn page-settings-btn';restore.textContent=`非表示セクション ${suppressed.length}件を表示…`;restore.onclick=()=>openHiddenSections(p.id);subtree.append(restore);}
+       // v2.74: device-specific data is not an editing error or unused data.
+       // Offer cleanup only when the page actually contains all-device hidden objects.
+       const unused=hiddenCleanupCandidates(p),unusedCount=unused.parts.length+unused.sections.length;
+       if(unusedCount){
+         const cleanup=document.createElement('button');cleanup.type='button';cleanup.className='small-btn page-settings-btn danger';
+         cleanup.textContent=`未使用データを整理（${unusedCount}件）`;
+         cleanup.title='全端末で非表示のパーツ・セクションのみ削除（他端末で使用中のデータは保持）';
+         cleanup.onclick=()=>cleanupHiddenProject(p.id);subtree.append(cleanup);
+       }
        subtree.append(del);entry.append(subtree);
      }
      root.append(entry);
@@ -9155,11 +9197,11 @@ body.msb-top-collapsed .msb-topbar-toggle{
        <button id="siteChooseFavicon" type="button" class="small-btn fullbtn">ファビコンを選択・変更</button>
        <button id="siteClearFavicon" type="button" class="small-btn fullbtn" ${safeFavicon(project.favicon)?'':'disabled'}>ファビコンを削除</button>
        <p class="note">PNG・JPEG・WebP・GIF・ICOに対応しています。</p>
-       </details><button type="button" id="siteOpenHeader" class="small-btn fullbtn">ヘッダー設定</button><details class="msb-url-more"><summary>不要データ整理</summary><p>全端末で非表示のパーツ・セクションだけを削除します。確認後に実行し、元に戻す操作で取り消せます。</p><button type="button" id="siteCleanupHidden" class="small-btn fullbtn danger">全端末で非表示のデータを整理</button></details>`;
+       </details><button type="button" id="siteOpenHeader" class="small-btn fullbtn">ヘッダー設定</button><details class="msb-url-more"><summary>不要データ整理</summary><p>全端末で非表示のパーツ・セクションだけを削除します。他端末で使用中のものは保持します。確認後に実行し、元に戻す操作で取り消せます。</p><button type="button" id="siteCleanupHidden" class="small-btn fullbtn danger">全端末で非表示のデータを整理</button></details>`;
    }
    panel.innerHTML=`${nav}<div class="msb-settings-panel">${body}</div>`;
    panel.dataset.settingsView=siteSettingsView;
-   if($('siteCleanupHidden'))$('siteCleanupHidden').onclick=cleanupHiddenProject;
+   if($('siteCleanupHidden'))$('siteCleanupHidden').onclick=()=>cleanupHiddenProject();
    panel.querySelectorAll('details.msb-url-more').forEach(d=>{if(priorExpanded.includes(d.querySelector('summary')?.textContent.trim()))d.open=true});
    panel.querySelectorAll('[data-site-settings]').forEach(button=>button.onclick=()=>{
      siteSettingsView=button.dataset.siteSettings;
@@ -12000,8 +12042,8 @@ setView(initialView);
      for(const key of BACKGROUND_FIELDS)setDeviceBackground(obj,key,values[key],targetDevice);
    for(const {s,settings} of sourceSlides)
      for(const key of MSB_SLIDE_FIELDS)msbSetSlide(s,key,settings[key],targetDevice);
-   for(const {e,visible} of partState)setPartVisible(e,targetDevice,visible);
-   for(const sec of allSections(p))setSectionVisible(sec,targetDevice,srcSections.some(a=>a.s===sec));
+   for(const {e,visible} of partState)setPartVisible(e,targetDevice,visible,false);
+   for(const sec of allSections(p))setSectionVisible(sec,targetDevice,srcSections.some(a=>a.s===sec),false);
    saveSectionOrder(p,targetDevice,srcSections.map(a=>a.s.id));
    const groups=Array.from({length:sourceBands.length+1},()=>[]);
    for(const state of partState){
@@ -12118,8 +12160,8 @@ setView(initialView);
          for(const k of BACKGROUND_FIELDS)setDeviceBackground(obj,k,pcBg[k],targetDevice);
        }
        for(const sec of allSections(target))msbCopySlides(sec,'desktop',targetDevice);
-       for(const e of target.elements||[])setPartVisible(e,targetDevice,partVisibleOnDevice(e,target,'desktop'));
-       for(const sec of allSections(target))setSectionVisible(sec,targetDevice,sectionVisibleOnDevice(sec,'desktop'));
+       for(const e of target.elements||[])setPartVisible(e,targetDevice,partVisibleOnDevice(e,target,'desktop'),false);
+       for(const sec of allSections(target))setSectionVisible(sec,targetDevice,sectionVisibleOnDevice(sec,'desktop'),false);
        saveSectionOrder(target,targetDevice,sections(target,'desktop').map(sec=>sec.id));
        responsiveCache=new WeakMap();
        const suggestion=suggestResponsive(target,targetDevice);
@@ -12149,20 +12191,22 @@ setView(initialView);
      notify(`${title}に${sourceLabel}の配置を取得しました。以降は個別編集です。`);
    };
  };
- $('hiddenPartsBtn').onclick=()=>{
+ function openHiddenParts(){
    const p=page(),parts=hiddenDeviceParts(p,device);
    if(!parts.length)return;
    const title={desktop:'PC',tablet:'タブレット縦',tabletLandscape:'タブレット横',mobile:'スマホ'}[device];
    const rows=parts.map(e=>{
      const name=String(e.text||e.type||'パーツ').replace(/\s+/g,' ').slice(0,56);
-     return `<div class="msb-hidden-row"><span>${htmlEscape(name)}</span><button type="button" class="small-btn" data-show-hidden="${attr(e.id)}">復元</button><button type="button" class="small-btn msb-hidden-delete" data-delete-hidden="${attr(e.id)}" title="全端末から完全削除">削除</button></div>`;
+     return `<div class="msb-hidden-row"><span>${htmlEscape(name)}</span><button type="button" class="small-btn" data-show-hidden="${attr(e.id)}">復元</button>${msbAllPartHidden(e,p)?`<button type="button" class="small-btn msb-hidden-delete" data-delete-hidden="${attr(e.id)}" title="全端末から完全削除">削除</button>`:''}</div>`;
    }).join('');
    openModal(`<h2>${title}：非表示パーツ（${parts.length}件）</h2><div class="msb-hidden-list">${rows}</div><button type="button" class="small-btn" id="closeHiddenParts">閉じる</button>`);
    $('closeHiddenParts').onclick=closeModal;
    $('modalContent').querySelectorAll('[data-delete-hidden]').forEach(btn=>btn.onclick=()=>{
      const scroll=$('modalContent').querySelector('.msb-hidden-list')?.scrollTop||0;
+     const part=(page().elements||[]).find(e=>e.id===btn.dataset.deleteHidden);
+     if(!part||!msbAllPartHidden(part,page()))return;
      if(!deletePartsCompletely([btn.dataset.deleteHidden]))return;
-     if(hiddenDeviceParts(page(),device).length){$('hiddenPartsBtn').onclick();const list=$('modalContent').querySelector('.msb-hidden-list');if(list)list.scrollTop=scroll;}
+     if(hiddenDeviceParts(page(),device).length){openHiddenParts();const list=$('modalContent').querySelector('.msb-hidden-list');if(list)list.scrollTop=scroll;}
      else closeModal();
    });
    $('modalContent').querySelectorAll('[data-show-hidden]').forEach(btn=>btn.onclick=()=>{
@@ -12176,7 +12220,8 @@ setView(initialView);
        selectedId=id;selectedSectionId=null;headerSelected=false;
      });
    });
- };
+ }
+ $('hiddenPartsBtn').onclick=()=>openHiddenParts();
  $('gridOverlayBtn').onclick=()=>{grid=!grid;updateGridOverlay();persistEditorView()};
  $('projectName').onchange=ev=>mutate(()=>project.title=ev.target.value||'新しいサイト');
  $('saveBtn').onclick=()=>{finishInlineEdit();download(new Blob([JSON.stringify(project,null,2)],{type:'application/json;charset=utf-8'}),'site-project.json');notify('編集用プロジェクトを保存しました。')};
