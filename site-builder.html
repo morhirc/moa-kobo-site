@@ -5,7 +5,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>morhirc Site Builder v2.71 - 500%微拡大版</title>
+<title>morhirc Site Builder v2.72 - 非表示データ直接削除版</title>
 <!-- 2026-11-27: fixes landscape text overlap after automatic text height adjustment -->
 <style>
   :root {font-family: -apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Kaku Gothic ProN",Meiryo,sans-serif; color:#202936; background:#eef1f5; font-size:14px}
@@ -350,6 +350,13 @@
   .modal-panel.preview-panel iframe {flex:1;width:100%;min-height:0;border:1px solid #d8e2ee;background:white;border-radius:8px}
   .modal-panel h2 {margin:0 0 12px;font-size:20px}
   .modal-panel button {margin-top:15px;border:0;background:#2875e8;color:white;border-radius:7px;padding:9px 16px}
+  /* v2.72: shared hidden-data list; destructive actions are visually distinct. */
+  .msb-hidden-list{max-height:55dvh;overflow:auto;padding:0 2px}
+  .msb-hidden-row{display:flex;align-items:center;gap:8px;margin:7px 0;padding:8px 0}
+  .msb-hidden-row>span{flex:1;min-width:0;overflow-wrap:anywhere}
+  .modal-panel .msb-hidden-row button{flex:none;margin:0;padding:8px 12px;white-space:nowrap}
+  .modal-panel .msb-hidden-row .msb-hidden-delete{background:#fff;border:1px solid #d5a1a7;color:#b42332}
+  .modal-panel .msb-hidden-row .msb-hidden-delete:hover{background:#fff0f0;border-color:#b42332}
   .modal-panel code {background:#f1f4f9;border-radius:4px;padding:2px 5px}
   @media(max-width:1090px){.shell{grid-template-columns:184px minmax(0,1fr) 218px}.sidebar{padding:14px 10px}.top{gap:7px;padding:0 9px}.top button{padding:8px}.brand{font-size:14px}.top input.project-name{width:118px}.stage-note{display:none}}
   @media(max-width:800px){.shell{grid-template-columns:160px minmax(0,1fr)}.inspector{position:fixed;right:0;top:64px;bottom:0;width:260px;box-shadow:-6px 0 18px #0002;z-index:19;display:none}.inspector.show{display:block}.mobile-props{display:inline-block!important}.top .hide-narrow{display:none}}
@@ -1643,7 +1650,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
 </head>
 <body>
 <header class="top" id="editorTopBar">
-  <div class="brand"><span class="brand-full">morhirc Site Builder</span><span class="brand-short" aria-hidden="true">m</span><span class="version">v2.71 / 500%微拡大版</span></div>
+  <div class="brand"><span class="brand-full">morhirc Site Builder</span><span class="brand-short" aria-hidden="true">m</span><span class="version">v2.72 / 非表示データ直接削除版</span></div>
   <input id="projectName" class="project-name" value="新しいサイト" title="サイト名" aria-label="サイト名">
   <button id="newBtn" class="hide-narrow" title="新しい白紙サイト">新規</button>
   <button id="undoBtn" title="元に戻す Ctrl+Z">↶</button>
@@ -2794,6 +2801,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
    if(partDetailOpen)closePartDetails();
    mutate(()=>removePartsCompletely(wanted,page()));
    notify(`${parts.length}個のパーツを完全削除しました。`);
+   return true;
  }
  function hiddenCleanupCandidates(p){
    const allHidden=e=>PART_DEVICES.every(d=>(e.hiddenDevices||[]).includes(d));
@@ -3043,10 +3051,16 @@ body.msb-top-collapsed .msb-topbar-toggle{
  }
  function openHiddenSections(targetId=pageId){
    const p=project.pages.find(pg=>pg.id===targetId),hidden=allSections(p).filter(sec=>!sectionVisibleOnDevice(sec,device));
-   if(!hidden.length)return notify('この端末の非表示セクションはありません。');
-   const html=hidden.map(s=>`<div style="display:flex;align-items:center;gap:8px;margin:7px 0"><span style="flex:1">${htmlEscape(s.title||'セクション')}</span><button class="small-btn" data-restore-section="${attr(s.id)}">復元</button></div>`).join('');
-   openModal(`<h2>非表示セクション（${hidden.length}件）</h2>${html}<button class="small-btn" id="closeSectionRestore">閉じる</button>`);
+   if(!hidden.length){closeModal();return notify('この端末の非表示セクションはありません。');}
+   const html=hidden.map(s=>`<div class="msb-hidden-row"><span>${htmlEscape(s.title||'セクション')}</span><button type="button" class="small-btn" data-restore-section="${attr(s.id)}">復元</button><button type="button" class="small-btn msb-hidden-delete" data-delete-section="${attr(s.id)}" title="全端末から完全削除（中のパーツを含む）">削除</button></div>`).join('');
+   openModal(`<h2>非表示セクション（${hidden.length}件）</h2><div class="msb-hidden-list">${html}</div><button type="button" class="small-btn" id="closeSectionRestore">閉じる</button>`);
    $('closeSectionRestore').onclick=closeModal;
+   $('modalContent').querySelectorAll('[data-delete-section]').forEach(btn=>btn.onclick=()=>{
+     const scroll=$('modalContent').querySelector('.msb-hidden-list')?.scrollTop||0;
+     if(!deleteSectionCompletely(btn.dataset.deleteSection,p))return;
+     if(allSections(p).some(sec=>!sectionVisibleOnDevice(sec,device))){openHiddenSections(targetId);const list=$('modalContent').querySelector('.msb-hidden-list');if(list)list.scrollTop=scroll;}
+     else closeModal();
+   });
    $('modalContent').querySelectorAll('[data-restore-section]').forEach(btn=>btn.onclick=()=>{
      const sec=allSections(p).find(s=>s.id===btn.dataset.restoreSection);if(!sec)return;
      closeModal();mutate(()=>{if(device!=='desktop'&&isAutoMode(p,device))freezeDeviceLayout(p,device);restoreHiddenSectionHere(p,sec,device);selectedSectionId=sec.id;selectedId=null;});
@@ -6874,9 +6888,9 @@ body.msb-top-collapsed .msb-topbar-toggle{
    });
    notify(`${name}でセクションと${current.contents.length}個のパーツを非表示にしました。`);
  }
- function deleteSectionCompletely(id=selectedSectionId){
-   const p=originalPage(),s=(p.sections||[]).find(item=>item.id===id);
-   if(!s)return;
+ function deleteSectionCompletely(id=selectedSectionId,p=originalPage()){
+   const s=(p.sections||[]).find(item=>item.id===id);
+   if(!s)return false;
    const snapshots=PART_DEVICES.map(dev=>({dev,...sectionContentsOnDevice(p,id,dev)}));
    const ids=new Set(snapshots.flatMap(x=>x.contents.map(({part})=>part.id)));
    // The local hide-with-contents operation records hidden former contents.
@@ -6896,6 +6910,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
      selectedId=null;selectedSectionId=null;headerSelected=false;clearMultiSelection();
    },true,true);
    notify('セクションと中のパーツを完全削除しました。');
+   return true;
  }
  function restoreHiddenSectionHere(p,s,dev=device){
    // Find its original insertion point even though the section is hidden.
@@ -12140,11 +12155,16 @@ setView(initialView);
    const title={desktop:'PC',tablet:'タブレット縦',tabletLandscape:'タブレット横',mobile:'スマホ'}[device];
    const rows=parts.map(e=>{
      const name=String(e.text||e.type||'パーツ').replace(/\s+/g,' ').slice(0,56);
-     return `<div style="display:flex;align-items:center;gap:8px;margin:8px 0;padding:8px 10px;border:1px solid #dbe4ed;border-radius:8px"><span style="flex:1;min-width:0;overflow-wrap:anywhere">${htmlEscape(name)}</span><button type="button" class="small-btn" data-show-hidden="${attr(e.id)}">表示する</button><button type="button" class="small-btn danger" data-delete-hidden="${attr(e.id)}">完全削除</button></div>`;
+     return `<div class="msb-hidden-row"><span>${htmlEscape(name)}</span><button type="button" class="small-btn" data-show-hidden="${attr(e.id)}">復元</button><button type="button" class="small-btn msb-hidden-delete" data-delete-hidden="${attr(e.id)}" title="全端末から完全削除">削除</button></div>`;
    }).join('');
-   openModal(`<h2>${title}：非表示パーツ</h2><div>${rows}</div><button type="button" class="small-btn" id="closeHiddenParts">閉じる</button>`);
+   openModal(`<h2>${title}：非表示パーツ（${parts.length}件）</h2><div class="msb-hidden-list">${rows}</div><button type="button" class="small-btn" id="closeHiddenParts">閉じる</button>`);
    $('closeHiddenParts').onclick=closeModal;
-   $('modalContent').querySelectorAll('[data-delete-hidden]').forEach(btn=>btn.onclick=()=>{const id=btn.dataset.deleteHidden;closeModal();deletePartsCompletely([id]);});
+   $('modalContent').querySelectorAll('[data-delete-hidden]').forEach(btn=>btn.onclick=()=>{
+     const scroll=$('modalContent').querySelector('.msb-hidden-list')?.scrollTop||0;
+     if(!deletePartsCompletely([btn.dataset.deleteHidden]))return;
+     if(hiddenDeviceParts(page(),device).length){$('hiddenPartsBtn').onclick();const list=$('modalContent').querySelector('.msb-hidden-list');if(list)list.scrollTop=scroll;}
+     else closeModal();
+   });
    $('modalContent').querySelectorAll('[data-show-hidden]').forEach(btn=>btn.onclick=()=>{
      const id=btn.dataset.showHidden,part=p.elements.find(e=>e.id===id);if(!part)return;
      // Put the re-enabled part in the viewport, not at an off-canvas legacy coordinate.
