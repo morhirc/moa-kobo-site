@@ -5,7 +5,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>morhirc Site Builder v2.63 - 横スライド文字サイズ一致版</title>
+<title>morhirc Site Builder v2.71 - 500%微拡大版</title>
 <!-- 2026-11-27: fixes landscape text overlap after automatic text height adjustment -->
 <style>
   :root {font-family: -apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Kaku Gothic ProN",Meiryo,sans-serif; color:#202936; background:#eef1f5; font-size:14px}
@@ -364,7 +364,7 @@
   .workarea{min-width:0;}
   .top-panel-controls{display:flex;align-items:center;gap:3px;flex:none;border-left:1px solid #53627a;padding-left:8px}
   .top .top-panel-controls button{padding:7px 9px;min-height:32px;font-size:12px}
-  .top .top-panel-controls button[aria-pressed="false"]{color:#97a9c2;background:#1a2a42}
+  .top .top-panel-controls button[aria-pressed="false"]:not(#toggleDockPanel){color:#97a9c2;background:#1a2a42}
   .top .top-panel-controls .wide-focus{font-weight:700;border-color:#7286a3}
   .stage-toolbar{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
   .stage-toolbar button,.stage-toolbar select{border:1px solid #b9c9dd;background:#fff;color:#253954;border-radius:7px;padding:6px 9px;font-size:12px;min-height:32px}
@@ -1491,6 +1491,21 @@ body.msb-top-collapsed .msb-topbar-toggle{
 .msb-icon-option-svg,.msb-icon-option-svg svg{display:block;width:25px;height:25px}
 .msb-icon-option[hidden],.msb-menu-picker-option[hidden]{display:none!important}
 #msbIconSearch,.msb-menu-picker-search{width:100%;border:1px solid #b4c8dc;border-radius:7px;padding:8px;margin:5px 0;color:#22334b;background:#fff;box-sizing:border-box}
+
+/* v2.65 editor-only navigation */
+#topDetailBtn[aria-pressed="true"]{background:#dceaff;color:#174e89;border-color:#9bbfea;font-weight:750}
+#toolsPanel .msb-cat-grid{gap:8px;margin:0 0 10px}
+#toolsPanel .msb-cat-tile{min-height:86px;flex-direction:column;gap:8px;padding:10px 6px;font-size:12px;white-space:normal;line-height:1.35;text-align:center}
+#toolsPanel .msb-cat-symbol{font-size:25px;height:28px;line-height:28px}
+#toolsPanel .msb-cat-arrow{right:7px;top:6px;font-size:11px}
+#toolsPanel .msb-cat-choices{max-height:none;overflow:visible;padding:6px}
+#toolsPanel .msb-cat-choice-list button{min-height:34px;padding:5px 7px;gap:8px;font-size:12px}
+#toolsPanel .msb-cat-choice-icon svg{width:18px;height:18px}
+#pagesPanel .section-head{flex-wrap:wrap;gap:6px;white-space:nowrap}
+#pagesPanel .msb-page-add-actions{display:flex;gap:6px;flex-wrap:wrap}
+#pagesPanel .msb-page-add-actions button{white-space:nowrap}
+#pagesPanel #addPopupBtn[hidden]{display:none!important}
+#inspector .msb-inspector-nav button{flex:1 1 22%;white-space:normal;min-width:0;font-size:12px}
 </style>
 <style id="msb-number-field-controls">
 /* 数値欄のブラウザ標準▲▼を使い、入力中のホイール誤変更だけJavaScriptで防ぎます。 */
@@ -1628,7 +1643,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
 </head>
 <body>
 <header class="top" id="editorTopBar">
-  <div class="brand"><span class="brand-full">morhirc Site Builder</span><span class="brand-short" aria-hidden="true">m</span><span class="version">v2.63 / 横スライド文字サイズ一致版</span></div>
+  <div class="brand"><span class="brand-full">morhirc Site Builder</span><span class="brand-short" aria-hidden="true">m</span><span class="version">v2.71 / 500%微拡大版</span></div>
   <input id="projectName" class="project-name" value="新しいサイト" title="サイト名" aria-label="サイト名">
   <button id="newBtn" class="hide-narrow" title="新しい白紙サイト">新規</button>
   <button id="undoBtn" title="元に戻す Ctrl+Z">↶</button>
@@ -1653,8 +1668,6 @@ body.msb-top-collapsed .msb-topbar-toggle{
     <label for="editorZoomMode">倍率</label>
       <select id="editorZoomMode" title="キャンバスの倍率。編集エリアでCtrl＋マウスホイールでも変更できます。公開サイトには影響しません">
         <option value="fit">画面に収める</option>
-        <option value="published">公開サイズ（100％）</option>
-        <option value="legacy">従来の100％</option>
         <option value="0.5">50%</option>
         <option value="0.75">75%</option>
         <option value="1">100%（編集基準）</option>
@@ -1665,6 +1678,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
       </select>
     <span id="editorZoomInfo" class="top-zoom-note" aria-live="polite">100%</span>
   </div>
+  <button id="topDetailBtn" type="button" aria-pressed="false" aria-controls="partDetailWindow" title="選択したパーツ・背景・ページの詳細編集を開閉">詳細編集</button>
   <div class="spacer"></div>
   <button id="previewBtn">プレビュー</button>
   <button id="saveBtn" class="hide-narrow" title="あとから編集するためのJSONデータを保存">編集保存</button>
@@ -1705,18 +1719,18 @@ body.msb-top-collapsed .msb-topbar-toggle{
       <button id="dockClose" type="button" class="dock-close" aria-label="右側のパネルを閉じる" title="パネルを閉じる">×</button>
     </div>
   <div class="sidebar" id="toolsPanel">
-    <div class="section-head">パーツを追加</div>
-    <div class="add-position"><label for="addPlacement">追加位置</label><select id="addPlacement" aria-label="パーツの追加位置"><option value="visible">今見えている場所</option><option value="point">クリックして指定</option></select></div>
     <div class="msb-cat-grid" role="group" aria-label="追加するパーツの分類">
-      <button type="button" class="msb-cat-tile" data-msb-category="type" aria-expanded="false" aria-controls="msbCatalogChoices"><span class="msb-cat-symbol">T</span><span>文字・入力</span><span class="msb-cat-arrow">⌄</span></button>
-      <button type="button" class="msb-cat-tile" data-msb-category="controls" aria-expanded="false" aria-controls="msbCatalogChoices"><span class="msb-cat-symbol">▤</span><span>ボタン・選択</span><span class="msb-cat-arrow">⌄</span></button>
-      <button type="button" class="msb-cat-tile" data-msb-category="visual" aria-expanded="false" aria-controls="msbCatalogChoices"><span class="msb-cat-symbol">▣</span><span>画像・図形</span><span class="msb-cat-arrow">⌄</span></button>
+      <button type="button" class="msb-cat-tile" data-msb-category="type" aria-expanded="false" aria-controls="msbCatalogChoices"><span class="msb-cat-symbol">T</span><span>文字</span><span class="msb-cat-arrow">⌄</span></button>
+      <button type="button" class="msb-cat-tile" data-msb-category="visual" aria-expanded="false" aria-controls="msbCatalogChoices"><span class="msb-cat-symbol">▣</span><span>画像・アイコン</span><span class="msb-cat-arrow">⌄</span></button>
+      <button type="button" class="msb-cat-tile" data-msb-category="shapes" aria-expanded="false" aria-controls="msbCatalogChoices"><span class="msb-cat-symbol">◇</span><span>図形・装飾</span><span class="msb-cat-arrow">⌄</span></button>
+      <button type="button" class="msb-cat-tile" data-msb-category="controls" aria-expanded="false" aria-controls="msbCatalogChoices"><span class="msb-cat-symbol">▤</span><span>ボタン・動作</span><span class="msb-cat-arrow">⌄</span></button>
+      <button type="button" class="msb-cat-tile" data-msb-category="forms" aria-expanded="false" aria-controls="msbCatalogChoices"><span class="msb-cat-symbol">☑</span><span>フォーム・入力</span><span class="msb-cat-arrow">⌄</span></button>
       <button type="button" class="msb-cat-tile" data-msb-category="files" aria-expanded="false" aria-controls="msbCatalogChoices"><span class="msb-cat-symbol">⇪</span><span>ファイル・埋め込み</span><span class="msb-cat-arrow">⌄</span></button>
     </div>
     <div id="msbCatalogChoices" class="msb-cat-choices" hidden aria-live="polite"></div>
   </div>
   <div class="sidebar page-sidebar" id="pagesPanel">
-    <div class="section-head">ページ <span style="display:flex;gap:4px"><button id="addPageBtn" class="small-btn" title="ビジュアルページを追加">＋ 通常</button><button id="addPopupBtn" class="small-btn" title="独立したポップアップを追加">＋ ポップアップ</button><button id="addCodePageBtn" class="small-btn" title="HTMLを貼り付けるページを追加">＋ HTML</button></span></div>
+    <div class="section-head">ページ <span class="msb-page-add-actions"><button id="addPageBtn" class="small-btn" title="ビジュアルページを追加">＋ 通常</button><button id="addCodePageBtn" class="small-btn" title="HTMLを貼り付けるページを追加">＋ HTML</button><button id="addPopupBtn" type="button" hidden tabindex="-1" aria-hidden="true">ポップアップ</button></span></div>
     <button type="button" class="small-btn msb-page-layout-btn" id="openLayoutDesign" title="共通ヘッダー、左右カラム、画面レイアウトの設定">▦ 画面レイアウトを編集</button>
     <p class="page-order-hint">左端の⠿を上下へドラッグしてページを並べ替えできます。</p>
     <div id="pageList" class="pages"></div>
@@ -2082,7 +2096,8 @@ body.msb-top-collapsed .msb-topbar-toggle{
    if(typeof view.topBarCollapsed==='boolean')topBarCollapsed=view.topBarCollapsed;
    if(['tools','pages'].includes(view.dockMode))dockMode=view.dockMode;
    // First launch uses the new public-width baseline even when an older version had another zoom saved.
-   if(savedNew&&(['fit','published','legacy'].includes(view.zoom)||(Number.isFinite(Number(view.zoom))&&Number(view.zoom)>=.2&&Number(view.zoom)<=4)))editorZoomMode=String(view.zoom);
+   if(savedNew&&(view.zoom==='fit'||(Number.isFinite(Number(view.zoom))&&Number(view.zoom)>=.2&&Number(view.zoom)<=4)))editorZoomMode=String(view.zoom);
+   // Retired published/legacy settings fall back to the default editor 100%.
    if(editorSnapSteps.includes(Number(view.snapStep)))editorSnapStep=Number(view.snapStep);
  }catch{}
  function persistEditorView(){try{localStorage.setItem(EDITOR_VIEW_STORAGE,JSON.stringify({dockOpen,dockMode,topBarCollapsed,zoom:editorZoomMode,gridShown:grid,snapStep:editorSnapStep}))}catch{}}
@@ -2124,9 +2139,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
    const workStyle=getComputedStyle(work);
    const available=Math.max(80,work.clientWidth-(parseFloat(workStyle.paddingLeft)||0)-(parseFloat(workStyle.paddingRight)||0)-10);
    const base=editorPublicBaseZoom(available);
-   const scale=editorZoomMode==='fit'?available/editorCanvasWidth():
-     editorZoomMode==='legacy'?1:
-     editorZoomMode==='published'?base:base*Number(editorZoomMode);
+   const scale=editorZoomMode==='fit'?available/editorCanvasWidth():base*Number(editorZoomMode);
    const nextZoom=Math.max(.2,Math.min(4,Number.isFinite(scale)?scale:1));
    const previousZoom=Math.max(.01,Number(artboard.style.zoom)||editorZoom||1);
    const context=[device,activeLayoutRegion].join('|');
@@ -2152,9 +2165,9 @@ body.msb-top-collapsed .msb-topbar-toggle{
      work.scrollLeft+=after.left+logicalX*editorZoom-anchor.x;
      work.scrollTop+=after.top+logicalY*editorZoom-anchor.y;
    }
-   const shown=Math.round((editorZoom/base)*100),physical=Math.round(editorZoom*100);
-   $('editorZoomInfo').textContent=editorZoomMode==='legacy'?'旧100%':`${shown}%`;
-   $('editorZoomInfo').title=`編集基準 ${shown}% · 従来基準 ${physical}%` ;
+   const shown=Math.round((editorZoom/base)*100);
+   $('editorZoomInfo').textContent=`${shown}%`;
+   $('editorZoomInfo').title=`編集基準 ${shown}%`;
    const select=$('editorZoomMode');
    const priorCustom=select.querySelector('option[data-wheel-zoom]');
    if(priorCustom)priorCustom.remove();
@@ -2175,6 +2188,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
      $(id).classList.toggle('active',active);
      $(id).setAttribute('aria-pressed',String(active));
    }
+   $('topDetailBtn').setAttribute('aria-pressed',String(partDetailOpen&&editorWindowKind==='inspector'));
    $('toggleDockPanel').setAttribute('aria-pressed',String(dockOpen));
    $('toggleDockPanel').textContent=dockOpen?'メニューを閉じる':'メニューを開く';
    requestAnimationFrame(applyEditorZoom);
@@ -3503,8 +3517,8 @@ body.msb-top-collapsed .msb-topbar-toggle{
  }
  // 位置・サイズだけでなく書式も端末別に保持します。旧JSONはPCの書式として扱います。
  const GRADIENT_STYLE_KEYS=['gradientMode','gradientColor1','gradientColor2','gradientAngle','gradientDuration'];
- const LINE_GRADIENT_STYLE_KEYS=['lineOrientation','lineAngle','lineGradientMode','lineGradientColor1','lineGradientColor2','lineGradientDirection','lineGradientFade'];
- const LINE_GRADIENT_DEFAULTS=Object.freeze({lineOrientation:'horizontal',lineAngle:0,lineGradientMode:'none',lineGradientColor1:'#164b87',lineGradientColor2:'#52cde6',lineGradientDirection:'horizontal',lineGradientFade:false});
+ const LINE_GRADIENT_STYLE_KEYS=['lineStrokeStyle','lineOrientation','lineAngle','lineGradientMode','lineGradientColor1','lineGradientColor2','lineGradientDirection','lineGradientFade'];
+ const LINE_GRADIENT_DEFAULTS=Object.freeze({lineStrokeStyle:'solid',lineOrientation:'horizontal',lineAngle:0,lineGradientMode:'none',lineGradientColor1:'#164b87',lineGradientColor2:'#52cde6',lineGradientDirection:'horizontal',lineGradientFade:false});
  const PART_BG_GRADIENT_KEYS=['partBgGradientMode','partBgGradientColor1','partBgGradientColor2','partBgGradientAngle','partBgGradientFade'];
  const PART_BG_GRADIENT_DEFAULTS=Object.freeze({partBgGradientMode:'none',partBgGradientColor1:'#164b87',partBgGradientColor2:'#51a9e8',partBgGradientAngle:90,partBgGradientFade:false});
  const CHOICE_STYLE_KEYS=['choiceOptionFontSize','choiceOptionColor','choiceOptionBold','choiceLetterSpacing','choiceLineHeight','choiceRowGap','choiceColumnGap','choiceLayout','choiceColumns','choiceSnapStep','choiceControlSize','choiceAccentColor','choiceCheckmarkColor','choiceFieldBg','choiceFieldBorderColor','choiceFieldBorderWidth','choiceFieldRadius','choiceFieldPadding','choiceSelectHeight','choiceLabelGap'];
@@ -3590,7 +3604,8 @@ body.msb-top-collapsed .msb-topbar-toggle{
    const rotation=angle?`transform:rotate(${angle}deg);transform-origin:center center;`:'';
    const color=validColor(st.color||'#202936');
    // Preserve the exact legacy border when no new visual option has been selected.
-   if(st.lineGradientMode!=='gradient'&&!angle)return (vertical
+   const stroke=['solid','dashed','dotted','dashdot','dashdotdot','double'].includes(st.lineStrokeStyle)?st.lineStrokeStyle:'solid';
+   if(stroke==='solid'&&st.lineGradientMode!=='gradient'&&!angle)return (vertical
      ?`border-top:0 none transparent;border-left:${width}px solid ${color};background-image:none;`
      :`border-left:0 none transparent;border-top:${width}px solid ${color};background-image:none;`);
    const first=st.lineGradientMode==='gradient'?validColor(st.lineGradientColor1||color):color;
@@ -3600,7 +3615,18 @@ body.msb-top-collapsed .msb-topbar-toggle{
    const strip=vertical?`${width}px 100%`:`100% ${width}px`;
    // Rotated strokes must be centered and unclipped; the outer part still owns the position.
    const pos=angle?'center center':'top left';
-   return `border-top:0 none transparent;border-left:0 none transparent;background-image:linear-gradient(${direction},${stops});background-repeat:no-repeat;background-position:${pos};background-size:${strip};${rotation}`;
+   const gradient=`linear-gradient(${direction},${stops})`;
+   const base='border-top:0 none transparent;border-left:0 none transparent;';
+   if(stroke==='double'){
+     const third=Math.max(0.5,width/3),strip2=vertical?`${third}px 100%`:`100% ${third}px`;
+     const p1=angle?(vertical?`calc(50% - ${third}px) center`:`center calc(50% - ${third}px)`):'top left';
+     const p2=angle?(vertical?`calc(50% + ${third}px) center`:`center calc(50% + ${third}px)`):(vertical?`${2*third}px top`:`left ${2*third}px`);
+     return `${base}background-image:${gradient},${gradient};background-repeat:no-repeat;background-position:${p1},${p2};background-size:${strip2},${strip2};${rotation}`;
+   }
+   const dash=Math.max(5,width*4),gap=Math.max(3,width*2),dot=Math.max(1,width);
+   const seq=({dashed:[dash,gap],dotted:[dot,gap],dashdot:[dash,gap,dot,gap],dashdotdot:[dash,gap,dot,gap,dot,gap]})[stroke];
+   let mask='';if(seq){let at=0;const chunks=seq.map((length,i)=>{const from=at;at+=length;return `${i%2?'transparent':'#000'} ${from}px ${at}px`});const pattern=`repeating-linear-gradient(${vertical?'180deg':'90deg'},${chunks.join(',')})`;mask=`-webkit-mask-image:${pattern};mask-image:${pattern};`;}
+   return `${base}background-image:${gradient};background-repeat:no-repeat;background-position:${pos};background-size:${strip};${mask}${rotation}`;
  }
  // Editable inner space. Never alter an existing part unless a value was explicitly set.
  // Legacy button padding: 6px vertical / 12px horizontal; legacy box padding: insetPadding.
@@ -3869,7 +3895,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
      'preset-circle':{type:'box',style:{w:150,h:150,background:'#dbeafe',radius:999}},
      'preset-rounded':{type:'box',style:{w:260,h:140,background:'#dbeafe',radius:24}},
      'preset-pill-button':{type:'button',style:{text:'Text',w:130,h:38,fontSize:12,color:'#ffffff',background:'#276fe1',radius:99,bold:true}},
-     'preset-qa-button':{type:'button',style:{text:'Q：よくあるご質問はこちら',w:440,h:48,fontSize:16,color:'#174b87',background:'#eef7ff',radius:9,bold:true,align:'left',buttonAlignExplicit:true,clickAction:'dropdown',qaDedicated:true,clickDropdownText:'こちらに回答文を入力してください。',clickDropdownBg:'#ffffff',clickDropdownColor:'#25364a',clickDropdownWidth:0,clickDropdownHeight:360,clickDropdownRadius:10,clickDropdownFontSize:16,clickDropdownFontFamily:'system',clickDropdownFontWeight:400,clickDropdownLineHeight:1.7,clickDropdownLetterSpacing:0,clickDropdownPaddingX:20,clickDropdownPaddingY:16,clickDropdownBorderWidth:1,clickDropdownBorderColor:'#cbd9e9',clickDropdownShadow:2,clickDropdownAlign:'left',clickDropdownSide:'left',clickDropdownGap:6,qaWideAuto:false,clickDropdownArrow:true,clickDropdownMarkStyle:'chevron',clickDropdownMarkColor:'#174b87',clickDropdownMarkSize:20,clickDropdownMarkRight:12}},
+     'preset-qa-button':{type:'button',style:{text:'詳細を表示',w:440,h:48,fontSize:16,color:'#174b87',background:'#eef7ff',radius:9,bold:true,align:'left',buttonAlignExplicit:true,clickAction:'dropdown',qaDedicated:true,clickDropdownText:'こちらに表示内容を入力してください。',clickDropdownBg:'#ffffff',clickDropdownColor:'#25364a',clickDropdownWidth:0,clickDropdownHeight:360,clickDropdownRadius:10,clickDropdownFontSize:16,clickDropdownFontFamily:'system',clickDropdownFontWeight:400,clickDropdownLineHeight:1.7,clickDropdownLetterSpacing:0,clickDropdownPaddingX:20,clickDropdownPaddingY:16,clickDropdownBorderWidth:1,clickDropdownBorderColor:'#cbd9e9',clickDropdownShadow:2,clickDropdownAlign:'left',clickDropdownSide:'left',clickDropdownGap:6,qaWideAuto:false,clickDropdownArrow:true,clickDropdownMarkStyle:'chevron',clickDropdownMarkColor:'#174b87',clickDropdownMarkSize:20,clickDropdownMarkRight:12}},
      'preset-outline-button':{type:'button',style:{text:'Text',w:140,h:38,fontSize:12,color:'#276fe1',background:'#ffffff',radius:8,bold:true,borderWidth:2,borderColor:'#276fe1'}},
      'preset-divider':{type:'line',style:{w:340,h:16,color:'#cbd5e1'}},
       'preset-form-confirm-button':{type:'button',style:{text:'入力内容を確認',w:300,h:45,fontSize:15,color:'#ffffff',background:'#276fe1',radius:8,bold:true,align:'center',clickAction:'formConfirm'}}
@@ -4074,9 +4100,11 @@ body.msb-top-collapsed .msb-topbar-toggle{
 
  // v1.38: The catalog is navigation only. Original data-add identifiers and handlers remain unchanged.
  const MSB_ADD_GROUPS={
-   type:{title:'文字・入力',items:[['heading','見出し'],['text','文章'],['formInput','1行入力欄'],['formTextarea','複数行入力欄']]},
-   controls:{title:'ボタン・選択',items:[['button','通常ボタン'],['menu','メニューボタン'],['preset-qa-button','Q&Aボタン'],['sidebar','サイドバー'],['choiceRadio','ラジオボタン'],['choiceCheckbox','チェックボックス'],['choiceSelect','プルダウン'],['preset-pill-button','丸ボタン'],['preset-outline-button','枠線ボタン'],['preset-form-confirm-button','入力内容を確認']]},
-   visual:{title:'画像・図形',items:[['image','画像'],['icon','アイコン'],['carousel','横スライド'],['box','四角形'],['preset-circle','円形'],['preset-rounded','角丸四角形'],['line','線'],['preset-divider','区切り線'],['preset-frame','囲み枠'],['preset-card','カード'],['preset-callout','案内ボックス'],['preset-label','ラベル']]},
+   type:{title:'文字',items:[['heading','見出し'],['text','文章']]},
+   visual:{title:'画像・アイコン',items:[['image','画像'],['icon','アイコン'],['carousel','横スライド']]},
+   shapes:{title:'図形・装飾',items:[['box','四角形'],['preset-circle','円形'],['line','線']]},
+   controls:{title:'ボタン・動作',items:[['button','ボタン'],['menu','メニューボタン'],['preset-qa-button','開閉ボタン'],['sidebar','サイドバー'],['popup-page','ポップアップ']]},
+   forms:{title:'フォーム・入力',items:[['formInput','1行入力欄'],['formTextarea','複数行入力欄'],['choiceRadio','ラジオボタン'],['choiceCheckbox','チェックボックス'],['choiceSelect','プルダウン'],['preset-form-confirm-button','入力内容を確認']]},
    files:{title:'ファイル・埋め込み',items:[['filePicker','ファイル選択・ドロップ'],['html','HTML埋め込み'],['pdf','PDF表示'],['video','動画'],['form','Googleフォーム']]}
  };
  // Icons are inline SVG from a fixed local registry (no external fonts or assets).
@@ -4088,6 +4116,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
    button:'<rect x="2" y="6" width="20" height="12" rx="4"/><path d="M8 12h8"/>',
    'preset-qa-button':'<rect x="2" y="3" width="20" height="18" rx="3"/><path d="M7 8h10M7 12h7m-7 4h5"/>',
    menu:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 8h10M7 12h10M7 16h10"/>',
+   'popup-page':'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8h18M15 12l3 3m0-3-3 3"/>',
    sidebar:'<rect x="2" y="3" width="20" height="18" rx="2"/><path d="M9 3v18M5 8h2M5 12h2"/>',
    choiceRadio:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',
    choiceCheckbox:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="m7 12 3.5 3.5L17 9"/>',
@@ -4146,11 +4175,9 @@ body.msb-top-collapsed .msb-topbar-toggle{
  function requestAddElement(type){
    closeAddGroup();
    finishInlineEdit();
-   if($('addPlacement').value==='point'){
-     pendingPlacementType=type;renderPlacementLayer();notify('キャンバス内の配置したい位置をクリックしてください。Escで中止できます。');
-   }else{
-     cancelPlacement();addElement(type,positionInView(type));
-   }
+   if(type==='popup-page'){cancelPlacement();const id=createPopupEditorPage();if(id)openPopupEditorPage(id);return;}
+   // v2.66: place catalog parts by clicking the canvas; no placement selector.
+   pendingPlacementType=type;renderPlacementLayer();notify('キャンバス内の配置したい位置をクリックしてください。Escで中止できます。');
  }
  function addElement(type,coords){mutate(()=>{
    const e=createElement(type,coords);
@@ -4769,18 +4796,18 @@ body.msb-top-collapsed .msb-topbar-toggle{
     const h=clamp(num(e.clickDropdownHeight,360),100,900);
     const preview=document.createElement('div');
     preview.className='msb-qa-editor-panel'+(wide?' msb-qa-wide-preview':'');preview.dataset.qaId=e.id;
-    preview.setAttribute('role','region');preview.setAttribute('aria-label','編集中の回答パネル');
-    preview.title=wide?'Q&A回答の編集プレビュー。2列分の幅に合わせ、文章全体を表示します。':'Q&A回答の編集プレビュー。右下の青い取っ手で幅・高さを変更できます。';
+    preview.setAttribute('role','region');preview.setAttribute('aria-label','編集中の展開パネル');
+    preview.title=wide?'展開パネルの編集プレビュー。従来の自動幅で内容全体を表示します。':'展開パネルの編集プレビュー。右下の青い取っ手で幅・高さを変更できます。';
     preview.style.cssText=qaAnswerStyle(e);
     Object.assign(preview.style,{left:x+'px',top:y+'px',width:w+'px',maxHeight:wide?'none':h+'px'});
     if(wide){preview.style.height='auto';preview.style.overflow='visible';}
     else if(e.clickDropdownFixedHeight===true)preview.style.height=h+'px';
     const copy=document.createElement('span');
-    copy.textContent=e.clickDropdownText||'こちらに回答を入力してください。';
+    copy.textContent=e.clickDropdownText||'こちらに表示内容を入力してください。';
     preview.append(copy);
     const resize=document.createElement('button');resize.type='button';
-    resize.className='msb-qa-editor-resize';resize.title='ドラッグして回答パネルの幅と高さを調整';
-    resize.setAttribute('aria-label','回答パネルの幅と高さを調整');preview.append(resize);
+    resize.className='msb-qa-editor-resize';resize.title='ドラッグして展開パネルの幅と高さを調整';
+    resize.setAttribute('aria-label','展開パネルの幅と高さを調整');preview.append(resize);
     // Clicks on the answer must not select/move a different underlying part.
     preview.addEventListener('pointerdown',ev=>ev.stopPropagation());
     preview.addEventListener('click',ev=>ev.stopPropagation());
@@ -5564,7 +5591,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
  let activeEditorCategory='basic';
  let lastEditorPartId=null;
  const EDITOR_CATEGORY_META=[
-   ['basic','基本'],['text','文字'],['answer','回答'],['appearance','装飾'],['actions','動作'],['geometry','配置']
+   ['basic','基本'],['text','文字'],['appearance','外観'],['icon','アイコン'],['actions','動作'],['menu','メニュー'],['answer','展開パネル'],['geometry','配置']
  ];
  function editorCategoryForFocus(focus){
    if(focus==='text')return 'text';
@@ -5701,6 +5728,36 @@ body.msb-top-collapsed .msb-topbar-toggle{
      root.prepend(shareRow);
    }
  }
+ // v2.64: Menu-button appearance and typography are first-level tabs.
+ // Move existing nodes so saved values, common-menu sync and event handlers stay intact.
+ function distributeMenuButtonInspector(panel,e){
+   if(e?.type!=='menu')return;
+   const root=panel.querySelector('[data-msb-editor-content="actions"]');
+   const group=root?.querySelector('#msb-menu-detail-button');
+   const items=root?.querySelector('#msb-menu-detail-items');
+   if(!group||!items)return;
+   const basic=panel.querySelector('[data-msb-editor-content="basic"]');
+   const share=root.querySelector('.msb-menu-share-row');
+   if(share&&basic)basic.prepend(share);
+   const pane=key=>group.querySelector('[data-msb-menu-pane="'+key+'"]');
+   const slot=key=>panel.querySelector('[data-msb-menu-slot="'+key+'"]');
+   const move=(key,target)=>{const source=pane(key);if(source&&target)while(source.firstChild)target.append(source.firstChild);};
+   const caption=group.querySelector('#field-menuCaption')?.closest('.field');
+   const icon=group.querySelector('#field-menuButtonIcon')?.closest('.field');
+   if(caption)slot('text').append(caption);
+   if(icon)slot('icon').append(icon);
+   move('text',slot('text'));
+   move('icon',slot('icon'));
+   move('look',slot('look'));
+   const behavior=document.createElement('div');behavior.className='msb-menu-button-behavior';
+   move('behavior',behavior);
+   root.prepend(behavior);
+   const advanced=slot('look').querySelector('#msbMenuAdvancedEffects');
+   if(advanced)root.append(advanced);
+   group.remove();
+   slot('items').append(items);items.open=true;
+   const summary=items.querySelector(':scope > summary');if(summary)summary.textContent='メニュー項目・展開窓';
+ }
  function editorCategorySections(groups){
    const visible=EDITOR_CATEGORY_META.map(([id,label])=>({id,label,body:groups[id]||''})).filter(v=>v.body);
    if(!visible.some(v=>v.id===activeEditorCategory))activeEditorCategory=visible[0]?.id||'basic';
@@ -5743,6 +5800,58 @@ body.msb-top-collapsed .msb-topbar-toggle{
      const font=textTab.querySelector('#field-fontFamily')?.closest('.field');
      if(question&&font)font.after(question);
    }
+ }
+ // v2.65: flatten top-level inspector tabs, preserving all generated inputs and handlers.
+ function compactInspectorCategories(panel,e){
+   const nav=panel.querySelector('.msb-inspector-nav');if(!nav)return;
+   const section=id=>panel.querySelector('[data-msb-editor-content="'+id+'"]');
+   const tab=id=>nav.querySelector('[data-msb-editor-tab="'+id+'"]');
+   const ensure=(id,label)=>{
+     let dst=section(id);if(dst)return dst;
+     const b=document.createElement('button');b.type='button';b.id='msb-cat-tab-'+id;b.dataset.msbEditorTab=id;b.setAttribute('role','tab');b.setAttribute('aria-controls','msb-cat-panel-'+id);b.textContent=label;nav.append(b);
+     dst=document.createElement('section');dst.className='msb-inspector-content';dst.id='msb-cat-panel-'+id;dst.dataset.msbEditorContent=id;dst.setAttribute('role','tabpanel');dst.setAttribute('aria-labelledby',b.id);panel.append(dst);return dst;
+   };
+   const labels={basic:'基本・配置',text:'文字・アイコン',appearance:'外観',actions:'動作'};
+   for(const [src,to,label] of [['geometry','basic','配置'],['icon','text','アイコン'],['menu','actions','メニュー項目・展開窓'],['answer','actions','展開パネル']]){
+     const from=section(src);if(!from)continue;const target=ensure(to,labels[to]);
+     if(src==='geometry'){while(from.firstChild)target.append(from.firstChild);from.remove();tab(src)?.remove();if(activeEditorCategory===src)activeEditorCategory=to;continue;}
+     const fold=document.createElement('details');fold.className='msb-settings-fold';fold.id='msb-compact-'+src;fold.open=true;const head=document.createElement('summary');head.textContent=label;const body=document.createElement('div');body.className='msb-settings-fold-body';while(from.firstChild)body.append(from.firstChild);fold.append(head,body);target.append(fold);from.remove();tab(src)?.remove();
+     if(activeEditorCategory===src)activeEditorCategory=to;
+   }
+   // Move controls instead of rebuilding them; all field IDs and event handlers survive.
+   const basic=section('basic');
+   const fieldNode=id=>panel.querySelector('#field-'+id)?.closest('.field');
+   const group=(target,title,id,nodes)=>{const present=nodes.filter(Boolean);if(!present.length)return;const d=document.createElement('details');d.className='msb-settings-fold';d.id=id;d.open=true;const h=document.createElement('summary');h.textContent=title;const body=document.createElement('div');body.className='msb-settings-fold-body';body.append(...present);d.append(h,body);target.append(d);};
+   if(FORM_INPUT_TYPES.has(e.type)||CHOICE_TYPES.has(e.type)){
+     const old=panel.querySelector('#formInputAppearanceSettings,#choiceAppearanceSettings');
+     const textKeys=['fontFamily','fontSize','color','choiceOptionFontSize','choiceOptionColor','choiceOptionBold','formPlaceholderColor','choiceLetterSpacing','choiceLineHeight'];
+     group(ensure('text',labels.text),'項目名・入力文字','msb-form-typography',textKeys.map(fieldNode));
+     if(old){old.querySelector(':scope > summary').textContent='入力欄・選択肢の外観';ensure('appearance',labels.appearance).append(old);}
+   }
+   if(e.type==='image'){
+     group(ensure('appearance',labels.appearance),'画像の見た目','msb-image-appearance',['radius','opacity','imageFit'].map(fieldNode));
+     const slides=panel.querySelector('#msbImageSlideEnabled')?.closest('details');if(slides)ensure('actions',labels.actions).prepend(slides);
+   }
+   if(e.type==='carousel'){
+     group(ensure('text',labels.text),'スライドの文字','msb-carousel-type',['carouselFontFamily','carouselTitleSize','carouselDescriptionSize'].map(fieldNode));
+     group(ensure('actions',labels.actions),'再生・操作','msb-carousel-play',['carouselAutoplay','carouselInterval','carouselLoop','carouselShowArrows','carouselShowDots'].map(fieldNode));
+     const sizes=fieldNode('carouselDesktop')?.closest('.twocol');group(ensure('appearance',labels.appearance),'同時表示枚数','msb-carousel-layout',[sizes,fieldNode('carouselMobile')]);
+   }
+   if(['menu','sidebar'].includes(e.type)){
+     const menu=panel.querySelector('#msb-menu-detail-items');
+     if(menu){const panes=key=>menu.querySelector('[data-msb-menu-pane="'+key+'"]');
+       for(const [key,target,title] of [['text','text','メニュー項目の文字'],['icon','text','メニュー項目のアイコン'],['look','appearance','展開窓の外観・余白'],['links','actions','メニュー項目・リンク']]){
+         const source=panes(key);if(source)group(ensure(target,labels[target]),title,'msb-menu-flat-'+key,[...source.childNodes]);
+       }
+       menu.remove();const empty=panel.querySelector('#msb-compact-menu');if(empty&&!empty.querySelector('input,select,textarea,button'))empty.remove();
+     }
+     if(e.type==='sidebar'){
+       group(ensure('text',labels.text),'縮小バーの文字・マーク','msb-sidebar-rail-text',['menuRailLabelMode','menuRailLabelText','menuRailLabelColor','menuRailLabelFontFamily','menuRailLabelSize','menuRailLabelBold','menuRailLetterSpacing','menuRailLabelTop'].map(fieldNode));
+       const share=panel.querySelector('.msb-menu-share-row');if(share&&basic)basic.prepend(share);
+     }
+   }
+   for(const id of ['basic','text','appearance','actions']){const b=tab(id);if(b){b.textContent=labels[id];nav.append(b);}}
+   if(!tab(activeEditorCategory))activeEditorCategory=nav.querySelector('[data-msb-editor-tab]')?.dataset.msbEditorTab||'basic';
  }
  function bindEditorCategoryControls(panel){
    for(const btn of panel.querySelectorAll('[data-msb-editor-tab]')){
@@ -5790,7 +5899,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
  function hidePartToolbar(){$('quickPartToolbar').classList.add('hidden')}
  let partToolbarManualPos=null,partToolbarDragPointer=null;
  function partDragGrip(){return '<button type="button" class="quick-part-drag" title="バーを移動（ダブルクリックで元の位置）" aria-label="ツールバーを移動">⠿</button>'}
- function partLabel(e){return ({carousel:'横スライド',image:'画像',icon:'アイコン',button:'ボタン',box:'図形',line:'線',text:'文章',heading:'見出し',video:'動画',pdf:'PDF',form:'フォーム',choiceRadio:'ラジオボタン',choiceCheckbox:'チェックボックス',choiceSelect:'プルダウン',formInput:'1行入力欄',formTextarea:'複数行入力欄',menu:'メニューボタン',sidebar:'サイドバー',html:'HTML埋め込み',filePicker:'ファイル選択・ドロップ'})[e?.type]||'パーツ'}
+ function partLabel(e){if(e?.type==='button'&&e.qaDedicated)return '開閉ボタン';return ({carousel:'横スライド',image:'画像',icon:'アイコン',button:'ボタン',box:'図形',line:'線',text:'文章',heading:'見出し',video:'動画',pdf:'PDF',form:'フォーム',choiceRadio:'ラジオボタン',choiceCheckbox:'チェックボックス',choiceSelect:'プルダウン',formInput:'1行入力欄',formTextarea:'複数行入力欄',menu:'メニューボタン',sidebar:'サイドバー',html:'HTML埋め込み',filePicker:'ファイル選択・ドロップ'})[e?.type]||'パーツ'}
  function propertyControl(name,prop,v,options=null){
    const pid=`data-quick-prop="${prop}"`;
    if(options)return `<label>${name}<select ${pid}>${options.map(([val,text])=>`<option value="${val}"${String(v)===String(val)?' selected':''}>${text}</option>`).join('')}</select></label>`;
@@ -6042,7 +6151,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
    if(editorWindowKind==='layout'){target.textContent='レイアウト編集';return;}
    const e=selected(),section=selectedSection();
    if(groupParts().length>1){target.textContent=groupParts().length+'件 ｜ 一括編集';return;}
-   target.textContent=e?(e.qaDedicated&&e.type==='button'?'Q&Aボタン':partLabel(e))+' ｜ 詳細編集':section?'セクション（背景・スライド）｜ 詳細編集':'ページ（全体設定）｜ 詳細編集';
+   target.textContent=e?(e.qaDedicated&&e.type==='button'?'開閉ボタン':partLabel(e))+' ｜ 詳細編集':section?'セクション（背景・スライド）｜ 詳細編集':'ページ（全体設定）｜ 詳細編集';
  }
  function openPartDetails(focus='all'){
    // The same inspector is used for parts, sections and page settings.
@@ -6160,6 +6269,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
    if(wasEditing&&selectedId===id&&page().elements.some(e=>e.id===id))enableInlineEdit(id);
  });
  $('partDetailClose').onclick=closePartDetails;
+ $('topDetailBtn').onclick=()=>{if(partDetailOpen&&editorWindowKind==='inspector')closePartDetails();else openPartDetails();};
 
 
  // Keep editor rails aligned to the actual artboard edge as the workarea scrolls.
@@ -7060,7 +7170,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
  function clickActionFields(e,p){
    if(!['button','heading','text','box','image','icon'].includes(e.type))return '';
    const kind=clickActionType(e),available=(p.elements||[]).filter(part=>part.id!==e.id&&!['sidebar','menu','video','pdf','form'].includes(part.type));
-   const labels={none:'設定しない（通常のリンク）',dropdown:'Q&A・回答パネルを開く（下に重ねて表示）',accordion:'アコーディオン（開閉＋下のパーツを移動）',toggle:'指定パーツを表示・非表示',popup:'ポップアップを開く',popupClose:'ポップアップを閉じる',copy:'文字列をクリップボードにコピー',zoom:'画像を拡大表示',tab:'タブ切り替え',formConfirm:'フォーム内容を確認（入力チェック・送信）',appFile:'Webアプリへファイルを渡す'};
+   const labels={none:'設定しない（通常のリンク）',dropdown:'展開パネルを開く（下に重ねて表示）',accordion:'アコーディオン（開閉＋下のパーツを移動）',toggle:'指定パーツを表示・非表示',popup:'ポップアップを開く',popupClose:'ポップアップを閉じる',copy:'文字列をクリップボードにコピー',zoom:'画像を拡大表示',tab:'タブ切り替え',formConfirm:'フォーム内容を確認（入力チェック・送信）',appFile:'Webアプリへファイルを渡す'};
    const options=CLICK_ACTION_TYPES.filter(k=>k!=='zoom'||e.type==='image').map(k=>`<option value="${k}"${kind===k?' selected':''}>${labels[k]}</option>`).join('');
    const targets=['accordion','toggle','tab'].includes(kind)||(kind==='popup'&&!e.clickPopupPageId&&clickTargetIds(e).length>0);
    const selected=new Set(clickTargetIds(e));
@@ -7107,7 +7217,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
      ${builder}
      ${targets?`<details class="msb-action-existing"><summary>既存パーツから指定（詳細） <strong id="msbActionSelectedCount">（${selected.size}件選択）</strong></summary><div class="field"><input type="search" id="msbActionTargetSearch" placeholder="既存パーツを検索" autocomplete="off" aria-label="既存パーツから検索"><div class="msb-action-targets">${choices||'<span>対象にできるパーツがありません。</span>'}</div></div></details><div class="msb-action-warning">対象のパーツは、プレビューで${kind==='accordion'||kind==='toggle'?(e.clickStartOpen===true?'最初から表示されます。クリックすると閉じます。':'最初は非表示です。操作するパーツをクリックすると表示されます。'):'最初は非表示です。'}<br>通常表示したい文章は、対象に指定しないでください。</div>`:''}
      ${kind==='accordion'||kind==='toggle'?field('最初は開いた状態にする（内容を表示）',e.clickStartOpen===true,'clickStartOpen','checkbox'):''}
-     ${kind==='dropdown'?`<div class="msb-action-builder"><div class="msb-action-builder-title">質問の直下に開く回答パネル</div><p class="msb-action-builder-desc">ほかのパーツを移動させず、メニューのように手前へ表示します。質問を再クリック、またはパネルの外側をクリックすると閉じます。</p>${field('回答の文章（改行できます）',e.clickDropdownText||'','clickDropdownText','textarea')}${field('回答パネルの背景色',e.clickDropdownBg||'#ffffff','clickDropdownBg','color')}${field('回答の文字色',e.clickDropdownColor||'#263649','clickDropdownColor','color')}${field('パネル幅（px・0＝質問と同じ幅）',num(e.clickDropdownWidth,0),'clickDropdownWidth','number')}${field('最大高さ（px・内容が長ければスクロール）',num(e.clickDropdownHeight,320),'clickDropdownHeight','number')}${field('角丸（px）',num(e.clickDropdownRadius,10),'clickDropdownRadius','number')}</div>`:''}
+     ${kind==='dropdown'?`<div class="msb-action-builder"><div class="msb-action-builder-title">質問の直下に開く回答パネル</div><p class="msb-action-builder-desc">ほかのパーツを移動させず、メニューのように手前へ表示します。質問を再クリック、またはパネルの外側をクリックすると閉じます。</p>${field('回答の文章（改行できます）',e.clickDropdownText||'','clickDropdownText','textarea')}${field('回答パネルの背景色',e.clickDropdownBg||'#ffffff','clickDropdownBg','color')}${field('表示内容の文字色',e.clickDropdownColor||'#263649','clickDropdownColor','color')}${field('パネル幅（px・0＝ボタンに合わせる）',num(e.clickDropdownWidth,0),'clickDropdownWidth','number')}${field('最大高さ（px・内容が長ければスクロール）',num(e.clickDropdownHeight,320),'clickDropdownHeight','number')}${field('角丸（px）',num(e.clickDropdownRadius,10),'clickDropdownRadius','number')}</div>`:''}
      ${kind==='copy'?field('コピーする文字列',e.clickCopyText||'','clickCopyText','textarea'):''}
      ${kind==='popup'?`<div class="field"><label>表示するポップアップ</label><select id="field-clickPopupPageId"><option value="">選択してください</option>${project.pages.filter(q=>q.contentMode==='popup').map(q=>`<option value="${attr(q.id)}"${e.clickPopupPageId===q.id?' selected':''}>${htmlEscape(q.title)}</option>`).join('')}</select></div><div class="twocol"><button type="button" class="small-btn" id="msbPopupEdit"${e.clickPopupPageId?'':' disabled'}>ポップアップを編集</button><button type="button" class="small-btn" id="msbPopupCreate">＋ 新規作成</button></div>`:''}
      ${kind==='appFile'?`<div class="field"><label>接続するHTMLアプリ</label><select id="field-clickAppTargetId"><option value="">選択してください</option>${(p.elements||[]).filter(x=>x.type==='html').map(x=>`<option value="${attr(x.id)}"${e.clickAppTargetId===x.id?' selected':''}>${htmlEscape(String(x.htmlAppLabel||x.text||'HTMLアプリ').slice(0,60))}</option>`).join('')}</select></div><p class="note" style="display:block!important">先にHTML埋め込みパーツへアプリHTMLを取り込み、「機能として保持（画面に表示しない）」を指定してください。このボタンでファイルを選ぶとアプリに受け渡します。</p>${field('受け付ける形式',e.clickAppAccept||'.pdf,application/pdf','clickAppAccept')}${field('アプリ内のファイル入力（CSSセレクター）',e.clickAppInputSelector||'#fileInput','clickAppInputSelector')}<p class="note" style="display:block!important">PDFエディターは #fileInput です。別のアプリは入力要素のIDを指定するか、空欄で自動検出します。</p>`:''}
@@ -7294,7 +7404,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
        ${field('追加メニュー（1行に 名前 | URL）',hd.extraLinks||'','headerLinks','textarea')}
        <p class="header-config-note">階層メニューは各ページの「ページ設定」から親ページを選ぶと作成できます。追加リンクには外部URLやメールリンクを指定できます。</p>
        <hr class="hr"><div class="section-head">デザイン</div>
-       <p class="header-config-note">編集キャンバスの基準幅：${WIDTH[device]}px。公開サイズ表示ではヘッダー文字もプレビューと同じ画面上の文字サイズになります。ウィンドウの大きさが異なる場合、背景や本文の横幅は変わります。</p>
+       <p class="header-config-note">編集キャンバスの基準幅：${WIDTH[device]}px。100%（編集基準）は現在の編集領域を基準とした表示です。ウィンドウの大きさが異なる場合、背景や本文の横幅は変わります。</p>
        ${field('ヘッダーの高さ（px）',clamp(num(hd.height,62),1,160),'headerHeight','number')}
        ${field('背景色',validColor(hd.background||'#192438'),'headerBg','color')}
        ${field('文字色（背景色付き表示時）',validColor(hd.color||'#ffffff'),'headerColor','color')}
@@ -7441,7 +7551,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
  // v1.38: Change the kind of a part without removing its ID or page links.
  const MSB_PART_KIND_GROUPS={
    writing:[['text','文章'],['heading','見出し'],['preset-card','カード'],['preset-callout','案内ボックス']],
-   controls:[['button','通常ボタン'],['menu','メニューボタン'],['preset-qa-button','Q&Aボタン'],['sidebar','サイドバー'],['preset-pill-button','丸ボタン'],['preset-outline-button','枠線ボタン'],['preset-label','ラベル'],['preset-form-confirm-button','入力内容を確認']],
+   controls:[['button','通常ボタン'],['menu','メニューボタン'],['preset-qa-button','開閉ボタン'],['sidebar','サイドバー'],['preset-pill-button','丸ボタン'],['preset-outline-button','枠線ボタン'],['preset-label','ラベル'],['preset-form-confirm-button','入力内容を確認']],
    shapes:[['box','四角形'],['preset-rounded','角丸四角形'],['preset-circle','円形'],['preset-frame','囲み枠'],['line','線'],['preset-divider','区切り線'],['preset-card','カード'],['preset-callout','案内ボックス'],['preset-label','ラベル']],
    imagery:[['image','画像'],['carousel','横スライド']],
    textInput:[['formInput','1行入力欄'],['formTextarea','複数行入力欄']],
@@ -7541,7 +7651,10 @@ body.msb-top-collapsed .msb-topbar-toggle{
  function msbPartKindInspector(e){
    const options=msbPartKindOptions(e);if(options.length<2)return '';
    const key=msbPartKindValue(e);
-   return `<div class="field"><label for="msbPartKindSelect">パーツの種類</label><select id="msbPartKindSelect">${options.map(([id,label])=>`<option value="${attr(id)}"${id===key?' selected':''}>${htmlEscape(label)}</option>`).join('')}</select><p class="msb-kind-note">同じパーツのまま種類を変更します。位置・IDは保持されます。変更は元に戻せます。</p></div>`;
+   const isStyle=id=>['preset-rounded','preset-frame','preset-divider','preset-card','preset-callout','preset-label','preset-pill-button','preset-outline-button'].includes(id);
+   const option=([id,label])=>`<option value="${attr(id)}"${id===key?' selected':''}>${htmlEscape(label)}</option>`;
+   const primary=options.filter(([id])=>!isStyle(id)),presets=options.filter(([id])=>isStyle(id));
+   return `<div class="field"><label for="msbPartKindSelect">パーツの種類</label><select id="msbPartKindSelect">${primary.map(option).join('')}${presets.length?`<optgroup label="外観プリセット">${presets.map(option).join('')}</optgroup>`:''}</select><p class="msb-kind-note">同じパーツのまま種類を変更します。位置・IDは保持されます。変更は元に戻せます。</p></div>`;
  }
 
  let msbPageSettingsTab='basic';
@@ -7808,7 +7921,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
          <p class="note">設定はPC・タブレット・スマホごとに保存されます。プルダウンを開いたときの選択肢一覧はOSによって見た目が異なります。</p>
        </div></details>
      <p class="note">画面用の文言は端末別、確認・送信時の項目名と必須条件は共通です。</p>`:'';
-   const textSection=['heading','text','button','box'].includes(e.type)?field(e.qaDedicated?'質問文（この端末のみ・改行対応）':e.type==='box'?'図形内の文字（この端末のみ）':'テキスト（この端末のみ）',partText(e,device),'text','textarea')+(['text','heading'].includes(e.type)?field('文字量に合わせて枠を自動調整',isAutoTextSize(e),'autoTextSize','checkbox')+'<p class="note">文字数・改行・書式に合わせて幅と高さを調整します。既存パーツもチェックを入れるとフィットします。枠を手動変更すると、その端末の自動調整を解除します。</p>':''):'';
+   const textSection=['heading','text','button','box'].includes(e.type)?field(e.qaDedicated?'ボタンの文字（この端末のみ・改行対応）':e.type==='box'?'図形内の文字（この端末のみ）':'テキスト（この端末のみ）',partText(e,device),'text','textarea')+(['text','heading'].includes(e.type)?field('文字量に合わせて枠を自動調整',isAutoTextSize(e),'autoTextSize','checkbox')+'<p class="note">文字数・改行・書式に合わせて幅と高さを調整します。既存パーツもチェックを入れるとフィットします。枠を手動変更すると、その端末の自動調整を解除します。</p>':''):'';
    const isNavMenu=['menu','sidebar'].includes(e.type);
    const isEdgeMenu=e.type==='sidebar';
    const menuSection=isNavMenu?`<div class="section-head">${isEdgeMenu?'サイドバー：配置・動作':'ボタンメニュー：操作'}設定</div>
@@ -7992,17 +8105,13 @@ body.msb-top-collapsed .msb-topbar-toggle{
    const lineGradientSection=e.type==='line'?`<details class="style-feature" id="lineGradientSettings"${st.lineGradientMode==='gradient'?' open':''}><summary>線のグラデーション</summary><div class="style-fields"><div class="field"><label for="field-lineGradientMode">表示方法</label><select id="field-lineGradientMode"><option value="none"${st.lineGradientMode!=='gradient'?' selected':''}>単色（従来どおり）</option><option value="gradient"${st.lineGradientMode==='gradient'?' selected':''}>グラデーション</option></select></div>${field('開始色',st.lineGradientColor1||st.color||'#164b87','lineGradientColor1','color')}${field('終了色',st.lineGradientColor2||'#52cde6','lineGradientColor2','color')}<div class="field"><label for="field-lineGradientDirection">方向</label><select id="field-lineGradientDirection"><option value="horizontal"${!st.lineGradientDirection||st.lineGradientDirection==='horizontal'?' selected':''}>左 → 右</option><option value="vertical"${st.lineGradientDirection==='vertical'?' selected':''}>上 → 下</option><option value="diagonal"${st.lineGradientDirection==='diagonal'?' selected':''}>左上 → 右下</option></select></div>${field('終端を透明にする',!!st.lineGradientFade,'lineGradientFade','checkbox')}<p class="note">透明を選ぶと、開始色 → 終了色 → 透明へ変化します。線の配置や高さは変更しません。</p></div></details>`:'';
    // v2.20: The dedicated Q&A button has a separate Answer tab, like the menu drawer.
    const qa=qaView(e,device);
-   const qaAnswerSection=e.qaDedicated&&e.type==='button'?`<div class="msb-qa-section-title">Q&A｜回答パネル（${{desktop:"PC",tablet:"タブレット縦",tabletLandscape:"タブレット横",mobile:"スマホ"}[device]}のみ）</div>
-     <p class="note">回答は質問の直下に重ねて開き、ほかのパーツは移動しません。背景クリック・再クリック・Escで閉じます。</p>
-     ${field('編集中に回答パネルを開いたまま表示',qaEditorPinnedEnabled&&qaEditorPinnedId===e.id,'qaLivePreview','checkbox')}
-     <div class="msb-qa-section-title">2列表示（Q&A専用）</div>
-     <button type="button" id="msbQaArrangeTwo" class="small-btn fullbtn">このページのQ&Aを2列×7段に整列（PC）</button>
-     <p class="note">現在のページのQ&Aボタンのみ整列します。既存の回答文は維持し、他のパーツは動かしません。元に戻す操作も可能です。</p>
-     ${field('回答を2列分の幅で重ねる（内部スクロールなし）',qa.qaWideAuto===true,'qaWideAuto','checkbox')}
-     <p class="note">回答の高さは文章量で自動調整。左右の列を判定して、右列の回答は左方向へ広げます。下の質問に重なっても位置は変わりません。</p>
-     <p class="note">編集画面に表示した回答パネルの右下をドラッグしてサイズを変更できます。公開ページではハンドルは表示されません。</p>
-     ${field('回答文（改行対応）',qa.clickDropdownText||'','clickDropdownText','textarea')}
-     <div class="msb-qa-section-title">回答の文字</div>
+   const qaAnswerSection=e.qaDedicated&&e.type==='button'?`<div class="msb-qa-section-title">開閉ボタン｜展開パネル（${{desktop:"PC",tablet:"タブレット縦",tabletLandscape:"タブレット横",mobile:"スマホ"}[device]}のみ）</div>
+     <p class="note">展開パネルはボタンの直下に重ねて開き、ほかのパーツは移動しません。背景クリック・再クリック・Escで閉じます。</p>
+     ${field('編集中に展開パネルを開いたまま表示',qaEditorPinnedEnabled&&qaEditorPinnedId===e.id,'qaLivePreview','checkbox')}
+     ${qa.qaWideAuto===true?`<div class="msb-qa-section-title">従来の自動幅設定</div>${field('既存の自動幅・自動配置を維持する',true,'qaWideAuto','checkbox')}<p class="note">オフにすると幅・高さ・配置を個別に指定できます。既存の表示を保持するため、この設定は有効なパーツにだけ表示します。</p>`:''}
+     <p class="note">編集画面に表示した展開パネルの右下をドラッグしてサイズを変更できます。公開ページではハンドルは表示されません。</p>
+     ${field('表示内容（改行対応）',qa.clickDropdownText||'','clickDropdownText','textarea')}
+     <div class="msb-qa-section-title">表示内容の文字</div>
      ${field('フォントサイズ（px）',num(qa.clickDropdownFontSize,16),'clickDropdownFontSize','number')}
      ${field('文字色',qa.clickDropdownColor||'#25364a','clickDropdownColor','color')}
      <div class="field"><label for="field-clickDropdownFontFamily">フォント</label><select id="field-clickDropdownFontFamily">${fontOptions(qa.clickDropdownFontFamily||'system')}</select></div>
@@ -8010,11 +8119,11 @@ body.msb-top-collapsed .msb-topbar-toggle{
      ${field('文字揃え',qa.clickDropdownAlign||'left','clickDropdownAlign','select',['left','center','right'])}
      ${field('行間（倍率）',num(qa.clickDropdownLineHeight,1.7),'clickDropdownLineHeight','number')}
      ${field('文字間隔（px）',num(qa.clickDropdownLetterSpacing,0),'clickDropdownLetterSpacing','number')}
-     <div class="msb-qa-section-title">回答窓のデザイン</div>
+     <div class="msb-qa-section-title">展開パネルの外観</div>
      ${field('背景色',qa.clickDropdownBg||'#ffffff','clickDropdownBg','color')}
-     ${field('幅（px・0＝質問と同じ幅）',num(qa.clickDropdownWidth,0),'clickDropdownWidth','number')}
-     ${qa.qaWideAuto?'<p class="note">2列幅モード中は高さ制限を使用せず、回答全体を表示します。</p>':field('最大高さ（px・超える場合は内部スクロール）',num(qa.clickDropdownHeight,360),'clickDropdownHeight','number')}
-     ${field('高さを固定する（オフ＝文章に合わせる）',qa.clickDropdownFixedHeight===true,'clickDropdownFixedHeight','checkbox')}
+     ${qa.qaWideAuto?'':field('幅（px・0＝ボタンに合わせる）',num(qa.clickDropdownWidth,0),'clickDropdownWidth','number')}
+     ${qa.qaWideAuto?'<p class="note">従来の自動幅設定中は高さ制限を使用せず、内容全体を表示します。</p>':field('最大高さ（px・超える場合は内部スクロール）',num(qa.clickDropdownHeight,360),'clickDropdownHeight','number')}
+     ${qa.qaWideAuto?'':field('高さを固定する（オフ＝文章に合わせる）',qa.clickDropdownFixedHeight===true,'clickDropdownFixedHeight','checkbox')}
      ${field('角丸（px）',num(qa.clickDropdownRadius,10),'clickDropdownRadius','number')}
      ${field('左右の内側余白（px）',num(qa.clickDropdownPaddingX,20),'clickDropdownPaddingX','number')}
      ${field('上下の内側余白（px）',num(qa.clickDropdownPaddingY,16),'clickDropdownPaddingY','number')}
@@ -8022,9 +8131,9 @@ body.msb-top-collapsed .msb-topbar-toggle{
      ${field('枠線の色',qa.clickDropdownBorderColor||'#cbd9e9','clickDropdownBorderColor','color')}
      ${field('パネルの影',num(qa.clickDropdownShadow,2),'clickDropdownShadow','select',['0','1','2','3'])}
      <div class="msb-qa-section-title">開く位置・操作</div>
-     ${qa.qaWideAuto?'<p class="note">回答の表示方向：左列からは右方向、右列からは左方向（自動）</p>':`<div class="field"><label for="field-clickDropdownSide">質問に対する配置</label><select id="field-clickDropdownSide"><option value="left"${(qa.clickDropdownSide||'left')==='left'?' selected':''}>左揃え</option><option value="center"${qa.clickDropdownSide==='center'?' selected':''}>中央揃え</option><option value="right"${qa.clickDropdownSide==='right'?' selected':''}>右揃え</option></select></div>`}
-     ${field('質問と回答の間隔（px）',num(qa.clickDropdownGap,6),'clickDropdownGap','number')}
-     ${field('質問に開閉マークを表示',qa.clickDropdownArrow!==false,'clickDropdownArrow','checkbox')}
+     ${qa.qaWideAuto?'<p class="note">展開方向：既存の自動配置を維持します。</p>':`<div class="field"><label for="field-clickDropdownSide">ボタンに対する配置</label><select id="field-clickDropdownSide"><option value="left"${(qa.clickDropdownSide||'left')==='left'?' selected':''}>左揃え</option><option value="center"${qa.clickDropdownSide==='center'?' selected':''}>中央揃え</option><option value="right"${qa.clickDropdownSide==='right'?' selected':''}>右揃え</option></select></div>`}
+     ${field('ボタンとパネルの間隔（px）',num(qa.clickDropdownGap,6),'clickDropdownGap','number')}
+     ${field('開閉マークを表示',qa.clickDropdownArrow!==false,'clickDropdownArrow','checkbox')}
      <div class="field"><label for="field-clickDropdownMarkStyle">開閉マークの形</label><select id="field-clickDropdownMarkStyle">
        ${[['chevron','⌄ ／ ⌃（従来）'],['thin','∨ ／ ∧（細い山形）'],['smallTriangle','▾ ／ ▴（小さい三角）'],['triangle','▼ ／ ▲（三角）'],['plus','＋ ／ －'],['circledPlus','⊕ ／ ⊖'],['arrow','↓ ／ ↑'],['custom','好きな記号を入力']].map(([id,label])=>`<option value="${id}"${(qa.clickDropdownMarkStyle||'chevron')===id?' selected':''}>${htmlEscape(label)}</option>`).join('')}
      </select></div>
@@ -8032,9 +8141,9 @@ body.msb-top-collapsed .msb-topbar-toggle{
      ${field('マークの色',qa.clickDropdownMarkColor||'#174b87','clickDropdownMarkColor','color')}
      ${field('マークの大きさ（px）',num(qa.clickDropdownMarkSize,20),'clickDropdownMarkSize','number')}
      ${field('右端からの距離（px）',num(qa.clickDropdownMarkRight,12),'clickDropdownMarkRight','number')}
-     <p class="note">質問の文字とは別の色・大きさに設定できます。既存のQ&Aボタンは従来の「⌄／⌃」を維持します。</p>
+     <p class="note">ボタンの文字とは別の色・大きさに設定できます。既存の開閉マークは維持されます。</p>
      <button id="msbQaPreview" type="button" class="small-btn fullbtn">公開プレビューで開閉を確認</button>
-     <p class="note">回答文・書式・窓・開閉マークは端末別に保存されます。ほかの端末には連動しません。</p>`:'';
+     <p class="note">表示内容・書式・パネル・開閉マークは端末別に保存されます。ほかの端末には連動しません。</p>`:'';
    const hoverSection=['image','text','heading','button','box'].includes(e.type)?`<details class="style-feature" id="hoverContentSettings"${e.hoverSwapEnabled||partDetailOpen&&partDetailFocus==='hoverContent'?' open':''}><summary>ホバー時の内容切り替え</summary><div class="style-fields">${field('カーソルを重ねると切り替える',!!e.hoverSwapEnabled,'hoverSwapEnabled','checkbox')}${e.type==='image'?`<button type="button" class="small-btn fullbtn" id="chooseHoverImage">切り替え後の画像を選択</button>${safeBackgroundImage(e.hoverAltImage)?`<img class="style-image-thumb" src="${attr(e.hoverAltImage)}" alt="切り替え後の画像"><button class="small-btn fullbtn" type="button" id="clearHoverImage">切り替え画像を削除</button>`:'<span class="style-image-note">画像を選ぶと切り替え表示を試せます。</span>'}`:e.type==='box'?field('ホバー時の色',e.hoverAltBg||'#8ebbef','hoverAltBg','color'):field('ホバー時に表示する文章',e.hoverAltText||'','hoverAltText','textarea')}</div></details>`:'';
    const deviceLabel={desktop:'PC',tablet:'タブレット縦',tabletLandscape:'タブレット横',mobile:'スマホ'}[device];
    const hideThisDevice=device==='desktop'||!isAutoMode(p,device);
@@ -8043,16 +8152,18 @@ body.msb-top-collapsed .msb-topbar-toggle{
    const disclosureScope=[p.id,activeLayoutRegion,device,e.id].join('|');
    const disclosureSnapshot=captureInspectorDisclosure(panel,disclosureScope);
    const positionSizeWasOpen=disclosureSnapshot?.expanded.get('id:msbPositionSize')??false;
-   if(lastEditorPartId!==e.id){lastEditorPartId=e.id;activeEditorCategory='basic'}
+   if(lastEditorPartId!==e.id){lastEditorPartId=e.id;if(!partDetailOpen)activeEditorCategory='basic';partDetailTextScope='whole'}
    const categories=editorCategorySections({
-     basic:msbPartKindInspector(e)+(['icon','button'].includes(e.type)?msbIconInspector(e):'')+(e.qaDedicated?'':textSection)+choiceSection+formInputSection+filePartSection+filePieceSection+imageSection+videoSection+embedSection+htmlEmbedSection+carouselSection,
+     basic:msbPartKindInspector(e)+choiceSection+formInputSection+filePartSection+filePieceSection+imageSection+videoSection+embedSection+htmlEmbedSection+carouselSection,
      answer:qaAnswerSection,
-     text:(['heading','text','button','box'].includes(e.type)?`<div id="msbTextFormatScope" class="msb-text-format-scope"><div class="msb-text-scope-buttons"><button type="button" data-msb-text-scope="selection" aria-pressed="${partDetailTextScope==='selection'}">選択部分</button><button type="button" data-msb-text-scope="whole" aria-pressed="${partDetailTextScope==='whole'}">文章全体</button></div><p id="msbTextScopeStatus"></p></div>`:'')+(e.qaDedicated?textSection:'')+boldSection+fontSection+(['heading','text','button','box'].includes(e.type)?colorSection:'')+alignSection,
-     appearance:(['line','icon'].includes(e.type)?colorSection:'')+bgSection+radiusSection+decorativeSection+partBackgroundGradientSection+gradientSection+(e.type==='line'?`<div class="field"><label for="field-lineOrientation">線の向き</label><select id="field-lineOrientation"><option value="horizontal"${st.lineOrientation!=='vertical'?' selected':''}>横線</option><option value="vertical"${st.lineOrientation==='vertical'?' selected':''}>縦線</option></select></div>`:'')+(e.type==='line'?field('回転角度（-180〜180°）',num(st.lineAngle,0),'lineAngle','number'):'')+lineGradientSection+(e.type==='line'?field('線の太さ（px）',num(st.lineWidth,2),'lineWidth','number'):''),
+     text:(e.type==='menu'?'<div data-msb-menu-slot="text"></div>':'')+((FORM_INPUT_TYPES.has(e.type)||CHOICE_TYPES.has(e.type)||['sidebar','carousel'].includes(e.type))?'<div hidden></div>':'')+(!e.qaDedicated?textSection:'')+(['icon','button'].includes(e.type)?msbIconInspector(e):'')+(['heading','text','button','box'].includes(e.type)?`<div id="msbTextFormatScope" class="msb-text-format-scope"><div class="msb-text-scope-buttons"><button type="button" data-msb-text-scope="selection" aria-pressed="${partDetailTextScope==='selection'}">選択部分</button><button type="button" data-msb-text-scope="whole" aria-pressed="${partDetailTextScope==='whole'}">文章全体</button></div><p id="msbTextScopeStatus"></p></div>`:'')+(e.qaDedicated?textSection:'')+boldSection+fontSection+(['heading','text','button','box'].includes(e.type)?colorSection:'')+alignSection,
+     appearance:(e.type==='menu'?'<div data-msb-menu-slot="look"></div>':'')+((FORM_INPUT_TYPES.has(e.type)||CHOICE_TYPES.has(e.type)||['image','sidebar','carousel'].includes(e.type))?'<div hidden></div>':'')+(['line','icon'].includes(e.type)?colorSection:'')+bgSection+radiusSection+decorativeSection+partBackgroundGradientSection+gradientSection+(e.type==='line'?`<div class="field"><label for="field-lineOrientation">線の向き</label><select id="field-lineOrientation"><option value="horizontal"${st.lineOrientation!=='vertical'?' selected':''}>横線</option><option value="vertical"${st.lineOrientation==='vertical'?' selected':''}>縦線</option></select></div>`:'')+(e.type==='line'?`<div class="field"><label for="field-lineStrokeStyle">線の種類</label><select id="field-lineStrokeStyle">${[['solid','実線'],['dashed','破線'],['dotted','点線'],['dashdot','一点鎖線'],['dashdotdot','二点鎖線'],['double','二重線']].map(([key,label])=>`<option value="${key}"${(st.lineStrokeStyle||'solid')===key?' selected':''}>${label}</option>`).join('')}</select></div>`:'')+(e.type==='line'?field('回転角度（-180〜180°）',num(st.lineAngle,0),'lineAngle','number'):'')+lineGradientSection+(e.type==='line'?field('線の太さ（px）',num(st.lineWidth,2),'lineWidth','number'):''),
+     icon:e.type==='menu'?'<div data-msb-menu-slot="icon"></div>':'',
+     menu:e.type==='menu'?'<div data-msb-menu-slot="items"></div>':'',
      actions:hoverSection+menuSection+fileButtonSection+(['video','pdf','form','menu','html','carousel','filePicker'].includes(e.type)||!!e.qaDedicated||CHOICE_TYPES.has(e.type)||FORM_INPUT_TYPES.has(e.type)?'':linkFields(e))+(e.qaDedicated?'':clickActionFields(e,p))+fxPanelHTML(e),
      geometry:`<details id="msbPositionSize" class="style-feature msb-group" open><summary>位置・サイズ（${deviceLabel}）</summary><div class="msb-group-content"><div class="twocol">${rectInput}</div>${field('印刷時に非表示',e.printHide,'printHide','checkbox')}</div></details>${hideThisDevice?'<button class="small-btn fullbtn" id="hideOnThisDevice" type="button">この端末では非表示</button>':''}<div class="twocol"><button class="small-btn" id="duplicate">複製</button><button class="small-btn danger" id="deleteElement">完全削除</button></div>`
    });
-   panel.innerHTML=`<div class="section-head">${htmlEscape(e.qaDedicated&&e.type==='button'?'Q&Aボタン':names[e.type]||'パーツ')} <button id="closeProps" class="small-btn">閉じる</button></div>${ownerLink}${categories}`;
+   panel.innerHTML=`<div class="section-head">${htmlEscape(e.qaDedicated&&e.type==='button'?'開閉ボタン':names[e.type]||'パーツ')} <button id="closeProps" class="small-btn">閉じる</button></div>${ownerLink}${categories}`;
 
    if(p.contentMode==='popup'&&e.type==='box'){
      const isFrame=p.popupFramePartId===e.id;
@@ -8069,28 +8180,6 @@ body.msb-top-collapsed .msb-topbar-toggle{
      handleField('clickDropdownArrow',value=>setQaValue(e,'clickDropdownArrow',!!value));
      handleField('clickDropdownFixedHeight',value=>setQaValue(e,'clickDropdownFixedHeight',!!value));
      handleField('qaWideAuto',value=>{setQaValue(e,"qaWideAuto",!!value);if(value)setQaValue(e,"clickDropdownFixedHeight",false);});
-     panel.querySelector('#msbQaArrangeTwo')?.addEventListener('click',()=>{
-       const current=page();
-       const qa=current.elements.filter(item=>item.qaDedicated&&item.type==='button'&&partVisibleOnDevice(item,current,'desktop'));
-       if(qa.length<2){notify('このページにQ&Aボタンが2個以上必要です。');return;}
-       qa.sort((a,b)=>(num(a.y,0)-num(b.y,0))||(num(a.x,0)-num(b.x,0)));
-       const startY=Math.max(0,Math.min(...qa.map(item=>num(item.y,0))));
-       const canvasWidth=WIDTH.desktop;
-       const margin=38,gapX=18,gapY=12;
-       const colWidth=Math.round((canvasWidth-margin*2-gapX)/2);
-       const rowHeight=Math.max(66,Math.min(88,Math.max(...qa.map(item=>num(item.h,50)))+14));
-       mutate(()=>{
-         for(let i=0;i<qa.length;i++){
-           const item=qa[i];
-           item.x=margin+(i%2)*(colWidth+gapX);
-           item.y=startY+Math.floor(i/2)*(rowHeight+gapY);
-           item.w=colWidth;item.h=rowHeight;
-           setQaValue(item,"qaWideAuto",true,"desktop");
-           setQaValue(item,"clickDropdownFixedHeight",false,"desktop");
-         }
-       });
-       notify(qa.length+'件のQ&AをPCで2列に整列しました。公開プレビューで確認してください。');
-     });
      panel.querySelector('#field-qaLivePreview')?.addEventListener('change',ev=>{
        qaEditorPinnedId=e.id;qaEditorPinnedEnabled=ev.currentTarget.checked;
        syncQaEditPreview();
@@ -8112,7 +8201,9 @@ body.msb-top-collapsed .msb-topbar-toggle{
    }
    foldInspectorSections(panel);
    organizeMenuInspector(panel,e);
+   distributeMenuButtonInspector(panel,e);
    placeInspectorQuickTypography(panel,e);
+   compactInspectorCategories(panel,e);
    bindEditorCategoryControls(panel);
    panel.querySelectorAll('[data-msb-text-scope]').forEach(btn=>btn.addEventListener('click',()=>{
      partDetailTextScope=btn.dataset.msbTextScope==='selection'?'selection':'whole';
@@ -8421,7 +8512,8 @@ body.msb-top-collapsed .msb-topbar-toggle{
     for(const k of LINE_GRADIENT_STYLE_KEYS.filter(k=>k!=='lineOrientation'))handleField(k,v=>{
      if(device!=='desktop')freezeDeviceLayout(p,device);
      const target=editableDeviceStyle(e,device);
-     if(k==='lineAngle')target[k]=clamp(num(v,0),-180,180);
+     if(k==='lineStrokeStyle')target[k]=['solid','dashed','dotted','dashdot','dashdotdot','double'].includes(v)?v:'solid';
+     else if(k==='lineAngle')target[k]=clamp(num(v,0),-180,180);
      else if(k==='lineGradientMode')target[k]=v==='gradient'?'gradient':'none';
      else if(k==='lineGradientColor1'||k==='lineGradientColor2')target[k]=validColor(v);
      else if(k==='lineGradientDirection')target[k]=['horizontal','vertical','diagonal'].includes(v)?v:'horizontal';
@@ -10993,15 +11085,23 @@ function msbStepReflowPc(site, parts, sections, available, zoom){
  site.dataset.msbScale='1';
  return true;
 }
-// v2.53: Keep the phone's AUTHOR-SET typography growing under browser zoom.
-// At 500%, a 390 CSS px phone canvas no longer fits the narrower CSS viewport.
-// Compress horizontal geometry rather than scaling down the entire canvas;
-// text, image heights and vertical placement retain their authored dimensions.
-function msbStepMobile(site,available,zoom){
+// v2.70: Above 300%, keep the geometry calculated for the 300% viewport.
+// Cap the WHOLE canvas scale at the available width; never narrow individual
+// parts or rewrap text at higher zoom. Center the resulting canvas.
+function msbStepMobile(site,available,zoom,rawAvailable){
  const base=390;
- const bridge=msbZoomBridgeMetrics(zoom,available);
- const s=bridge?.phoneScale||1;
- const compressed=Math.min(base,Math.max(240,available/s));
+ const freeze=zoom>3.05;
+ const liveWidth=Math.max(1,Number(rawAvailable)||available);
+ const layoutWidth=freeze?Math.max(240,liveWidth*zoom/3):available;
+ const bridge=msbZoomBridgeMetrics(freeze?3:zoom,layoutWidth);
+ const authoredScale=bridge?.phoneScale||1;
+ const compressed=Math.min(base,Math.max(240,layoutWidth/authoredScale));
+ // v2.71: keep 400% at fit-to-width, but allow 500% to grow slightly more.
+ // This preserves the 300% geometry while giving 500% a small, centered
+ // overshoot instead of looking identical to 400%.
+ const overshoot=freeze?Math.max(0,Math.min(.08,(zoom-4)*.08)):0;
+ const fitScale=Math.max(1,liveWidth-1)/compressed;
+ const s=freeze?Math.min(authoredScale*(1+overshoot),fitScale*(1+overshoot)):authoredScale;
  const k=compressed/base;
  if(k<.999){
   for(const el of site.querySelectorAll(':scope > .item')){
@@ -11016,7 +11116,7 @@ function msbStepMobile(site,available,zoom){
  site.style.setProperty('max-width','none','important');
  site.style.transformOrigin='top left';
  site.style.transform='scale('+s.toFixed(5)+')';
- site.style.marginLeft=((available-compressed*s)/2).toFixed(2)+'px';
+ site.style.marginLeft=(((freeze?liveWidth:available)-compressed*s)/2).toFixed(2)+'px';
  site.style.marginRight='0px';
  site.style.marginBottom=((s-1)*site.offsetHeight)+'px';
  site.dataset.msbScale=String(s);
@@ -11088,7 +11188,8 @@ function fit(){
   const holder=document.querySelector('.msb-region-main')||document.querySelector('.msb-site-scrollport');
   const columnL=parseFloat(getComputedStyle(root).getPropertyValue('--msb-column-left'))||0;
   const columnR=parseFloat(getComputedStyle(root).getPropertyValue('--msb-column-right'))||0;
-  const available=Math.max(240,(holder?.clientWidth||root.clientWidth||innerWidth)-columnL-columnR);
+  const rawAvailable=Math.max(1,(holder?.clientWidth||root.clientWidth||innerWidth)-columnL-columnR);
+  const available=Math.max(240,rawAvailable);
   const active=root.dataset.msbActive||'desktop';
   const base=({desktop:1000,tablet:720,tabletLandscape:1024,mobile:390})[active]||1000;
   const browserZoom=Math.max(.2,Math.min(5,Number(window.__msbBrowserZoom?.())||1));
@@ -11152,7 +11253,7 @@ function fit(){
     root.style.setProperty('--msb-pinned-menu-max-width',Math.max(40,available-24)+'px');
     root.style.setProperty('--msb-pinned-menu-max-height',Math.max(40,innerHeight-80)+'px');
   }else if(stageMobile){
-    msbStepMobile(site,available,browserZoom);
+    msbStepMobile(site,available,browserZoom,rawAvailable);
     root.dataset.msbRigidPcZoom='false';
     root.style.setProperty('--msb-pinned-menu-scale',String(site.dataset.msbScale));
     root.style.setProperty('--msb-pinned-menu-max-width',Math.max(40,available-24)+'px');
@@ -11824,7 +11925,7 @@ setView(initialView);
  function openModal(html){$('modalContent').innerHTML=html;$('modal').classList.remove('hidden')}
  function closeModal(){$('modal').classList.add('hidden')}
  $('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal()});
- $('helpBtn').onclick=()=>openModal(`<h2>morhirc Site Builder v1.22</h2><p>ビジュアル編集とHTMLコード編集を組み合わせたHybrid版です。ページ欄の⠿を上下にドラッグすると、ページ一覧・共通ヘッダー・プレビューの表示順を変更できます。ページ名やファイル名は変更されません。ページ欄の［＋ HTML］で完成済みHTMLを貼り付けるページを作成し、通常のページにはパーツの［HTML埋め込み］を配置できます。外部ファイルに依存するHTMLは単体コピーだけでは完全に動かない場合があります。ヘッダーは先頭で透明・スクロール時に背景色付きへ切り替えでき、サイト名とメニューのフォントを個別設定できます。</p><p><b>共通ヘッダー</b><br>「レイアウト」→「共通ヘッダー」から追加・編集できます。設定パネルを閉じていても、このボタンから開き直せます。編集画面では階層メニューの開閉とページ選択ができ、検索はプレビューまたは公開HTMLで利用できます。ファビコンは歯車（サイト設定）から変更できます。全ページ共通のロゴ・サイト名・階層メニュー・サイト内検索を設定できます。スクロール時の固定、スマホ用メニューも対応します。階層構成は各ページの設定で親ページを選択します。フッターは未実装です。<br><b>SEO設定</b><br>歯車（サイト設定）→「SEO」でページを選び、検索結果用タイトル・説明文（description）・正規URL（canonical）を設定できます。タイトルは空欄ならページ名とサイト名から自動生成します。canonicalは公開URLが入力されていれば自動生成され、必要な場合だけ個別URLを指定できます。サイト設定（⚙）の「公開URL」を設定すると、サイト一式の書き出し時にsitemap.xmlとrobots.txtも生成されます。</p><p><b>既存サイトから移行</b><br>歯車→全体→制作モードで「既存サイトから移行」を選び、移行タブで旧URLを登録できます。現在のファイル名に合わせれば既存URLを維持できます。URLを変更した場合は通常パーツのリンクを更新し、公開前チェックと移行用対応表を作成します。Apache / Xserver向け301ルール案は手動で既存.htaccessに追記する必要があります。GitHub Pagesではサーバー側301を設定できません。</p><p><b>表示の調整</b><br>上部バーの［パネルを開く／閉じる］で右側のパーツ・ページ・レイアウト・サイト設定を切り替えます。［表示倍率］の「画面に収める」はキャンバスを編集領域へ収め、「公開サイズ（仕上がり）」は現在のブラウザ幅で公開HTMLで表示した際の文字・画像の大きさに近づけます。50〜200%の倍率も選択できます。これは表示だけの設定で、保存する座標や公開HTMLの大きさは変更しません。<br><b>基本操作</b><br>右のパーツタブでは基本機能をコンパクトな2列表示にし、追加機能を「レイアウト」「デザイン・図形」「メディア・埋め込み」「サイト共通」に分類しています。カテゴリーを開くとカード・囲み枠・装飾ボタンなども追加できます。影・枠線・余白は各パーツの「装飾」から調整できます。<br>① 右側の「パーツ」タブからパーツを追加します。追加位置は「今見えている場所」「クリックして指定」から選べます。クリック指定はEscで中止できます。<br>② ドラッグで移動、右下でサイズ変更します。<br>③ 文章・見出し・ボタン・四角形の文字はダブルクリックで直接編集します。図形は文字が空欄なら従来どおり図形のみ表示されます。図形内の文字は右の設定でも変更できます。<br>④ 文字編集ツールバー左端の⠿をドラッグすると位置を移動でき、ダブルクリックで自動位置に戻せます。文字をダブルクリックして範囲選択すると、表示される文字編集バーで選択部分だけの色・サイズ・フォント・太字・下線を変更できます。［詳細］の書式項目はパーツ全体に適用されます。色は基本色をワンクリックで選択でき、独自の色は「ユーザー設定の色」の［＋登録］で保存・再利用できます。［削除］を押すと登録色を削除できます。背景や図形の色も同じ方法です。パーツ全体の太字と下線は［詳細］から切り替えます。<br>⑤ 背景画像はパーツ未選択の［ページ設定］から画像を選びます。<br>背景セクションを選択すると［コピー］［すぐ下に複製］［貼り付け］が利用できます。Ctrl＋クリックで複数パーツを選択してコピー・貼り付けできます。セクションは右クリックから端末別の非表示または中のパーツを含む端末別削除を選べます。背景と中のパーツをまとめてコピーでき、別ページへも貼り付けられます。<br>⑥ 1ページ内で複数の背景を使う場合は「ページ」タブでページ名の矢印を開き、［背景セクション ＋追加］を押し、色・画像・高さを設定します。セクションの下端のハンドルで高さを10pxまで縮められます。<br>⑥ セクションの高さ変更では、下に続く背景セクションとその中のパーツが一緒に移動します。現在の端末だけに反映され、編集中のセクション内のパーツ配置は維持します。新規の文章・見出しパーツは文字量に合わせて自動サイズ調整できます。既存の見出し・文章は右側の「文字量に合わせて枠を自動調整」をオンにするとフィットします。手動で幅・高さを変更すると、その端末だけ自動調整が解除されます。<br>⑦ 右の設定の「動き・効果」では、ホバー・登場・クリック・常時・見た目の各効果をサンプルから選べます。ボタン・文章・図形・画像の「クリック時の動作」でアコーディオン、Q&A回答パネル、表示切替、ポップアップ、コピー、画像拡大、タブ切替を設定できます。アコーディオンなどは［この動作用の内容を作成］から新しい文章・ボタン・画像・図形を追加でき、入力欄に文章を貼り付けるか、右クリックでコピーしたパーツを追加することもできます。クリックの演出はプレビュー・公開HTMLで確認できます。<br>⑤ 動画はYouTube・Vimeoの共有URLまたは動画ファイルのURLを指定します。<br>⑥ PDF表示はGoogle Driveの共有URLか直接PDF URLを貼り付けます。<br>⑦ Googleフォームは公開用の完全なURLを貼り付けます。<br>⑧ タブレット・スマホはPCとは独立した配置です。編集時に他端末の配置を自動調整しません。必要なときだけ［他の端末から取得］で取得元を選択すると、編集中の端末だけ配置を上書きします。文章・見出し・ボタン・図形内の文字内容（改行を含む）と文字装飾は端末ごとに独立します。画像とリンク先は全端末共通です。端末ごとの位置・サイズも個別に保存します。非表示のパーツは上部の［非表示］から配置できます。</p><p><b>保存の違い</b><br>［プレビュー］を押すと編集中の文字を確定して、現在のページから表示します。［編集保存］は後から編集を続けられるJSONです。歯車（サイト設定）→「公開・保存」の［サイト一式を書き出す］は全ページとサイトマップを含むHTML一式のZIPです。 ［iPad・スマホ実機プレビュー］では公開前のHTMLをWindows PCから一時配信して、実機のSafariで確認できます。ページ間リンクを利用する場合はZIPの全ファイルを同じ場所に公開してください。</p><p><b>注意</b><br>編集内容はブラウザにも自動保存しますが、画像が多い場合は容量に注意してください。PDFやGoogleフォームは公開先の共有設定とブラウザ制限によっては埋め込み表示できない場合があります。その際は「別タブで開く」を利用してください。標準の「入力内容を確認」ボタンで入力チェック・確認画面を利用できます。受信にはクリック時の動作で送信先（Webアプリ等）の設定が必要です。GitHub公開はサイトの公開URLがMOA工房に一致した場合に利用できます。</p><button onclick="document.getElementById('modal').classList.add('hidden')">閉じる</button>`);
+ $('helpBtn').onclick=()=>openModal(`<h2>morhirc Site Builder v1.22</h2><p>ビジュアル編集とHTMLコード編集を組み合わせたHybrid版です。ページ欄の⠿を上下にドラッグすると、ページ一覧・共通ヘッダー・プレビューの表示順を変更できます。ページ名やファイル名は変更されません。ページ欄の［＋ HTML］で完成済みHTMLを貼り付けるページを作成し、通常のページにはパーツの［HTML埋め込み］を配置できます。外部ファイルに依存するHTMLは単体コピーだけでは完全に動かない場合があります。ヘッダーは先頭で透明・スクロール時に背景色付きへ切り替えでき、サイト名とメニューのフォントを個別設定できます。</p><p><b>共通ヘッダー</b><br>「レイアウト」→「共通ヘッダー」から追加・編集できます。設定パネルを閉じていても、このボタンから開き直せます。編集画面では階層メニューの開閉とページ選択ができ、検索はプレビューまたは公開HTMLで利用できます。ファビコンは歯車（サイト設定）から変更できます。全ページ共通のロゴ・サイト名・階層メニュー・サイト内検索を設定できます。スクロール時の固定、スマホ用メニューも対応します。階層構成は各ページの設定で親ページを選択します。フッターは未実装です。<br><b>SEO設定</b><br>歯車（サイト設定）→「SEO」でページを選び、検索結果用タイトル・説明文（description）・正規URL（canonical）を設定できます。タイトルは空欄ならページ名とサイト名から自動生成します。canonicalは公開URLが入力されていれば自動生成され、必要な場合だけ個別URLを指定できます。サイト設定（⚙）の「公開URL」を設定すると、サイト一式の書き出し時にsitemap.xmlとrobots.txtも生成されます。</p><p><b>既存サイトから移行</b><br>歯車→全体→制作モードで「既存サイトから移行」を選び、移行タブで旧URLを登録できます。現在のファイル名に合わせれば既存URLを維持できます。URLを変更した場合は通常パーツのリンクを更新し、公開前チェックと移行用対応表を作成します。Apache / Xserver向け301ルール案は手動で既存.htaccessに追記する必要があります。GitHub Pagesではサーバー側301を設定できません。</p><p><b>表示の調整</b><br>上部バーの［パネルを開く／閉じる］で右側のパーツ・ページ・レイアウト・サイト設定を切り替えます。［表示倍率］の「画面に収める」はキャンバスを編集領域へ収め、50〜200%の倍率は100%（編集基準）を基準に選択できます。これは表示だけの設定で、保存する座標や公開HTMLの大きさは変更しません。<br><b>基本操作</b><br>右のパーツタブでは基本機能をコンパクトな2列表示にし、追加機能を「レイアウト」「デザイン・図形」「メディア・埋め込み」「サイト共通」に分類しています。カテゴリーを開くとカード・囲み枠・装飾ボタンなども追加できます。影・枠線・余白は各パーツの「装飾」から調整できます。<br>① 右側の「パーツ」タブからパーツを追加します。追加位置は「今見えている場所」「クリックして指定」から選べます。クリック指定はEscで中止できます。<br>② ドラッグで移動、右下でサイズ変更します。<br>③ 文章・見出し・ボタン・四角形の文字はダブルクリックで直接編集します。図形は文字が空欄なら従来どおり図形のみ表示されます。図形内の文字は右の設定でも変更できます。<br>④ 文字編集ツールバー左端の⠿をドラッグすると位置を移動でき、ダブルクリックで自動位置に戻せます。文字をダブルクリックして範囲選択すると、表示される文字編集バーで選択部分だけの色・サイズ・フォント・太字・下線を変更できます。［詳細］の書式項目はパーツ全体に適用されます。色は基本色をワンクリックで選択でき、独自の色は「ユーザー設定の色」の［＋登録］で保存・再利用できます。［削除］を押すと登録色を削除できます。背景や図形の色も同じ方法です。パーツ全体の太字と下線は［詳細］から切り替えます。<br>⑤ 背景画像はパーツ未選択の［ページ設定］から画像を選びます。<br>背景セクションを選択すると［コピー］［すぐ下に複製］［貼り付け］が利用できます。Ctrl＋クリックで複数パーツを選択してコピー・貼り付けできます。セクションは右クリックから端末別の非表示または中のパーツを含む端末別削除を選べます。背景と中のパーツをまとめてコピーでき、別ページへも貼り付けられます。<br>⑥ 1ページ内で複数の背景を使う場合は「ページ」タブでページ名の矢印を開き、［背景セクション ＋追加］を押し、色・画像・高さを設定します。セクションの下端のハンドルで高さを10pxまで縮められます。<br>⑥ セクションの高さ変更では、下に続く背景セクションとその中のパーツが一緒に移動します。現在の端末だけに反映され、編集中のセクション内のパーツ配置は維持します。新規の文章・見出しパーツは文字量に合わせて自動サイズ調整できます。既存の見出し・文章は右側の「文字量に合わせて枠を自動調整」をオンにするとフィットします。手動で幅・高さを変更すると、その端末だけ自動調整が解除されます。<br>⑦ 右の設定の「動き・効果」では、ホバー・登場・クリック・常時・見た目の各効果をサンプルから選べます。ボタン・文章・図形・画像の「クリック時の動作」でアコーディオン、Q&A回答パネル、表示切替、ポップアップ、コピー、画像拡大、タブ切替を設定できます。アコーディオンなどは［この動作用の内容を作成］から新しい文章・ボタン・画像・図形を追加でき、入力欄に文章を貼り付けるか、右クリックでコピーしたパーツを追加することもできます。クリックの演出はプレビュー・公開HTMLで確認できます。<br>⑤ 動画はYouTube・Vimeoの共有URLまたは動画ファイルのURLを指定します。<br>⑥ PDF表示はGoogle Driveの共有URLか直接PDF URLを貼り付けます。<br>⑦ Googleフォームは公開用の完全なURLを貼り付けます。<br>⑧ タブレット・スマホはPCとは独立した配置です。編集時に他端末の配置を自動調整しません。必要なときだけ［他の端末から取得］で取得元を選択すると、編集中の端末だけ配置を上書きします。文章・見出し・ボタン・図形内の文字内容（改行を含む）と文字装飾は端末ごとに独立します。画像とリンク先は全端末共通です。端末ごとの位置・サイズも個別に保存します。非表示のパーツは上部の［非表示］から配置できます。</p><p><b>保存の違い</b><br>［プレビュー］を押すと編集中の文字を確定して、現在のページから表示します。［編集保存］は後から編集を続けられるJSONです。歯車（サイト設定）→「公開・保存」の［サイト一式を書き出す］は全ページとサイトマップを含むHTML一式のZIPです。 ［iPad・スマホ実機プレビュー］では公開前のHTMLをWindows PCから一時配信して、実機のSafariで確認できます。ページ間リンクを利用する場合はZIPの全ファイルを同じ場所に公開してください。</p><p><b>注意</b><br>編集内容はブラウザにも自動保存しますが、画像が多い場合は容量に注意してください。PDFやGoogleフォームは公開先の共有設定とブラウザ制限によっては埋め込み表示できない場合があります。その際は「別タブで開く」を利用してください。標準の「入力内容を確認」ボタンで入力チェック・確認画面を利用できます。受信にはクリック時の動作で送信先（Webアプリ等）の設定が必要です。GitHub公開はサイトの公開URLがMOA工房に一致した場合に利用できます。</p><button onclick="document.getElementById('modal').classList.add('hidden')">閉じる</button>`);
  $('newBtn').onclick=()=>{cancelPlacement();openModal(`<h2>サイトの作成方法</h2><p>新規作成か、既存URLを引き継ぐリニューアルかを選択してください。現在の編集内容は置き換わります。</p><button id="msbNewFresh" type="button">新規サイトを作成</button> <button id="msbNewMigration" type="button">既存サイトから移行</button> <button id="msbNewCancel" type="button" style="background:#65758d">キャンセル</button>`);
    $('msbNewCancel').onclick=closeModal;
    for(const [id,mode] of [['msbNewFresh','new'],['msbNewMigration','migration']])$(id).onclick=()=>{
@@ -11849,7 +11950,6 @@ setView(initialView);
   $('addPopupBtn').onclick=()=>{const id=createPopupEditorPage();if(id)openPopupEditorPage(id);};
  $('addPageBtn').onclick=()=>{cancelPlacement();const title=prompt('新しいページ名を入力してください','新しいページ');if(title===null)return;mutate(()=>{let slug=validSlug(title);let base=slug,n=2;while(project.pages.some(p=>p.slug===slug))slug=base+'-'+n++;const p={id:uid(),title:title||'新しいページ',slug,background:'#ffffff',backgroundImage:'',backgroundSize:'cover',backgroundPosition:'center',sections:[],elements:[]};project.pages.push(p);pageId=p.id;expandedPageId=null;selectedId=null;selectedSectionId=null;headerSelected=false});openDock('pages')};
  document.querySelectorAll('[data-msb-category]').forEach(b=>b.onclick=()=>showAddGroup(b.dataset.msbCategory));
- $('addPlacement').onchange=()=>cancelPlacement();
  // Accordion state is editor UI preference, not part of exported project JSON.
  const categoryStorageKey='morhirc-sitebuilder-categories-v036';
  try{const stored=JSON.parse(localStorage.getItem(categoryStorageKey)||'null');if(Array.isArray(stored))document.querySelectorAll('.catalog-group').forEach(d=>{d.open=stored.includes(d.dataset.category)})}catch{}
@@ -12360,8 +12460,8 @@ setView(initialView);
    button.setAttribute('aria-label',show?'説明文を非表示':'説明文を表示');
    button.title=show?'説明文を非表示':'説明文を表示';
  };
- $('dockTabTools').onclick=()=>{if(partDetailOpen)closePartDetails();openDock('tools')};
- $('dockTabPages').onclick=()=>{if(partDetailOpen)closePartDetails();renderPages();renderSections();openDock('pages')};
+ $('dockTabTools').onclick=()=>{if(partDetailOpen&&editorWindowKind!=='inspector')closePartDetails();openDock('tools')};
+ $('dockTabPages').onclick=()=>{if(partDetailOpen&&editorWindowKind!=='inspector')closePartDetails();renderPages();renderSections();openDock('pages')};
  $('dockTabProps').onclick=()=>{if(!siteSeoPageId)siteSeoPageId=pageId;renderSiteSettingsPanel();openDock('site')};
  $('dockTabLayout').onclick=()=>{renderLayoutPanel();openDock('layout')};
  $('openLayoutDesign').onclick=()=>{renderLayoutPanel();openDock('layout')};
