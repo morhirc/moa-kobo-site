@@ -5,7 +5,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>morhirc Site Builder v2.74 - 未使用データ整理版</title>
+<title>morhirc Site Builder v2.81 - メニューボタン端末別設定</title>
 <!-- 2026-11-27: fixes landscape text overlap after automatic text height adjustment -->
 <style>
   :root {font-family: -apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Kaku Gothic ProN",Meiryo,sans-serif; color:#202936; background:#eef1f5; font-size:14px}
@@ -500,7 +500,7 @@
 .site-header-editor .header-editor-menu-button:hover,.site-header-editor .header-editor-menu-button[aria-expanded="true"]{background:rgba(255,255,255,.15)}
 .site-header-editor .header-editor-submenu{display:none;position:absolute;left:0;top:100%;z-index:20;min-width:175px;max-width:250px;padding:5px;border-radius:7px;background:inherit;border:1px solid currentColor;box-shadow:0 10px 22px #0004;white-space:normal}
 .site-header-editor .header-editor-menu-item.is-open .header-editor-submenu{display:block}
-.site-header-editor .header-editor-submenu button{display:block;width:100%;text-align:left;background:transparent;color:inherit;border:0;border-radius:4px;padding:9px 10px;cursor:pointer;white-space:normal;font-size:12px}
+.site-header-editor .header-editor-submenu button{display:block;width:100%;text-align:left;background:transparent;color:inherit;border:0;border-radius:4px;padding:9px 10px;cursor:pointer;white-space:normal;font:inherit;line-height:1.5}
 .site-header-editor .header-editor-submenu button:hover{background:rgba(255,255,255,.16)}
 .site-header-editor .header-mobile-icon{border:0;background:transparent;color:inherit;cursor:pointer;padding:3px 8px;line-height:1}
 .site-header-editor .header-editor-mobile-panel{display:none;position:absolute;top:100%;right:0;left:0;max-height:360px;overflow-y:auto;z-index:30;box-shadow:0 9px 22px #0004;border:1px solid currentColor;padding:7px;background:inherit;color:inherit}
@@ -537,9 +537,9 @@
 .site-header-editor .header-editor-backdrop{display:none;position:absolute;top:0;left:0;width:100%;height:calc(800px * var(--header-inv-zoom,1));z-index:24;background:rgba(0,0,0,.58);cursor:pointer}
 .site-header-editor.is-mobile .header-editor-backdrop.is-open{display:block}
 .site-header-editor .header-editor-mobile-panel{right:auto;left:0;top:0;width:min(calc(250px * var(--header-inv-zoom,1)),70%);height:calc(800px * var(--header-inv-zoom,1));max-height:none;overflow:auto;padding:0 0 14px;border:0;border-radius:0;box-shadow:10px 0 24px #0005;z-index:30}
-.site-header-editor .header-editor-mobile-panel button{padding:calc(10px * var(--header-inv-zoom,1)) calc(16px * var(--header-inv-zoom,1));font-size:calc(14px * var(--header-inv-zoom,1));line-height:1.45;min-height:calc(44px * var(--header-inv-zoom,1))}
+.site-header-editor .header-editor-mobile-panel button{padding:calc(10px * var(--header-inv-zoom,1)) calc(16px * var(--header-inv-zoom,1));font:inherit;line-height:1.4;min-height:calc(44px * var(--header-inv-zoom,1))}
 .site-header-editor .header-editor-mobile-panel .header-editor-drawer-top{display:flex;align-items:center;gap:0;padding:calc(5px * var(--header-inv-zoom,1)) calc(10px * var(--header-inv-zoom,1));min-height:calc(46px * var(--header-inv-zoom,1));border-bottom:0}
-.site-header-editor .header-editor-mobile-panel .header-editor-drawer-top button{padding:0;width:calc(36px * var(--header-inv-zoom,1));height:calc(36px * var(--header-inv-zoom,1));font-size:calc(24px * var(--header-inv-zoom,1));flex:none}
+.site-header-editor .header-editor-mobile-panel .header-editor-drawer-top button{padding:0;width:calc(36px * var(--header-inv-zoom,1));height:calc(36px * var(--header-inv-zoom,1));font-size:calc(24px * var(--header-inv-zoom,1));font-weight:400;line-height:1;flex:none}
 /* v0.35: tablet portrait / landscape selection in toolbar */
 .top .tablet-orientation{display:flex;align-items:center;border:1px solid #60738f;border-radius:7px;padding:2px;gap:2px;background:#17263d;flex:none}
 .top .tablet-orientation.hidden{display:none!important}
@@ -1650,7 +1650,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
 </head>
 <body>
 <header class="top" id="editorTopBar">
-  <div class="brand"><span class="brand-full">morhirc Site Builder</span><span class="brand-short" aria-hidden="true">m</span><span class="version">v2.74 / 未使用データ整理版</span></div>
+  <div class="brand"><span class="brand-full">morhirc Site Builder</span><span class="brand-short" aria-hidden="true">m</span><span class="version">v2.81 / メニューボタン端末別設定</span></div>
   <input id="projectName" class="project-name" value="新しいサイト" title="サイト名" aria-label="サイト名">
   <button id="newBtn" class="hide-narrow" title="新しい白紙サイト">新規</button>
   <button id="undoBtn" title="元に戻す Ctrl+Z">↶</button>
@@ -1711,7 +1711,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
       <div class="hybrid-preview-label"><span>HTMLの表示確認（実行可能なコードは信頼できるもののみ使用してください）</span><span id="hybridPreviewSize"></span></div>
       <iframe id="hybridPreviewFrame" class="hybrid-preview-frame" title="HTMLコードページの表示確認" referrerpolicy="no-referrer"></iframe>
     </section>
-    <div class="stage"><div class="site-artboard" id="siteArtboard"><div class="site-header-editor hidden" id="siteHeaderEditor" role="button" tabindex="0" aria-label="共通ヘッダーの設定"></div><div class="paper" id="paper" aria-label="編集キャンバス"></div></div></div>
+    <div class="stage"><div class="site-artboard" id="siteArtboard"><div class="site-header-editor hidden" id="siteHeaderEditor" role="button" tabindex="0" aria-label="ヘッダーの設定"></div><div class="paper" id="paper" aria-label="編集キャンバス"></div></div></div>
     </main>
     <div id="layoutRightSlot" class="layout-slot layout-slot-right" role="button" tabindex="0" aria-label="右側レイアウト領域を編集"></div>
     <div id="layoutBottomSlot" class="layout-slot layout-slot-bottom" role="button" tabindex="0" aria-label="下部レイアウト領域を編集"></div>
@@ -2343,8 +2343,8 @@ body.msb-top-collapsed .msb-topbar-toggle{
      for(const m of (t.fontMarks||[]))keys.add(validFont(m.fontFamily));
    }
   }
-  for(const p of pages)for(const e of (p.elements||[])){if(['menu','sidebar'].includes(e.type))keys.add(validFont(e.menuFontFamily))}
-  const hd=siteHeader();if(hd.enabled===true){keys.add(validFont(hd.brandFontFamily));keys.add(validFont(hd.menuFontFamily))}
+  for(const p of pages)for(const e of (p.elements||[])){if(['menu','sidebar'].includes(e.type))for(const d of ['desktop','tablet','tabletLandscape','mobile']){const m=menuDeviceView(e,d);keys.add(validFont(m.menuFontFamily));keys.add(validFont(m.menuButtonFontFamily));}}
+  for(const dev of HEADER_DEVICES){const hd=siteHeader(dev);if(hd.enabled===true){keys.add(validFont(hd.brandFontFamily));keys.add(validFont(hd.menuFontFamily))}}
   if(unifiedTextFont()&&keys.has('system'))keys.add('noto-sans-jp');
   const families=[...new Set([...keys].map(k=>FONT_MAP.get(k)?.google).filter(Boolean))];
   const variableWeights={'Noto+Sans+JP':'100..900','Noto+Serif+JP':'200..900','Roboto':'100..900','Montserrat':'100..900','Open+Sans':'300..800'};
@@ -2424,7 +2424,16 @@ body.msb-top-collapsed .msb-topbar-toggle{
  const validUrl=u=>{u=String(u||'').trim();if(!u)return '#';if(/^javascript:|^data:/i.test(u))return '#';if(/^(https?:\/\/|mailto:|tel:|\/{1}|\.{1,2}\/|#)/i.test(u))return u;if(/^[\p{L}\p{N}\p{M}_-]+(?:\.html|\/)?(?:[?#].*)?$/u.test(u))return u;return '#'};
  let project, pageId, selectedId=null, selectedSectionId=null, headerSelected=false, device='desktop', grid=false;
  const defaultHeader=()=>({enabled:false,sticky:true,revealOnScroll:false,displayMode:'always',title:'',background:'#192438',color:'#ffffff',overlayColor:'#ffffff',height:62,nav:true,search:true,logo:'',logoSize:34,navAlign:'right',fontSize:13,brandFontSize:18,brandFontFamily:'system',menuFontFamily:'system',brandBold:true,menuBold:false,extraLinks:''});
- const siteHeader=()=>project.header&&typeof project.header==='object'?project.header:defaultHeader();
+ const commonHeader=()=>project.header&&typeof project.header==='object'?project.header:(project.header=defaultHeader());
+ const HEADER_DEVICES=['desktop','tabletLandscape','tablet','mobile'];
+ const HEADER_DEVICE_NAMES={desktop:'PC',tabletLandscape:'タブレット横',tablet:'タブレット縦',mobile:'スマホ'};
+ const hasDeviceHeader=dev=>HEADER_DEVICES.includes(dev)&&!!project.headerByDevice?.[dev]&&typeof project.headerByDevice[dev]==='object';
+ const siteHeader=(dev=device)=>hasDeviceHeader(dev)?project.headerByDevice[dev]:commonHeader();
+ function setHeaderIndependent(dev,on){
+   if(!HEADER_DEVICES.includes(dev))return;
+   if(on&&!hasDeviceHeader(dev)){if(!project.headerByDevice||typeof project.headerByDevice!=='object'||Array.isArray(project.headerByDevice))project.headerByDevice={};project.headerByDevice[dev]=clone(commonHeader());}
+   else if(!on&&hasDeviceHeader(dev)){delete project.headerByDevice[dev];if(!Object.keys(project.headerByDevice).length)delete project.headerByDevice;}
+ }
  // 1段の階層メニュー。古いJSONの各ページは自動的に最上位として扱います。
  const pageUrlStyle=p=>p?.slug==='index'?'folder':(p?.urlStyle==='folder'?'folder':'html');
  const pageFile=p=>p?.slug==='index'?'index.html':(pageUrlStyle(p)==='folder'?pageSlug(p)+'/index.html':pageSlug(p)+'.html');
@@ -2475,7 +2484,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
  function headerRgba(hex,alpha){hex=validColor(hex||'#192438');const m=/^#([0-9a-f]{6})$/i.exec(hex);if(!m)return hex;const n=m[1];return `rgba(${parseInt(n.slice(0,2),16)},${parseInt(n.slice(2,4),16)},${parseInt(n.slice(4,6),16)},${clamp(num(alpha,.75),.1,.95)})`}
 
  function headerMenuGroups(){const roots=project.pages.filter(p=>p.contentMode!=='popup'&&!normalizedParent(p));return roots.map(root=>({root,children:project.pages.filter(p=>p.contentMode!=='popup'&&normalizedParent(p)===root.id)}))}
- function additionalHeaderLinks(){return String(siteHeader().extraLinks||'').split(/\r?\n/).slice(0,12).map(line=>{const i=line.indexOf('|');if(i<=0)return null;const label=line.slice(0,i).trim().slice(0,55),url=line.slice(i+1).trim();if(!label||!url||!validUrl(url)||validUrl(url)==='#')return null;return {label,url:validUrl(url)}}).filter(Boolean)}
+ function additionalHeaderLinks(hd=siteHeader()){return String(hd.extraLinks||'').split(/\r?\n/).slice(0,12).map(line=>{const i=line.indexOf('|');if(i<=0)return null;const label=line.slice(0,i).trim().slice(0,55),url=line.slice(i+1).trim();if(!label||!url||!validUrl(url)||validUrl(url)==='#')return null;return {label,url:validUrl(url)}}).filter(Boolean)}
 
  try{const pref=JSON.parse(localStorage.getItem(EDITOR_VIEW_STORAGE)||'{}');if(typeof pref.gridShown==='boolean')grid=pref.gridShown}catch{}
  let history=[], future=[], persistedFailure=false;
@@ -3224,7 +3233,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
      }
       // v1.14: freeze the legacy shared text on every screen before editing.
       // Existing box captions already separated in prior versions are retained.
-      for(const item of [...p.elements,...['top','left','right','bottom'].flatMap(key=>p.regionElements?.[key]||[])]){seedDeviceTexts(item);seedDeviceDisplay(item);seedQaDevices(item);}
+      for(const item of [...p.elements,...['top','left','right','bottom'].flatMap(key=>p.regionElements?.[key]||[])]){seedDeviceTexts(item);seedDeviceDisplay(item);seedQaDevices(item);seedMenuDevices(item);}
      // v1.00: freeze existing box caption alignment for all device views.
      for(const item of [...p.elements,...['top','left','right','bottom'].flatMap(key=>p.regionElements?.[key]||[])]){
        if(item.type!=='box')continue;
@@ -3366,7 +3375,8 @@ body.msb-top-collapsed .msb-topbar-toggle{
    // Copy content/appearance/behavior, never layout coordinates, ids or viewport-specific styles.
    const properties=new Set(['text','color','background','radius','fontSize','fontFamily','fontWeight','bold','align']);
    const keys=new Set([...Object.keys(source),...Object.keys(dest)].filter(key=>key.startsWith('menu')||properties.has(key)));
-   keys.delete('menuSharedGroup');
+   keys.delete('menuSharedGroup');keys.delete('menuDeviceSettings');
+   if(source.type==='menu'){seedMenuDevices(source);seedMenuDevices(dest);const from=menuDeviceView(source,device),to=menuDeviceEditor(dest,device);for(const k of MENU_DEVICE_KEYS){if(from[k]===undefined)delete to[k];else to[k]=clone(from[k]);keys.delete(k);}}
    for(const key of keys){
      if(key==='menuSharedGroup')continue;
      if(Object.prototype.hasOwnProperty.call(source,key))dest[key]=source[key]===undefined?undefined:clone(source[key]);
@@ -4232,10 +4242,17 @@ body.msb-top-collapsed .msb-topbar-toggle{
    // the automatic mobile stack would send a newly added part to the very bottom.
    if(device!=='desktop')freezeDeviceLayout(page(),device);
    if(coords&&device!=='desktop')e.layouts[device]={x:coords.x,y:coords.y,w:coords.w,h:coords.h};
-   e.layoutRegion=activeLayoutRegion;initializeNewPartVisibility(e,page());page().elements.push(e);selectedId=e.id;selectedSectionId=null;headerSelected=false;
+   seedMenuDevices(e);e.layoutRegion=activeLayoutRegion;initializeNewPartVisibility(e,page());page().elements.push(e);selectedId=e.id;selectedSectionId=null;headerSelected=false;
    if(['text','heading'].includes(type))fitTextBox(e,device);
  });if(type==='image'){$('imageFile').click()}}
 
+ // v2.81: menu button visual/behavior settings are independent per device.
+ const MENU_DEVICE_KEYS=new Set(['menuButtonIcon', 'menuMode', 'menuPin', 'menuSide', 'menuEdgePlacement', 'menuRailLabelMode', 'menuRailLabelText', 'menuRailLabelColor', 'menuRailLabelSize', 'menuRailLabelFontFamily', 'menuRailLabelBold', 'menuRailLetterSpacing', 'menuRailLabelTop', 'menuDrawerHeading', 'menuBorderWidth', 'menuBorderColor', 'menuBorderOpacity', 'menuDividerWidth', 'menuDividerColor', 'menuDividerOpacity', 'menuBg', 'menuTextColor', 'menuItemTextColor', 'menuItemIconColor', 'menuItemFontWeight', 'menuItemLetterSpacing', 'menuItemIconStroke', 'menuItemIconOpacity', 'menuFontFamily', 'menuFontSize', 'menuLineHeight', 'menuKeepVisible', 'menuCollapsedWidth', 'menuButtonBg', 'menuButtonColor', 'menuButtonTextColor', 'menuButtonIconColor', 'menuButtonFontWeight', 'menuButtonLetterSpacing', 'menuButtonIconOpacity', 'menuButtonGap', 'menuDrawerWidth', 'menuDrawerHeight', 'menuDrawerRadius', 'menuDrawerPadding', 'menuItemGap', 'menuItemPaddingY', 'menuItemPaddingX', 'menuIconGap', 'menuIconSize', 'menuButtonIconSize', 'menuButtonIconStroke', 'menuButtonRadius', 'menuButtonFontSize', 'menuButtonFontFamily', 'menuEdgeTop', 'menuEdgeHandleWidth', 'menuEdgeHandleHeight', 'text', 'menuCaptionCustom', 'menuButtonImage']);
+ function menuSnapshot(e){const result={};for(const k of MENU_DEVICE_KEYS)if(e[k]!==undefined)result[k]=clone(e[k]);return result;}
+ function seedMenuDevices(e){if(e?.type!=='menu')return;e.menuDeviceSettings=e.menuDeviceSettings||{};for(const d of ['tablet','tabletLandscape','mobile'])if(!e.menuDeviceSettings[d])e.menuDeviceSettings[d]=menuSnapshot(e);}
+ function menuDeviceView(e,dev=device){if(e?.type!=='menu'||dev==='desktop'||!e.menuDeviceSettings?.[dev])return e;const out={...e};for(const k of MENU_DEVICE_KEYS)delete out[k];return Object.assign(out,e.menuDeviceSettings[dev]);}
+ function menuDeviceEditor(e,dev=device){if(e?.type!=='menu')return e;seedMenuDevices(e);if(dev==='desktop')return e;const st=e.menuDeviceSettings[dev];return new Proxy(e,{get(t,k){return MENU_DEVICE_KEYS.has(k)?st[k]:t[k]},set(t,k,v){if(MENU_DEVICE_KEYS.has(k))st[k]=v;else t[k]=v;return true},deleteProperty(t,k){if(MENU_DEVICE_KEYS.has(k))delete st[k];else delete t[k];return true},ownKeys(t){return [...new Set([...Reflect.ownKeys(t),...Object.keys(st)])]},getOwnPropertyDescriptor(t,k){if(MENU_DEVICE_KEYS.has(k)&&Object.prototype.hasOwnProperty.call(st,k))return {value:st[k],writable:true,enumerable:true,configurable:true};return Reflect.getOwnPropertyDescriptor(t,k)}});}
+ function copyMenuDevice(e,from,to){if(e?.type!=='menu')return;seedMenuDevices(e);if(to!=='desktop')e.menuDeviceSettings[to]=menuSnapshot(menuDeviceView(e,from));else{const st=menuSnapshot(menuDeviceView(e,from));for(const k of MENU_DEVICE_KEYS){if(k in st)e[k]=st[k];else delete e[k];}}}
  function menuMode(e){return e.type==='sidebar'?'edge':(['click','hover','edge'].includes(e.menuMode)?e.menuMode:'click')}
  function menuSide(e){return e.menuSide==='right'?'right':'left'}
  function menuPin(e){return e.type==='menu'&&['top-left','top-right'].includes(e.menuPin)?e.menuPin:'none'}
@@ -5165,7 +5182,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
  }
  const shadowStyle=level=>({0:'none',1:'0 2px 8px rgba(21,39,62,.12)',2:'0 6px 18px rgba(21,39,62,.17)',3:'0 12px 28px rgba(21,39,62,.23)'})[Math.max(0,Math.min(3,num(level,0)))]||'none';
  const textShadowStyle=(level,color='#000000')=>({0:'none',1:`0 1px 2px ${hexToRgba(validColor(color),'0.35')}`,2:`0 2px 4px ${hexToRgba(validColor(color),'0.45')}`,3:`0 3px 8px ${hexToRgba(validColor(color),'0.6')}`})[Math.max(0,Math.min(3,num(level,0)))]||'none';
- function applyStyles(el,e){const s=typography(e,device);el.style.color=s.color;el.style.background=['box','button'].includes(e.type)?(partSurfacePaint(e,device)||s.background):s.background;el.style.fontSize=s.fontSize+'px';el.style.lineHeight=['heading','text','button','box'].includes(e.type)&&s.lineHeight?String(s.lineHeight):'';el.style.fontFamily=s.fontFamily;el.style.fontWeight=String(s.fontWeight);el.style.letterSpacing=s.letterSpacing+'px';el.style.textAlign=e.type==='button'?buttonTextAlign(e,device):s.align;if(e.type==='button')el.style.justifyContent=buttonFlexJustify(buttonTextAlign(e,device));el.style.borderRadius=s.radius+'px';el.style.border=num(s.borderWidth,0)>0?`${num(s.borderWidth,0)}px ${s.borderStyle} ${validColor(s.borderColor||'#cbd5e1')}`:'none';el.style.boxShadow=shadowStyle(s.shadow);if(['heading','text','button','box'].includes(e.type)){el.style.webkitTextStroke=num(s.textOutlineWidth,0)>0?`${num(s.textOutlineWidth,0)}px ${validColor(s.textOutlineColor||'#1f2937')}`:'';el.style.paintOrder=num(s.textOutlineWidth,0)>0?'stroke fill':'';el.style.textShadow=textShadowStyle(s.textShadowLevel,s.textShadowColor);}if(e.type==='image'){el.style.opacity=String(s.opacity/100);el.style.overflow='hidden'}if(['button','box'].includes(e.type)){const pad=partInnerPadding(e,device);el.style.padding=pad.y+'px '+pad.x+'px';}else if(['text','heading'].includes(e.type))el.style.padding=num(s.insetPadding,0)+'px';if(e.type==='box')el.style.justifyContent=({top:'flex-start',middle:'center',bottom:'flex-end'})[styleSource(e,device).boxTextVertical]||'center'}
+ function applyStyles(el,e){const s=typography(e,device);el.style.color=s.color;el.style.background=['box','button'].includes(e.type)?(partSurfacePaint(e,device)||s.background):s.background;el.style.fontSize=s.fontSize+'px';el.style.lineHeight=['heading','text','button','box'].includes(e.type)&&s.lineHeight?String(s.lineHeight):'';el.style.fontFamily=s.fontFamily;el.style.fontWeight=String(s.fontWeight);el.style.letterSpacing=s.letterSpacing+'px';el.style.textAlign=e.type==='button'?buttonTextAlign(e,device):s.align;if(e.type==='button')el.style.justifyContent=buttonFlexJustify(buttonTextAlign(e,device));el.style.borderRadius=s.radius+'px';el.style.border=num(s.borderWidth,0)>0?`${num(s.borderWidth,0)}px ${s.borderStyle} ${validColor(s.borderColor||'#cbd5e1')}`:'none';el.style.boxShadow=shadowStyle(s.shadow);if(['heading','text','button','box'].includes(e.type)){el.style.webkitTextStroke=num(s.textOutlineWidth,0)>0?`${num(s.textOutlineWidth,0)}px ${validColor(s.textOutlineColor||'#1f2937')}`:'';el.style.paintOrder=num(s.textOutlineWidth,0)>0?'stroke fill':'';el.style.textShadow=textShadowStyle(s.textShadowLevel,s.textShadowColor);}if(e.type==='image'){el.style.opacity=String(s.opacity/100);el.style.overflow='hidden'}if(['button','box'].includes(e.type)){const pad=partInnerPadding(e,device);el.style.padding=pad.y+'px '+pad.x+'px';}else if(['text','heading'].includes(e.type))el.style.padding=num(s.insetPadding,0)+'px';if(e.type==='box')el.style.justifyContent=({top:'flex-start',middle:'safe center',bottom:'safe flex-end'})[styleSource(e,device).boxTextVertical]||'center'}
  // Selected text formatting is stored as UTF-16 offsets, preserving v0.5 colorMarks.
  function validatedMarks(e,key){const source=String(e.text??''),raw=Array.isArray(e[key])?e[key]:[];
    return raw.filter(m=>Number.isInteger(m.start)&&Number.isInteger(m.end)&&m.end>m.start&&m.start>=0&&m.start<source.length&&
@@ -5595,10 +5612,22 @@ body.msb-top-collapsed .msb-topbar-toggle{
    }else if(overlay)overlay.remove();
    if(btn){btn.classList.toggle('active',grid);btn.setAttribute('aria-pressed',String(grid));btn.title=grid?'グリッドを非表示にする':'20px方眼と中央ガイドを上に重ねる（公開HTMLには含まれません）'}
  }
+ // v2.80: editor-only drawer state. Keep open/scroll position through re-rendering.
+ let headerDrawerProject=null;
+ const editorHeaderDrawerStates=new Map();
+ function headerDrawerState(){
+   if(headerDrawerProject!==project){headerDrawerProject=project;editorHeaderDrawerStates.clear()}
+   const key=pageId+'|'+device;
+   if(!editorHeaderDrawerStates.has(key))editorHeaderDrawerStates.set(key,{open:false,scroll:0});
+   return editorHeaderDrawerStates.get(key);
+ }
+ function headerDrawerWidth(hd){return hd.drawerWidth==null?null:clamp(num(hd.drawerWidth,250),80,1100)}
+ function editorHeaderDrawerWidth(hd){const w=headerDrawerWidth(hd);return w==null?'min(calc(250px * var(--header-inv-zoom,1)),70%)':`min(calc(${w}px * var(--header-inv-zoom,1)),100%)`}
  function renderEditorHeader(){
    const hd=siteHeader(),node=$('siteHeaderEditor'),artboard=$('siteArtboard');
    artboard.style.width=editorCanvasWidth()+'px';
-   if(!hd.enabled){node.classList.add('hidden');node.replaceChildren();return}
+   const drawerState=headerDrawerState();
+   if(!hd.enabled){drawerState.open=false;drawerState.scroll=0;node.classList.add('hidden');node.replaceChildren();return}
    const displayMode=headerMode(hd),headerPos=headerPosition(hd),headerBgMode=headerSurface(hd);
    node.classList.remove('hidden');node.classList.toggle('active',headerSelected);node.classList.toggle('is-mobile',device==='tablet'||device==='mobile');node.classList.toggle('is-overlay-scroll',headerPos==='fixed'&&(headerBgMode==='scroll'||headerBgMode==='transparent'));
    node.style.backgroundColor=regionLayout().mode==='single'?(headerBgMode==='transparent'||headerBgMode==='scroll'?'transparent':headerBgMode==='translucent'?headerRgba(hd.background,hd.surfaceOpacity):validColor(hd.background||'#192438')):validColor(hd.background||'#192438');node.style.color=validColor((headerBgMode==='transparent'||headerBgMode==='scroll')&&regionLayout().mode==='single'?(hd.overlayColor||'#ffffff'):(hd.color||'#ffffff'));
@@ -5610,6 +5639,10 @@ body.msb-top-collapsed .msb-topbar-toggle{
    links.style.fontSize=`calc(${clamp(num(hd.fontSize,13),1,25)}px * var(--header-inv-zoom, 1))`;links.style.fontFamily=fontStack(hd.menuFontFamily);links.style.fontWeight=hd.menuBold===true?'700':'400';
    function openEditorPage(target){pageId=target.id;selectedId=null;selectedSectionId=null;headerSelected=false;renderAll()}
    const mobilePanel=document.createElement('div');mobilePanel.className='header-editor-mobile-panel';mobilePanel.setAttribute('aria-label','ページメニュー');mobilePanel.style.backgroundColor=validColor(hd.background||'#192438');mobilePanel.style.color=validColor(hd.color||'#ffffff');
+   // v2.79: use the same configured typography as the exported navigation, not a fixed 14px.
+   mobilePanel.style.fontSize=links.style.fontSize;mobilePanel.style.fontFamily=links.style.fontFamily;mobilePanel.style.fontWeight=links.style.fontWeight;
+   mobilePanel.style.width=editorHeaderDrawerWidth(hd);
+   mobilePanel.addEventListener('scroll',()=>{if(mobilePanel.classList.contains('is-open')&&mobilePanel.isConnected)drawerState.scroll=mobilePanel.scrollTop},{passive:true});
    const drawerTop=document.createElement('div');drawerTop.className='header-editor-drawer-top';const drawerClose=document.createElement('button');drawerClose.type='button';drawerClose.textContent='×';drawerClose.setAttribute('aria-label','メニューを閉じる');drawerTop.append(drawerClose);mobilePanel.append(drawerTop);
    const editorBackdrop=document.createElement('div');editorBackdrop.className='header-editor-backdrop';editorBackdrop.setAttribute('aria-hidden','true');
    if(hd.nav!==false){for(const g of headerMenuGroups()){
@@ -5623,12 +5656,13 @@ body.msb-top-collapsed .msb-topbar-toggle{
    }}
    for(const item of additionalHeaderLinks()){const text=document.createElement('span');text.textContent=item.label;links.append(text)}
    const icons=document.createElement('span');icons.className='header-icon';icons.textContent=hd.search!==false?'⌕':'';
-   const hamburger=document.createElement('button');hamburger.type='button';hamburger.className='header-mobile-icon';hamburger.textContent='☰';hamburger.setAttribute('aria-label','ページメニューを開く');hamburger.setAttribute('aria-expanded','false');function toggleEditorDrawer(open){mobilePanel.classList.toggle('is-open',open);editorBackdrop.classList.toggle('is-open',open);hamburger.setAttribute('aria-expanded',String(open))}hamburger.onclick=ev=>{ev.stopPropagation();toggleEditorDrawer(!mobilePanel.classList.contains('is-open'))};drawerClose.onclick=ev=>{ev.stopPropagation();toggleEditorDrawer(false)};editorBackdrop.onclick=ev=>{ev.stopPropagation();toggleEditorDrawer(false)};
+   const hamburger=document.createElement('button');hamburger.type='button';hamburger.className='header-mobile-icon';hamburger.textContent='☰';hamburger.setAttribute('aria-label','ページメニューを開く');hamburger.setAttribute('aria-expanded','false');function toggleEditorDrawer(open){drawerState.open=open;mobilePanel.classList.toggle('is-open',open);editorBackdrop.classList.toggle('is-open',open);hamburger.setAttribute('aria-expanded',String(open));if(open)mobilePanel.scrollTop=drawerState.scroll}hamburger.onclick=ev=>{ev.stopPropagation();toggleEditorDrawer(!mobilePanel.classList.contains('is-open'))};drawerClose.onclick=ev=>{ev.stopPropagation();toggleEditorDrawer(false)};editorBackdrop.onclick=ev=>{ev.stopPropagation();toggleEditorDrawer(false)};
    const mode=document.createElement('span');mode.className='header-mode';mode.textContent=({solid:'背景色',transparent:'常時透明',translucent:'半透明',scroll:'スクロールで背景色'})[headerBgMode]+' / '+({fixed:'固定',normal:'通常',hide:'自動非表示',shrink:'縮小'})[headerPos];
    node.replaceChildren(hamburger,brand,links,icons,mode,editorBackdrop,mobilePanel);
+   if((device==='mobile'||device==='tablet')&&drawerState.open)toggleEditorDrawer(true);
    if(headerSelected){
      const measure=document.createElement('span');measure.className='header-editor-measure';measure.textContent=`${regionLayout().mode==='single'?'幅 '+WIDTH[device]+'px':'レイアウト全幅'} / 高さ ${clamp(num(hd.height,62),1,160)}px`;
-     const grip=document.createElement('button');grip.type='button';grip.className='header-height-handle';grip.textContent='↕';grip.title='ドラッグして共通ヘッダーの高さを変更';grip.setAttribute('aria-label','ヘッダーの高さを変更');
+     const grip=document.createElement('button');grip.type='button';grip.className='header-height-handle';grip.textContent='↕';grip.title='ドラッグしてヘッダーの高さを変更';grip.setAttribute('aria-label','ヘッダーの高さを変更');
      grip.addEventListener('pointerdown',ev=>{
        if(ev.button!==0)return;ev.stopPropagation();ev.preventDefault();
        const y=ev.clientY,start=clamp(num(hd.height,62),1,160),zoom=editorZoom||1;
@@ -6531,7 +6565,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
        const hint=document.createElement('span');hint.className='embed-where';hint.textContent=result?(e.type==='pdf'?(result.kind==='drive'?'Google Drive':'PDFファイル'):'Googleフォーム'):'';
        ph.append(sym,msg,hint);content.append(ph);
      } else if(['menu','sidebar'].includes(e.type)){
-       content.style.overflow='visible';content.style.background='transparent';content.style.border='none';content.style.boxShadow='none';content.innerHTML=menuMarkup(e,true);
+       content.style.overflow='visible';content.style.background='transparent';content.style.border='none';content.style.boxShadow='none';content.innerHTML=menuMarkup(menuDeviceView(e,device),true);
        // Menu CSS variables are supplied by menuMarkup for both editor and export.
      } else if(e.type==='button'){
        content.classList.add('pill');content.style.cursor='inherit';if(e.buttonIconEnabled)msbButtonEditorContents(content,e);else putDecoratedText(content,e);
@@ -6553,7 +6587,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
      looping.append(content);const hoverAlternate=editorHoverAlternate(e);if(hoverAlternate){looping.append(hoverAlternate);el.classList.add('has-hover-swap')}entrance.append(looping);el.append(entrance);
      if(e.qaDedicated&&e.type==='button')el.classList.add('msb-qa-dedicated');
      el.classList.add(...fxClassList(e).split(' '));
-     if(['menu','sidebar'].includes(e.type)){el.classList.add('menu-part');if(menuPin(e)!=='none'){el.classList.add('menu-pin-indicator');el.dataset.menuPinLabel=menuPin(e)==='top-left'?'左上固定':'右上固定';}wireEditorMenu(el)}
+     if(['menu','sidebar'].includes(e.type)){el.classList.add('menu-part');if(menuPin(menuDeviceView(e,device))!=='none'){el.classList.add('menu-pin-indicator');el.dataset.menuPinLabel=menuPin(menuDeviceView(e,device))==='top-left'?'左上固定':'右上固定';}wireEditorMenu(el)}
      if(clickActionType(e)!=='none'&&['button','heading','text','box','image','icon'].includes(e.type)){
        const mark=document.createElement('span');mark.className='msb-editor-click-mark';mark.textContent='↗';mark.title='クリック時の動作：'+clickActionType(e)+'（プレビューで確認）';el.append(mark);
      }
@@ -6803,6 +6837,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
      if(dest==='desktop')copied.text=txt;
      else{seedDeviceTexts(copied);copied.deviceTexts[dest]=txt;}
    }
+   if(copied.type==='menu'&&entry.part?.type==='menu')copyMenuDevice(copied,entry.sourceDevice,dest);
    if(copied.qaDedicated&&entry.part?.qaDedicated){seedQaDevices(copied);copied.qaDeviceSettings[dest]=qaSnapshot(qaView(entry.part,entry.sourceDevice));}
    if(copied.type==='carousel'&&entry.part?.type==='carousel'){copied.carouselDeviceFonts=copied.carouselDeviceFonts||{};copied.carouselDeviceFonts[dest]={...carouselFont(entry.part,entry.sourceDevice)};}
    for(const [key,value] of Object.entries(entry.sourceDisplay||{}))setDisplayValue(copied,key,clone(value),dest);
@@ -7433,8 +7468,12 @@ body.msb-top-collapsed .msb-topbar-toggle{
  }
  function renderHeaderSettingsPanel(){
      const panel=$('layoutPanel'),hd=siteHeader(),logo=safeBackgroundImage(hd.logo);
-     panel.innerHTML=`<div class="section-head">共通ヘッダー <button id="closeHeaderProps" type="button" class="small-btn">レイアウトへ戻る</button></div>
-       <p class="muted">全ページ共通のヘッダーです。編集画面では実寸の幅と高さを確認できます。青い枠の右下で高さを変更できます。</p>
+     panel.innerHTML=`<div class="section-head">ヘッダー設定 <button id="closeHeaderProps" type="button" class="small-btn">レイアウトへ戻る</button></div>
+       <div style="background:#eef5ff;border:1px solid #c3d8f4;border-radius:8px;padding:10px;margin-bottom:14px">
+       <div style="font-weight:750;margin-bottom:8px">${HEADER_DEVICE_NAMES[device]}：${hasDeviceHeader(device)?'個別設定':'共通設定'}</div>
+       <div class="field" style="margin-bottom:6px"><label for="headerDeviceMode">設定の適用範囲</label><select id="headerDeviceMode"><option value="common"${!hasDeviceHeader(device)?' selected':''}>共通ヘッダーを使用</option><option value="individual"${hasDeviceHeader(device)?' selected':''}>この端末だけ個別設定</option></select></div>
+       <div style="font-size:11px;line-height:1.6;color:#405b7a">${hasDeviceHeader(device)?'変更はこの端末だけに反映されます。':'変更は共通設定を使用している端末すべてに反映されます。'}<br>上部の端末切替で対象を変更できます。ページ間では共通です。</div></div>
+       <p class="muted">編集画面では実寸の幅と高さを確認できます。青い枠の右下で高さを変更できます。</p>
        ${field('ヘッダーを表示',hd.enabled===true,'headerEnabled','checkbox')}
        <div class="field"><label for="field-headerPosition">ヘッダーの固定方法</label><select id="field-headerPosition"><option value="fixed"${headerPosition(hd)==='fixed'?' selected':''}>固定（スクロール中も表示）</option><option value="normal"${headerPosition(hd)==='normal'?' selected':''}>通常（スクロールで流れる）</option><option value="hide"${headerPosition(hd)==='hide'?' selected':''}>下スクロールで隠す・上スクロールで再表示</option><option value="shrink"${headerPosition(hd)==='shrink'?' selected':''}>スクロール中は小さく表示</option></select></div>
        <div class="field"><label for="field-headerSurface">背景の表示方法</label><select id="field-headerSurface"><option value="solid"${headerSurface(hd)==='solid'?' selected':''}>背景色を常時表示</option><option value="transparent"${headerSurface(hd)==='transparent'?' selected':''}>常時透明</option><option value="translucent"${headerSurface(hd)==='translucent'?' selected':''}>半透明</option><option value="scroll"${headerSurface(hd)==='scroll'?' selected':''}>先頭は透明・スクロールで背景色付き</option></select></div>
@@ -7458,6 +7497,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
        <div class="field"><label for="field-headerMenuFont">メニューのフォント</label><select id="field-headerMenuFont">${fontOptions(hd.menuFontFamily)}</select></div>
        ${field('メニューの文字サイズ（px）',clamp(num(hd.fontSize,13),1,25),'headerFontSize','number')}
        ${field('メニューを太字にする',hd.menuBold===true,'headerMenuBold','checkbox')}
+       ${['mobile','tablet'].includes(device)?`<div class="field"><label for="field-headerDrawerWidth">展開メニューの横幅（px）</label><input id="field-headerDrawerWidth" type="number" min="80" max="1100" step="1" value="${headerDrawerWidth(hd)??250}"><button id="headerDrawerWidthReset" type="button" class="small-btn" ${headerDrawerWidth(hd)==null?'disabled':''}>既定の横幅に戻す</button><p class="subnote">画面幅を上限とします。既定は250px（画面の70％まで）。開いたメニューは設定変更中も維持します。</p></div>`:''}
        ${field('追加メニュー（1行に 名前 | URL）',hd.extraLinks||'','headerLinks','textarea')}
        <p class="header-config-note">階層メニューは各ページの「ページ設定」から親ページを選ぶと作成できます。追加リンクには外部URLやメールリンクを指定できます。</p>
        <hr class="hr"><div class="section-head">デザイン</div>
@@ -7468,9 +7508,15 @@ body.msb-top-collapsed .msb-topbar-toggle{
        ${field('文字色（先頭の透明表示時）',validColor(hd.overlayColor||'#ffffff'),'headerOverlayColor','color')}
        <p class="note">検索・ドロップダウン・スマホ用メニューはプレビューまたはHTML出力で操作できます。編集画面のヘッダーをクリックすると、この設定を開けます。フッターは未実装です。</p>`;
      $('closeHeaderProps').onclick=()=>{headerSelected=false;layoutPanelView='overview';renderCanvas();renderLayoutPanel();openDock('layout')};
-     $('chooseHeaderLogo').onclick=()=>$('headerLogoFile').click();
+     $('headerDeviceMode').onchange=ev=>{const on=ev.target.value==='individual';if(!on&&hasDeviceHeader(device)&&!confirm('この端末の個別ヘッダー設定を解除し、共通設定に戻しますか？')){ev.target.value='individual';return}mutate(()=>setHeaderIndependent(device,on));};
+     $('chooseHeaderLogo').onclick=()=>{headerLogoTarget={project,dev:hasDeviceHeader(device)?device:null};$('headerLogoFile').click();};
      $('clearHeaderLogo').onclick=()=>mutate(()=>{hd.logo=''});
-     const setters={headerEnabled:v=>hd.enabled=!!v,headerPosition:v=>{hd.positionMode=['fixed','normal','hide','shrink'].includes(v)?v:'fixed';hd.sticky=v!=='normal'},headerSurface:v=>{hd.surfaceMode=['solid','transparent','translucent','scroll'].includes(v)?v:'solid'},headerSurfaceOpacity:v=>{hd.surfaceOpacity=clamp(num(v,75)/100,.1,.95)},headerTitle:v=>hd.title=String(v||''),headerNav:v=>hd.nav=!!v,headerSearch:v=>hd.search=!!v,headerNavAlign:v=>hd.navAlign=v==='left'?'left':'right',headerFontSize:v=>hd.fontSize=clamp(num(v,13),1,25),headerMenuFont:v=>hd.menuFontFamily=validFont(v),headerBrandFont:v=>hd.brandFontFamily=validFont(v),headerBrandFontSize:v=>hd.brandFontSize=clamp(num(v,18),1,42),headerBrandBold:v=>hd.brandBold=!!v,headerMenuBold:v=>hd.menuBold=!!v,headerOverlayColor:v=>hd.overlayColor=validColor(v),headerLinks:v=>hd.extraLinks=String(v||''),headerLogoSize:v=>hd.logoSize=clamp(num(v,34),1,100),headerHeight:v=>hd.height=clamp(num(v,62),1,160),headerBg:v=>hd.background=validColor(v),headerColor:v=>hd.color=validColor(v)};
+     const drawerWidthField=$('field-headerDrawerWidth');
+     if(drawerWidthField){
+       drawerWidthField.addEventListener('input',()=>{if(!drawerWidthField.value)return;const panel=$('siteHeaderEditor').querySelector('.header-editor-mobile-panel');if(panel)panel.style.width=editorHeaderDrawerWidth({drawerWidth:drawerWidthField.valueAsNumber})});
+       $('headerDrawerWidthReset').onclick=()=>mutate(()=>{delete hd.drawerWidth});
+     }
+     const setters={headerEnabled:v=>hd.enabled=!!v,headerPosition:v=>{hd.positionMode=['fixed','normal','hide','shrink'].includes(v)?v:'fixed';hd.sticky=v!=='normal'},headerSurface:v=>{hd.surfaceMode=['solid','transparent','translucent','scroll'].includes(v)?v:'solid'},headerSurfaceOpacity:v=>{hd.surfaceOpacity=clamp(num(v,75)/100,.1,.95)},headerTitle:v=>hd.title=String(v||''),headerNav:v=>hd.nav=!!v,headerSearch:v=>hd.search=!!v,headerNavAlign:v=>hd.navAlign=v==='left'?'left':'right',headerFontSize:v=>hd.fontSize=clamp(num(v,13),1,25),headerMenuFont:v=>hd.menuFontFamily=validFont(v),headerBrandFont:v=>hd.brandFontFamily=validFont(v),headerBrandFontSize:v=>hd.brandFontSize=clamp(num(v,18),1,42),headerBrandBold:v=>hd.brandBold=!!v,headerMenuBold:v=>hd.menuBold=!!v,headerDrawerWidth:v=>hd.drawerWidth=clamp(num(v,250),80,1100),headerOverlayColor:v=>hd.overlayColor=validColor(v),headerLinks:v=>hd.extraLinks=String(v||''),headerLogoSize:v=>hd.logoSize=clamp(num(v,34),1,100),headerHeight:v=>hd.height=clamp(num(v,62),1,160),headerBg:v=>hd.background=validColor(v),headerColor:v=>hd.color=validColor(v)};
      for(const [key,set] of Object.entries(setters))handleField(key,set);
    }
 
@@ -7856,7 +7902,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
    const padY=clamp(num(e.clickDropdownPaddingY,16),0,90);
    return `font-family:${fontStack(e.clickDropdownFontFamily||'system')};font-size:${fontSize}px;font-weight:${weight};line-height:${lineHeight};letter-spacing:${letter}px;text-align:${['left','center','right'].includes(e.clickDropdownAlign)?e.clickDropdownAlign:'left'};background:${validColor(e.clickDropdownBg||'#ffffff')};color:${validColor(e.clickDropdownColor||'#263649')};padding:${padY}px ${padX}px;border:${clamp(num(e.clickDropdownBorderWidth,1),0,12)}px solid ${validColor(e.clickDropdownBorderColor||'#cbd9e9')};border-radius:${clamp(num(e.clickDropdownRadius,10),0,100)}px;box-shadow:${shadowStyle(e.clickDropdownShadow??2)};box-sizing:border-box;`;
  }
- function renderInspector(){const panel=$('inspector'),p=page(),e=selected(),s=selectedSection();if(partDetailOpen&&editorWindowKind==='inspector')syncPartDetailTitle();
+ function renderInspector(){const panel=$('inspector'),p=page(),e=menuDeviceEditor(selected()),s=selectedSection();if(partDetailOpen&&editorWindowKind==='inspector')syncPartDetailTitle();
    const multi=groupParts();if(multi.length>1){delete panel.dataset.msbDisclosureScope;renderMultiInspector(panel,multi);return}
    delete panel.dataset.msbMultiSignature;
 
@@ -7982,6 +8028,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
    const isNavMenu=['menu','sidebar'].includes(e.type);
    const isEdgeMenu=e.type==='sidebar';
    const menuSection=isNavMenu?`<div class="section-head">${isEdgeMenu?'サイドバー：配置・動作':'ボタンメニュー：操作'}設定</div>
+    ${!isEdgeMenu?'<p class="note">ボタンの外観・固定位置・展開設定はこの端末のみ。リンク一覧は共通です。</p>':''}
     <div class="msb-menu-share-row">
       <strong>全ページ共通編集</strong>
       <button type="button" id="msbMenuShareToggle" class="small-btn" aria-pressed="${!!e.menuSharedGroup}">${e.menuSharedGroup?'このページを解除':'既存の同種メニューに適用'}</button>
@@ -8642,7 +8689,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
           notify('このページのメニューを共通編集から解除しました。');
         }else{
           if(!confirm('他ページにある同じ種類のメニューの内容・デザインをこのメニューに揃えます。\n各ページの位置と大きさは変更しません。実行しますか？'))return;
-          let count=0;mutate(()=>{count=enableSharedMenuAcrossPages(e)});
+          let count=0;mutate(()=>{count=enableSharedMenuAcrossPages(selected())});
           notify('共通編集を有効にしました（他ページ '+count+' 件）。');
         }
       });
@@ -8781,7 +8828,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
        if(typeof e.menuItems==='string')e.menuItems=rowLinks(e.menuItems);
      }
    }
-   if(typeof project.header?.extraLinks==='string')project.header.extraLinks=rowLinks(project.header.extraLinks);
+   for(const hd of [commonHeader(),...HEADER_DEVICES.filter(hasDeviceHeader).map(d=>siteHeader(d))])if(typeof hd.extraLinks==='string')hd.extraLinks=rowLinks(hd.extraLinks);
    return updates;
  }
  // Preserve redirects for renamed URLs that were explicitly marked as published.
@@ -9367,7 +9414,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
    const scroll=(label,key)=>`<label class="layout-field"><span>${label}のスクロール</span><select data-layout-field="${key}"><option value="independent"${l[key]==='independent'?' selected':''}>領域ごとにスクロール</option><option value="none"${l[key]==='none'?' selected':''}>スクロールしない</option></select></label>`;
    const active=layoutFlags(l);
    panel.innerHTML=`<div class="section-head">画面レイアウト</div>
-    <div class="layout-header-entry"><div><strong>共通ヘッダー</strong><p class="layout-note">全ページ共通のヘッダーの表示・高さ・ロゴ・メニューを設定します。</p></div><button id="layoutOpenHeader" type="button" class="small-btn fullbtn">${siteHeader().enabled?"ヘッダーを編集":"ヘッダーを追加・編集"}</button></div>
+    <div class="layout-header-entry"><div><strong>ヘッダー（共通・端末別）</strong><p class="layout-note">共通設定または端末別の表示・高さ・ロゴ・メニューを設定します。</p></div><button id="layoutOpenHeader" type="button" class="small-btn fullbtn">${siteHeader().enabled?"ヘッダーを編集":"ヘッダーを追加・編集"}</button></div>
     <p class="layout-note">各領域に見出し・文章・画像・ボタンなど、通常のパーツを追加できます。領域を選択して「パーツ」から配置してください。</p>
     <div class="layout-label">構成を選択</div><div class="layout-presets">${presets}</div>
     <div class="layout-preview-caption">現在：${LAYOUT_NAMES[l.mode]}。選択中：${REGION_TITLES[activeLayoutRegion]}。領域を切り替えても各パーツの編集データは保持されます。</div>
@@ -9448,8 +9495,8 @@ body.msb-top-collapsed .msb-topbar-toggle{
    if(dev!=='desktop'){const base=WIDTH[dev];return `left:${(r.x/base*100).toFixed(4)}%;top:${r.y}px;width:${(r.w/base*100).toFixed(4)}%;height:${r.h}px;`}
    return `left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;`;
  }
- function exportHeaderForPage(p){
-   const hd=siteHeader(),enabled=hd.enabled===true;
+ function exportHeaderVariant(p,dev){
+   const hd=siteHeader(dev),enabled=hd.enabled===true;
    if(!enabled)return {html:'',css:'',script:''};
    const h=htmlEscape;
    const title=hd.title||project.title||'サイト';
@@ -9464,7 +9511,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
      const children=g.children.map(q=>`<a href="${attr(pageHref(q,p))}"${q.id===p.id?' aria-current="page"':''}>${h(q.title)}</a>`).join('');
      return `<div class="site-menu-item has-children${active?' active':''}">${parent}<button type="button" class="site-sub-toggle" aria-expanded="false" aria-label="${attr(g.root.title)} の下位ページを表示">▾</button><div class="site-submenu">${children}</div></div>`;
    }).join(''):'';
-   const extras=additionalHeaderLinks().map(x=>`<div class="site-menu-item"><a href="${attr(normalSiteLink(x.url,p))}"${/^https?:/i.test(x.url)?' target="_blank" rel="noopener noreferrer"':''}>${h(x.label)}</a></div>`).join('');
+   const extras=additionalHeaderLinks(hd).map(x=>`<div class="site-menu-item"><a href="${attr(normalSiteLink(x.url,p))}"${/^https?:/i.test(x.url)?' target="_blank" rel="noopener noreferrer"':''}>${h(x.label)}</a></div>`).join('');
    const logoHtml=logo?`<img class="site-nav-logo" src="${attr(logo)}" alt="" style="height:${logoSize}px">`:'';
    const searchData=project.pages.flatMap(q=>{
      const rows=[{title:q.title,url:pageHref(q,p),excerpt:q.title}];
@@ -9534,7 +9581,7 @@ body.site-nav-menu-open{overflow:hidden}
  .site-nav-brand{order:1;font-size:${Math.min(brandSize,26)}px}
  .site-nav-brand span{max-width:calc(100vw - 158px)}
  .site-nav-actions{order:2;flex:0 0 auto;margin-left:auto}
- .site-nav-links,.site-nav-links.align-left{display:flex;position:fixed;top:0;left:0;right:auto;bottom:0;width:min(250px,70vw);height:100vh;height:100dvh;max-height:none;overflow-y:auto;overscroll-behavior:contain;background:${bgcolor};color:${color};border:0;box-shadow:10px 0 28px #0005;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;padding:0 0 16px;z-index:1102;margin:0;transform:translateX(-105%);visibility:hidden;pointer-events:none;transition:transform .22s ease,visibility .22s}
+ .site-nav-links,.site-nav-links.align-left{display:flex;position:fixed;top:0;left:0;right:auto;bottom:0;width:${headerDrawerWidth(hd)==null?'min(250px,70vw)':`min(${headerDrawerWidth(hd)}px,100vw)`};height:100vh;height:100dvh;max-height:none;overflow-y:auto;overscroll-behavior:contain;background:${bgcolor};color:${color};border:0;box-shadow:10px 0 28px #0005;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;padding:0 0 16px;z-index:1102;margin:0;transform:translateX(-105%);visibility:hidden;pointer-events:none;transition:transform .22s ease,visibility .22s}
  .site-nav-links.mobile-open{transform:translateX(0);visibility:visible;pointer-events:auto}
  .site-nav-drawer-top{display:flex;align-items:center;gap:0;min-height:48px;padding:6px 10px;border-bottom:0}
  .site-menu-item{display:flex;flex-wrap:wrap;justify-content:space-between;border-bottom:0;min-height:44px}
@@ -9591,7 +9638,25 @@ body.site-nav-menu-open{overflow:hidden}
  window.addEventListener('scroll',headerScroll,{passive:true});
  document.querySelectorAll('.msb-site-scrollport,.msb-region-main').forEach(n=>n.addEventListener('scroll',headerScroll,{passive:true}));headerScroll();
 })();<\/script>`;
-   return {html,css:scopedHeaderCss,script};
+   if(!dev)return {html,css:scopedHeaderCss,script};
+   // Unique IDs keep each device's search and drawer independent.
+   const ids=['site-top-navigation','site-page-drawer','site-search-input','siteSearchIndex'];
+   const unique=value=>ids.reduce((out,id)=>out.replaceAll(id,id+'-'+dev),value);
+   const variantHTML=html.replace(/\b(id|for|aria-controls)="(site-top-navigation|site-page-drawer|site-search-input|siteSearchIndex)"/g,(_m,key,id)=>key+'="'+id+'-'+dev+'"').replace('<header ','<header data-msb-header-device="'+dev+'" ');
+   const variantScript=unique(script)
+     .replace('function closeNav(){',"function closeNav(){const wasOpen=nav?.classList.contains('mobile-open');")
+     .replace("document.body.classList.remove('site-nav-menu-open');", "if(wasOpen)document.body.classList.remove('site-nav-menu-open');")
+     .replace("window.addEventListener('resize',", "window.addEventListener('msb:profilechange',()=>{if(document.documentElement.dataset.msbActive!==header.dataset.msbHeaderDevice){closeNav();closeSearch()}});window.addEventListener('resize',");
+   return {html:variantHTML,css:scopedHeaderCss+'\n.msb-screen-layout{--msb-global-header-bg:'+bgcolor+'!important}',script:variantScript};
+ }
+ function exportHeaderForPage(p){
+   // Keep legacy export byte-for-byte equivalent when no individual header exists.
+   if(!HEADER_DEVICES.some(hasDeviceHeader))return exportHeaderVariant(p);
+   const variants=HEADER_DEVICES.map(dev=>({dev,...exportHeaderVariant(p,dev)}));
+   const hide=HEADER_DEVICES.map(dev=>'html:not([data-msb-active="'+dev+'"]) .site-nav-header[data-msb-header-device="'+dev+'"]{display:none!important}').join('\n');
+   // The existing profile bootstrap activates the matching stylesheet before first paint.
+   const styles=variants.filter(v=>v.html).map(v=>'</style><style data-msb-profile="'+v.dev+'" media="not all">'+v.css+'</style><style>').join('');
+   return {html:variants.map(v=>v.html).join(''),css:hide+styles,script:variants.map(v=>v.script).join('')};
  }
 
  const MSB_CAROUSEL_CSS=String.raw`
@@ -9765,7 +9830,7 @@ body:has(.msb-screen-layout){padding:0!important;margin:0!important}
      const items=regionPartList(p,key),tall=Math.max(0,...items.map(e=>{const r=rect(e,'desktop',p);return r.y+r.h+24}));
      return `<aside class="msb-region msb-region-${key}" data-scroll="${attr(l[key+'Scroll'])}"><div class="msb-region-content" style="min-height:max(100%,${Math.ceil(tall)}px)"><div class="msb-region-text">${htmlEscape(l[key+'Text'])}</div>${parts}</div></aside>`;
    };
-   const start=`<div class="msb-screen-layout" style="--msb-global-header-bg:${attr(validColor(siteHeader().background||'#192438'))}">${headerHTML}${slot('top',f[0])}${slot('left',f[1])}${slot('right',f[2])}${slot('bottom',f[3])}<div class="msb-region-main">`;
+   const start=`<div class="msb-screen-layout" style="--msb-global-header-bg:${attr(validColor(commonHeader().background||'#192438'))}">${headerHTML}${slot('top',f[0])}${slot('left',f[1])}${slot('right',f[2])}${slot('bottom',f[3])}<div class="msb-region-main">`;
    return {css,start,end:'</div></div>'};
  }
 
@@ -9946,6 +10011,50 @@ if(new URLSearchParams(location.search).get('msb_diag')==='1'){
   document.addEventListener('DOMContentLoaded',apply,{once:true});
 })();<\/script>`;
 
+ const MSB_CENTER_MOBILE_CSS=`@media screen{
+ html[data-msb-active="mobile"]{overflow-x:clip}
+ html[data-msb-active="mobile"] body{overflow-x:clip}
+ html[data-msb-active="mobile"] main#page-top{
+  width:390px!important;max-width:none!important;
+  transform-origin:top left;
+  transform:var(--msb-center-mobile-transform,none);
+  margin-left:var(--msb-center-mobile-left,auto)!important;
+  margin-right:0!important;
+  margin-bottom:var(--msb-center-mobile-bottom,0px);
+ }
+ }`;
+ const MSB_CENTER_MOBILE_SCRIPT=`<script>(function(){
+  const root=document.documentElement,site=document.getElementById('page-top');
+  if(!site)return;
+  root.dataset.msbCenterMobile='true';
+  let queued=0;
+  function fit(){
+    queued=0;
+    if(root.dataset.msbActive!=='mobile'){
+      for(const key of ['--msb-center-mobile-transform','--msb-center-mobile-left','--msb-center-mobile-bottom'])site.style.removeProperty(key);
+      delete site.dataset.msbScale;return;
+    }
+    const parent=site.parentElement;
+    const cs=getComputedStyle(parent);
+    const width=Math.max(1,parent.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0));
+    const available=Math.min(width,root.clientWidth||width);
+    const scale=Math.min(1,available/390);
+    site.style.setProperty('--msb-center-mobile-transform',scale<1?'scale('+scale+')':'none');
+    site.style.setProperty('--msb-center-mobile-left',((available-390*scale)/2)+'px');
+    site.style.setProperty('--msb-center-mobile-bottom',((scale-1)*site.offsetHeight)+'px');
+    site.dataset.msbScale=String(scale);
+  }
+  function schedule(){if(!queued)queued=requestAnimationFrame(fit)}
+  window.addEventListener('resize',schedule,{passive:true});
+  window.addEventListener('msb:profilechange',schedule);
+  window.addEventListener('msb:layoutchange',schedule);
+  window.addEventListener('load',schedule,{once:true});
+  if(typeof ResizeObserver!=='undefined'){
+    const observer=new ResizeObserver(schedule);observer.observe(site);observer.observe(root);
+  }
+  fit();
+})();<\/script>`;
+
  const MSB_PUBLIC_TEXT_GUARD=`<script>(function(){
   'use strict';
   // Keep the authored device layout as the starting point. In particular,
@@ -9966,6 +10075,12 @@ if(new URLSearchParams(location.search).get('msb_diag')==='1'){
     for(const el of items){el.style.removeProperty('top');el.style.removeProperty('height')}
     for(const band of bands){band.style.removeProperty('top');band.style.removeProperty('height')}
     canvas.style.removeProperty('min-height');
+    // v2.75: the centered mobile canvas now uses its authored logical width.
+    // Do not grow text or move adjacent parts after the editor has positioned them.
+    if(document.documentElement.dataset.msbCenterMobile==='true'&&document.documentElement.dataset.msbActive==='mobile'){
+      for(const t of canvas.querySelectorAll('.txt.view-mobile[data-msb-original-font-size]'))t.style.fontSize=t.dataset.msbOriginalFontSize+'px';
+      return;
+    }
     const initialHeight=canvas.offsetHeight;
     const entries=items.map(item=>({
       item,top:item.offsetTop,left:item.offsetLeft,width:item.offsetWidth,
@@ -10294,7 +10409,7 @@ if(new URLSearchParams(location.search).get('msb_diag')==='1'){
        i=j;
      }
      if(!groups.length)continue;
-     const list=(p.elements||[]).filter(e=>e.type!=='sidebar'&&!(e.type==='menu'&&menuPin(e)!=='none')).map(e=>{
+     const list=(p.elements||[]).filter(e=>e.type!=='sidebar'&&!(e.type==='menu'&&menuPin(menuDeviceView(e,dev))!=='none')).map(e=>{
        const r=rect(e,dev,p);
        const cy=r.y+r.h/2;
        const index=bands.findIndex(b=>cy>=b.y&&cy<b.y+b.h);
@@ -10441,6 +10556,7 @@ if(new URLSearchParams(location.search).get('msb_diag')==='1'){
    const siteTitle=project.title||'サイト',h=htmlEscape;
    // Hybrid code pages must remain truly responsive. Scaling a nested iframe via CSS zoom breaks hit testing in Chromium.
    const stretchOnExport=!hybridCodePage(p)&&p.publishWidth!=='center';
+   const centerMobile=!stretchOnExport&&!hybridCodePage(p)&&p.contentMode!=='popup';
    const hdr=exportHeaderForPage(p),showHeader=siteHeader().enabled===true,hd=siteHeader();
    const headerHTML=hdr.html,headerCSS=hdr.css;
    const exportBlocks=(items)=>items.map(e=>{
@@ -10456,7 +10572,8 @@ if(new URLSearchParams(location.search).get('msb_diag')==='1'){
      };
      const hasUnbreakableContact=['desktop','tablet','tabletLandscape','mobile'].some(unbreakableContact);
 
-     if(['menu','sidebar'].includes(e.type))body=menuMarkup(e,false,p);
+     if(e.type==='menu')body=PART_DEVICES.map(d=>menuMarkup(menuDeviceView(e,d),false,p).replace('<div class="msb-menu ','<div data-msb-menu-device="'+d+'" class="msb-menu ')).join('');
+     else if(e.type==='sidebar')body=menuMarkup(e,false,p);
      else if(e.type==='carousel')body=carouselMarkup(e);
      else if(e.type==='filePicker')body=filePartMarkup(e,false);
      else if(FORM_INPUT_TYPES.has(e.type))body=variants(dev=>`<div class="view-${dev}" style="display:block;width:100%;height:100%">${formInputMarkup(e,dev,false,p)}</div>`);
@@ -10471,7 +10588,7 @@ if(new URLSearchParams(location.search).get('msb_diag')==='1'){
      }):'';
      else if(e.type==='icon')body=variants(dev=>`<span class="view-${dev}" style="display:block;width:100%;height:100%">${msbIconMarkup(e,dev,p)}</span>`);
    else if(e.type==='heading'||e.type==='text'||e.type==='button')body=variants(dev=>`<span class="txt view-${dev}${e.type==='button'?' btn':''}${unbreakableContact(dev)?' msb-nowrap-contact':''}" style="${attr(styled(dev))}">${e.type==='button'?msbButtonContents(e,dev,p):renderGradientRich(e,dev,p)}</span>`);
-     else if(e.type==='box')body=variants(dev=>`<span class="shape view-${dev}${partText(e,dev)?' has-caption':''}" style="${attr(styled(dev))};${partText(e,dev)?'justify-content:'+(({top:'flex-start',middle:'center',bottom:'flex-end'})[styleSource(e,dev,p).boxTextVertical]||'center')+';':''}">${partText(e,dev)?`<span class="shape-caption">${renderGradientRich(e,dev,p)}</span>`:''}</span>`);
+     else if(e.type==='box')body=variants(dev=>`<span class="shape view-${dev}${partText(e,dev)?' has-caption':''}" style="${attr(styled(dev))};${partText(e,dev)?'justify-content:'+(({top:'flex-start',middle:'safe center',bottom:'safe flex-end'})[styleSource(e,dev,p).boxTextVertical]||'center')+';':''}">${partText(e,dev)?`<span class="shape-caption">${renderGradientRich(e,dev,p)}</span>`:''}</span>`);
      else if(e.type==='line')body=variants(dev=>`<span class="line view-${dev}" style="${attr(linePartPaint(e,dev,p))}"></span>`);
      else if(e.type==='pdf'){
        const pdf=safePDF(e.embedUrl);
@@ -10499,7 +10616,7 @@ if(new URLSearchParams(location.search).get('msb_diag')==='1'){
      if(hasHoverContent(e)){
        const altBody=e.type==='image'?variants(dev=>{const t=typography(e,dev,p);return `<img class="view-${dev}" src="${attr(safeBackgroundImage(e.hoverAltImage))}" alt="${attr(e.text||'')}" style="width:100%;height:100%;object-fit:${t.imageFit};opacity:${t.opacity/100};border-radius:${t.radius}px;box-shadow:${shadowStyle(t.shadow)}">`})
          :['heading','text','button'].includes(e.type)?variants(dev=>`<span class="txt view-${dev}${e.type==='button'?' btn':''}" style="${attr(styled(dev))}">${widthInkMarkup(styleSource(e,dev,p),gradientMode(styleSource(e,dev,p))==='none'?h(e.hoverAltText):`<span class="${gradientClass(styleSource(e,dev,p))}" style="${attr(gradientInlineStyle(styleSource(e,dev,p)))}">${h(e.hoverAltText)}</span>`,e.type==='button'?'button':'text')}</span>`)
-         :e.type==='box'?variants(dev=>`<span class="shape view-${dev}${partText(e,dev)?' has-caption':''}" style="${attr(styled(dev))};background:${attr(validColor(e.hoverAltBg))};${partText(e,dev)?'justify-content:'+(({top:'flex-start',middle:'center',bottom:'flex-end'})[styleSource(e,dev,p).boxTextVertical]||'center')+';':''}">${partText(e,dev)?`<span class="shape-caption">${renderGradientRich(e,dev,p)}</span>`:''}</span>`):'';
+         :e.type==='box'?variants(dev=>`<span class="shape view-${dev}${partText(e,dev)?' has-caption':''}" style="${attr(styled(dev))};background:${attr(validColor(e.hoverAltBg))};${partText(e,dev)?'justify-content:'+(({top:'flex-start',middle:'safe center',bottom:'safe flex-end'})[styleSource(e,dev,p).boxTextVertical]||'center')+';':''}">${partText(e,dev)?`<span class="shape-caption">${renderGradientRich(e,dev,p)}</span>`:''}</span>`):'';
        if(altBody)body=`<span class="msb-hover-original">${body}</span><span class="msb-hover-alt">${altBody}</span>`;
      }
      const action=clickActionType(e),actionEnabled=action!=='none'&&['button','heading','text','box','image','icon'].includes(e.type);
@@ -10520,7 +10637,7 @@ if(new URLSearchParams(location.search).get('msb_diag')==='1'){
        const clickAttrs=actionEnabled?` data-msb-click-action="${attr(action)}" data-msb-click-targets="${attr(clickTargetIds(e).join(','))}" data-msb-copy-text="${attr(e.clickCopyText||'')}" data-msb-popup-page="${attr(e.clickPopupPageId||'')}" data-msb-popup-title="${attr(e.clickPopupTitle||'')}" data-msb-popup-text="${attr(e.clickPopupText||'')}" data-msb-dropdown-text="${attr(e.clickDropdownText||'')}" data-msb-dropdown-bg="${attr(e.clickDropdownBg||'#ffffff')}" data-msb-dropdown-color="${attr(e.clickDropdownColor||'#263649')}" data-msb-dropdown-width="${clamp(num(e.clickDropdownWidth,0),0,1000)}" data-msb-dropdown-height="${clamp(num(e.clickDropdownHeight,320),100,900)}" data-msb-dropdown-fixed="${e.clickDropdownFixedHeight===true?'true':'false'}" data-msb-qa-wide="${e.qaDedicated&&e.qaWideAuto===true?'true':'false'}" data-msb-dropdown-radius="${clamp(num(e.clickDropdownRadius,10),0,100)}" data-msb-dropdown-font="${attr(fontStack(e.clickDropdownFontFamily||'system'))}" data-msb-dropdown-size="${clamp(num(e.clickDropdownFontSize,15),8,72)}" data-msb-dropdown-weight="${clamp(num(e.clickDropdownFontWeight,400),100,900)}" data-msb-dropdown-line="${clamp(num(e.clickDropdownLineHeight,1.75),.8,3.5)}" data-msb-dropdown-letter="${clamp(num(e.clickDropdownLetterSpacing,0),-3,20)}" data-msb-dropdown-align="${attr(['left','center','right'].includes(e.clickDropdownAlign)?e.clickDropdownAlign:'left')}" data-msb-dropdown-pad-x="${clamp(num(e.clickDropdownPaddingX,19),0,90)}" data-msb-dropdown-pad-y="${clamp(num(e.clickDropdownPaddingY,16),0,90)}" data-msb-dropdown-border="${clamp(num(e.clickDropdownBorderWidth,1),0,12)}" data-msb-dropdown-border-color="${attr(validColor(e.clickDropdownBorderColor||'#d3deeb'))}" data-msb-dropdown-shadow="${clamp(num(e.clickDropdownShadow,2),0,3)}" data-msb-dropdown-side="${attr(['left','center','right'].includes(e.clickDropdownSide)?e.clickDropdownSide:'left')}" data-msb-dropdown-gap="${clamp(num(e.clickDropdownGap,6),0,60)}" data-msb-dropdown-arrow="${e.clickDropdownArrow===false?'false':'true'}" data-msb-click-group="${attr(e.clickTabGroup||'default')}" data-msb-start-open="${e.clickStartOpen===true?'true':'false'}" data-msb-submit-url="${attr(e.clickSubmitUrl||'')}" data-msb-confirm-order="${attr(e.clickConfirmOrder||'')}" data-msb-confirm-show-empty="${e.clickConfirmShowEmpty===false?'false':'true'}"`:'';
      const qaDeviceAttrs=e.qaDedicated&&action==='dropdown'?` data-msb-qa-devices="${attr(JSON.stringify(Object.fromEntries(PART_DEVICES.map(dev=>[dev,qaExportDeviceData(e,dev)]))))}"`: '';
      const qaIndicatorVars=e.qaDedicated&&action==='dropdown'?`;--msb-qa-mark-size:${clamp(num(e.clickDropdownMarkSize,20),8,60)}px;--msb-qa-mark-right:${clamp(num(e.clickDropdownMarkRight,12),0,80)}px;--msb-qa-mark-color:${e.clickDropdownMarkColor?attr(validColor(e.clickDropdownMarkColor)):'currentColor'}`:'';
-     return `<div id="anchor-part-${id}"${clickAttrs}${qaDeviceAttrs}${appFileAttrs}${fileTrigger}${formAttrs} class="item item-${id}${e.type==='line'?' item-line':''}${e.qaDedicated&&e.type==='button'?' msb-qa-dedicated':''}${['box','button','heading','text','image'].includes(e.type)?' msb-painted-surface':''}${e.printHide?' no-print':''}${['menu','sidebar'].includes(e.type)?' menu-part':''}${menuPin(e)!=='none'?' msb-button-fixed msb-button-fixed-'+(menuPin(e)==='top-left'?'left':'right'):''} ${fxClassList(e)}${hasHoverContent(e)?' has-hover-swap':''}${hasUnbreakableContact?' msb-has-nowrap-contact':''}" style="${attr(fxVariables(e))}${qaIndicatorVars}${e.type==='html'&&e.htmlAppMode==='resource'?';display:none!important':''}" data-msb-part-type="${attr(e.type)}">${contents}${tooltip}</div>`;
+     return `<div id="anchor-part-${id}"${clickAttrs}${qaDeviceAttrs}${appFileAttrs}${fileTrigger}${formAttrs} class="item item-${id}${e.type==='line'?' item-line':''}${e.qaDedicated&&e.type==='button'?' msb-qa-dedicated':''}${['box','button','heading','text','image'].includes(e.type)?' msb-painted-surface':''}${e.printHide?' no-print':''}${['menu','sidebar'].includes(e.type)?' menu-part':''}${e.type==='menu'&&menuPin(e)!=='none'?' msb-button-fixed msb-button-fixed-'+(menuPin(e)==='top-left'?'left':'right'):''} ${fxClassList(e)}${hasHoverContent(e)?' has-hover-swap':''}${hasUnbreakableContact?' msb-has-nowrap-contact':''}" style="${attr(fxVariables(e))}${qaIndicatorVars}${e.type==='html'&&e.htmlAppMode==='resource'?';display:none!important':''}" data-msb-part-type="${attr(e.type)}"${e.type==='menu'?` data-msb-menu-pins="${attr(JSON.stringify(Object.fromEntries(PART_DEVICES.map(d=>[d,menuPin(menuDeviceView(e,d))]))))}"`: ''}>${contents}${tooltip}</div>`;
    }).join('\n');
    const codePage=hybridCodePage(p);
    const codeHost=codePage?`<div class="msb-code-host"><iframe title="${attr(p.title)}" referrerpolicy="no-referrer" sandbox="${attr(hybridSandbox(p))}" srcdoc="${attr(visitorThemeCodeSrc(p))}"></iframe></div>`:'';
@@ -10567,7 +10684,7 @@ if(new URLSearchParams(location.search).get('msb_diag')==='1'){
        allSections(p).map(s=>{const st=backgroundValues(s,dev);return `.site-bleed>.band-${validSlug(s.id)}{background-size:${bleedImageSize(st)}!important;background-position:${backgroundPosition(st.backgroundPosition)}!important}`}).join('');
    };
    const H=codePage?hybridHeight(p,'desktop'):pageHeight('desktop',p),T=codePage?hybridHeight(p,'tablet'):pageHeight('tablet',p),L=codePage?hybridHeight(p,'tabletLandscape'):pageHeight('tabletLandscape',p),M=codePage?hybridHeight(p,'mobile'):pageHeight('mobile',p);
-   const googleFonts=getGoogleFontUrl([{...p,elements:[...p.elements,...REGION_KEYS.flatMap(key=>regionPartList(p,key))]}]).replace('&display=swap','&display=optional');
+   const googleFonts=getGoogleFontUrl([{...p,elements:[...p.elements,...REGION_KEYS.flatMap(key=>regionPartList(p,key))]}]);
    return `<!doctype html>\n<html lang="ja">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n${MSB_PUBLIC_PROFILE_BOOT}\n<title>${h(seoPageTitle(p))}</title>\n${seoPageDescription(p)?`<meta name="description" content="${attr(seoPageDescription(p))}">\n`:''}${seoCanonical(p)?`<link rel="canonical" href="${attr(seoCanonical(p))}">\n`:''}${faviconLink()}\n${googleFonts?`<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link rel="stylesheet" href="${attr(googleFonts)}">\n`:''}<style>\n*{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}#page-top,.item[id^="anchor-part-"],.bg-band[id^="anchor-section-"]{scroll-margin-top:${showHeader&&headerPosition(hd)!=='normal'?clamp(num(hd.height,62),1,160)+12:12}px}body{margin:0;background:#e9eef4;font-family:${unifiedTextFont()?'"Noto Sans JP",Meiryo,sans-serif':'-apple-system,BlinkMacSystemFont,"Segoe UI",Meiryo,sans-serif'};color:#202936}main{width:100%;max-width:1000px;min-height:${H}px;position:relative;background-color:${attr(p.background||'#ffffff')};${bgCSS}margin:0 auto;overflow:hidden}.bg-band{position:absolute;left:0;width:100%;z-index:0;pointer-events:none}${bandStyles}.item{position:absolute;z-index:2;overflow:visible;overflow-wrap:anywhere}.item-body{display:block;width:100%;height:100%;overflow:hidden;text-decoration:none;color:inherit;transition:transform .18s ease,box-shadow .18s ease}.item-line .item-body{overflow:visible}
 /* v2.17: Painted surfaces own their corner clipping. The outer item-body must
    not clip the box-shadow that extends beyond the rounded surface. */
@@ -10585,19 +10702,19 @@ if(new URLSearchParams(location.search).get('msb_diag')==='1'){
 .item .txt.msb-nowrap-contact{white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;width:max-content;min-width:100%;max-width:none}
 .view-tablet,.view-tabletLandscape,.view-mobile{display:none!important}.btn{display:flex;align-items:center;justify-content:center;padding:6px 12px;text-align:center}.shape{display:block;width:100%;height:100%}.shape.has-caption{display:flex;flex-direction:column;justify-content:center;white-space:pre-wrap;overflow-wrap:anywhere}.shape.has-caption>.shape-caption{display:block;width:100%;min-width:0}.line{display:block;width:100%;height:100%;border-top:2px solid;margin-top:0} .item img,.item iframe,.item video{display:block;width:100%;height:100%;object-fit:cover;border:0} .item iframe[title="HTML埋め込み"]{zoom:var(--msb-embedded-inv-zoom,1)}.embed-wrap{display:flex;flex-direction:column;width:100%;height:100%;background:#fff;overflow:hidden}.embed-wrap iframe{display:block;width:100%;min-height:0;flex:1;border:0}.embed-open{display:block;flex:none;text-align:center;font-size:13px;line-height:1.4;padding:9px 5px;color:#125db1;background:#eef5fd;text-decoration:underline;word-break:break-word}.embed-open:focus-visible{outline:2px solid #2679dc;outline-offset:-2px}.embed-missing{height:100%;display:flex;align-items:center;justify-content:center;color:#697b92;background:#eff3f9;border:2px dashed #bbc9d9;font-size:14px}.video-empty{display:flex;align-items:center;justify-content:center;width:100%;height:100%;color:#fff;background:#19283e}.lift:hover .item-body{transform:translateY(-5px);box-shadow:0 12px 26px #152b463d}.hover-bubble{position:absolute;z-index:50;left:50%;top:calc(100% + 9px);transform:translateX(-50%);width:max-content;max-width:260px;min-width:0;background:#223249;color:#fff;padding:9px 12px;font-size:12px;line-height:1.55;border-radius:7px;box-shadow:0 6px 16px #101a2b3d;white-space:pre-wrap;overflow-wrap:anywhere;pointer-events:none;opacity:0;transition:opacity .15s ease}.item:hover .hover-bubble,.item:focus-within .hover-bubble{opacity:1;transition-delay:var(--msb-tooltip-delay,0s)}\n${devBandCSS('desktop')}\n${devCSS('desktop')}\n/* v1.22: device profiles follow the orientation chosen by the shared resolver. */
 </style><style data-msb-profile="tablet" media="not all">
-.view-desktop{display:none!important}.view-tablet{display:block!important}.view-tablet.btn{display:flex!important}main{max-width:720px;min-height:${T}px}
+.view-desktop{display:none!important}.view-tablet{display:block!important}.view-tablet.btn{display:flex!important}.view-tablet.shape.has-caption{display:flex!important}main{max-width:720px;min-height:${T}px}
 ${devBandCSS('tablet')}
 ${bandEndCSS('tablet')}
 ${devicePageBgCSS('tablet')}
 ${devCSS('tablet')}
 </style><style data-msb-profile="tabletLandscape" media="not all">
-.view-desktop,.view-tablet{display:none!important}.view-tabletLandscape{display:block!important}.view-tabletLandscape.btn{display:flex!important}main{max-width:1024px;min-height:${L}px}
+.view-desktop,.view-tablet{display:none!important}.view-tabletLandscape{display:block!important}.view-tabletLandscape.btn{display:flex!important}.view-tabletLandscape.shape.has-caption{display:flex!important}main{max-width:1024px;min-height:${L}px}
 ${devBandCSS('tabletLandscape')}
 ${bandEndCSS('tabletLandscape')}
 ${devicePageBgCSS('tabletLandscape')}
 ${devCSS('tabletLandscape')}
 </style><style data-msb-profile="mobile" media="not all">
-.view-desktop,.view-tablet,.view-tabletLandscape{display:none!important}.view-mobile{display:block!important}.view-mobile.btn{display:flex!important}main{max-width:390px;min-height:${M}px}
+.view-desktop,.view-tablet,.view-tabletLandscape{display:none!important}.view-mobile{display:block!important}.view-mobile.btn{display:flex!important}.view-mobile.shape.has-caption{display:flex!important}main{max-width:390px;min-height:${M}px}
 ${devBandCSS('mobile')}
 ${bandEndCSS('mobile')}
 ${devicePageBgCSS('mobile')}
@@ -10613,6 +10730,8 @@ ${MENU_PUBLIC_CSS}
 ${MSB_SPLIT_MENU_PUBLIC_CSS}
 ${MENU_PUBLIC_ICON_CSS}
 
+/* v2.81: only the active device's menu is displayed. */
+${PART_DEVICES.map(d=>'html:not([data-msb-active="'+d+'"]) [data-msb-menu-device="'+d+'"]{display:none!important}').join('\n')}
 /* v1.26: pinned navigation button, independent of the authored canvas. */
 .item.menu-part.msb-button-fixed{
  position:fixed!important;top:calc(env(safe-area-inset-top,0px) + 12px)!important;
@@ -10756,11 +10875,12 @@ main#page-top{background:transparent!important;background-image:none!important}
 }
 @media print{.site-bleed{display:none!important}main{overflow:hidden!important;background-color:${attr(p.background||'#ffffff')}!important}}`:''}
 /* Preserve the background image layout of each device after full-bleed sizing rules. */
+${centerMobile?MSB_CENTER_MOBILE_CSS:''}
 ${bleedBackgroundCSS('desktop')}
 </style><style data-msb-profile="tablet" media="not all">${bleedBackgroundCSS('tablet')}</style>
 <style data-msb-profile="tabletLandscape" media="not all">${bleedBackgroundCSS('tabletLandscape')}</style>
 <style data-msb-profile="mobile" media="not all">${bleedBackgroundCSS('mobile')}
-</style>\n<script>window.__msbApplyProfile?.();<\/script>\n</head>\n<body>${autofillOwners}${screen.start}${screen.css?'':headerHTML}${stretchOnExport?`<div class="site-bleed" aria-hidden="true">${bands}</div>`:''}<main id="page-top">\n${anchoredBands}\n${blocks}\n</main>${screen.end}${stretchOnExport?`<script>(function(){const site=document.querySelector('main'),backdrop=document.querySelector('.site-bleed');function placeBackdropBands(){
+</style>\n<script>window.__msbApplyProfile?.();<\/script>\n</head>\n<body>${autofillOwners}${screen.start}${screen.css?'':headerHTML}${stretchOnExport?`<div class="site-bleed" aria-hidden="true">${bands}</div>`:''}<main id="page-top">\n${anchoredBands}\n${blocks}\n</main>${screen.end}${centerMobile?MSB_CENTER_MOBILE_SCRIPT:''}${stretchOnExport?`<script>(function(){const site=document.querySelector('main'),backdrop=document.querySelector('.site-bleed');function placeBackdropBands(){
  if(!backdrop)return;
  const inside=[...site.querySelectorAll('.bg-band')],outside=[...backdrop.querySelectorAll('.bg-band')];
  // Align the full-bleed background with the *painted* foreground.
@@ -11656,7 +11776,7 @@ window.addEventListener('resize',fit,{passive:true});window.addEventListener('ms
     closeMenus();
     if(menu && menu.classList.contains('mode-click'))menu.querySelector('.msb-menu-trigger')?.focus();
   });
-})();<\/script>${hdr.script}<script>(function(){function pinRails(){document.querySelectorAll('.item.menu-part .msb-menu.mode-edge:not(.sidebar-scroll-away)').forEach(function(menu){const part=menu.closest('.item.menu-part');if(part&&part.parentElement!==document.body){document.body.appendChild(part);part.classList.add('msb-sidebar-fixed')}})}function pinButtons(){document.querySelectorAll('.item.menu-part.msb-button-fixed').forEach(function(part){if(part.parentElement!==document.documentElement)document.documentElement.appendChild(part)})}function run(){pinRails();pinButtons()}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run()})()<\/script><script>(function(){
+})();<\/script>${hdr.script}<script>(function(){function pinRails(){document.querySelectorAll('.item.menu-part .msb-menu.mode-edge:not(.sidebar-scroll-away)').forEach(function(menu){const part=menu.closest('.item.menu-part');if(part&&part.parentElement!==document.body){document.body.appendChild(part);part.classList.add('msb-sidebar-fixed')}})}const buttonOrigins=new WeakMap();let lastProfile='';function pinButtons(){const d=document.documentElement.getAttribute('data-msb-active')||'desktop';if(d===lastProfile)return;lastProfile=d;document.querySelectorAll('.item.menu-part[data-msb-menu-pins]').forEach(function(part){if(!buttonOrigins.has(part)){const marker=document.createComment('menu original position');part.before(marker);buttonOrigins.set(part,marker)}const pin=JSON.parse(part.dataset.msbMenuPins)[d]||'none';part.classList.toggle('msb-button-fixed',pin!=='none');part.classList.toggle('msb-button-fixed-left',pin==='top-left');part.classList.toggle('msb-button-fixed-right',pin==='top-right');part.querySelectorAll('[data-msb-menu]').forEach(m=>{m.classList.remove('open');m.querySelector('.msb-menu-trigger')?.setAttribute('aria-expanded','false')});if(pin!=='none'){if(part.parentElement!==document.documentElement)document.documentElement.appendChild(part)}else{const marker=buttonOrigins.get(part);if(marker.parentNode)marker.after(part)}})}window.addEventListener('msb:profilechange',pinButtons);function run(){pinRails();lastProfile='';pinButtons()}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run()})()<\/script><script>(function(){
  function setupOutside(){
   const rails=[...document.querySelectorAll('body>.item.menu-part:has(.msb-menu.edge-outside)')];
   if(!rails.length||document.querySelector('.msb-site-scrollport'))return;
@@ -11994,7 +12114,7 @@ setView(initialView);
  function openHeaderSettings(focusFavicon=false,enableIfMissing=false){
    if(focusFavicon){renderSiteSettingsPanel();dockOpen=true;openDock('site');return}
    cancelPlacement();finishInlineEdit();selectedId=null;selectedSectionId=null;headerSelected=true;
-   if(enableIfMissing&&siteHeader().enabled!==true){record();project.header=project.header||defaultHeader();project.header.enabled=true;saveLocal()}
+   if(enableIfMissing&&siteHeader().enabled!==true&&!HEADER_DEVICES.some(hasDeviceHeader)){record();commonHeader().enabled=true;saveLocal()}
    layoutPanelView='header';dockOpen=true;renderCanvas();renderLayoutPanel();openDock('layout');
    $('layoutPanel').scrollTop=0;
  }
@@ -12097,7 +12217,7 @@ setView(initialView);
      if(Array.isArray(st.sizeMarks))st.sizeMarks=st.sizeMarks.map(m=>({...m,
        fontSize:Math.max(num(m.fontSize,18)<8?4:8,Math.round(num(m.fontSize,18)*fontScale*10)/10)}));
      e.deviceStyles=e.deviceStyles||{};e.deviceStyles[targetDevice]=st;
-     copyQaDevice(e,sourceDevice,targetDevice);
+     copyQaDevice(e,sourceDevice,targetDevice);copyMenuDevice(e,sourceDevice,targetDevice);
      copyCarouselFont(e,sourceDevice,targetDevice);
      if(DEVICE_TEXT_TYPES.has(e.type)){
        seedDeviceTexts(e);e.deviceTexts[targetDevice]=text;
@@ -12458,13 +12578,16 @@ setView(initialView);
    }catch{notify('画像を読み込めませんでした。')}
  };
 
+ let headerLogoTarget=null;
  $('headerLogoFile').onchange=async ev=>{
+   const target=headerLogoTarget||{project,dev:hasDeviceHeader(device)?device:null};headerLogoTarget=null;
    const file=ev.target.files[0];ev.target.value='';if(!file)return;
    if(!(await supportedImageFile(file)))return unsupportedImageNotice();
    if(file.size>1024*1024)return notify('ロゴ画像は1MB以下を推奨します。ファイルを小さくしてください。');
    try{const src=await new Promise((ok,fail)=>{const reader=new FileReader();reader.onload=()=>ok(reader.result);reader.onerror=fail;reader.readAsDataURL(file)});
      if(!safeBackgroundImage(src))return notify('画像形式を確認してください。');
-     mutate(()=>siteHeader().logo=src);notify('ヘッダーロゴを設定しました。');
+     if(project!==target.project||(target.dev&&!hasDeviceHeader(target.dev)))return notify('ヘッダーの設定が変わったため、画像を再選択してください。');
+     mutate(()=>(target.dev?siteHeader(target.dev):commonHeader()).logo=src);notify('ヘッダーロゴを設定しました。');
    }catch{notify('ロゴ画像を読み込めませんでした。')}
  };
  $('faviconFile').onchange=async ev=>{const f=ev.target.files?.[0];ev.target.value='';if(f)await readFavicon(f)};
