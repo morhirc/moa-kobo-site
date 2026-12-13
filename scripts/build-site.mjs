@@ -29,7 +29,6 @@ const safeSlug = /^[\p{L}\p{N}\p{M}_-]+$/u;
 const reservedName = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$/i;
 const singleHtml = /^[\p{L}\p{N}\p{M}_-]+\.html$/u;
 const folderHtml = /^[\p{L}\p{N}\p{M}_-]+\/index\.html$/u;
-const assetName = /^assets\/msb-[0-9a-f]+-[0-9a-f]{8}-[0-9a-f]{8}(?:-[1-9][0-9]*)?\.(?:png|jpg|webp|gif|ico|avif)$/;
 const extraPublicFiles = new Set(['sitemap.xml', 'robots.txt', 'sitemap.html']);
 
 function normalizedSlug(slug) {
@@ -76,8 +75,10 @@ function insertExportBridge(html) {
   if (!html.includes('function buildExportFiles()') || !html.includes('function normalizeIndependentLayouts(')) {
     throw new Error('SiteBuilderの公開生成に必要な関数が見つかりません。');
   }
-  const anchor = ' refreshPanelLayout();\n renderAll();\n})();';
-  if (html.split(anchor).length !== 2) throw new Error('SiteBuilderの末尾構造が変更されています。生成ブリッジを確認してください。');
+  // 起動処理の末尾を検出。背景エフェクトの初期化がある版・ない版、CRLF/LFに対応。
+  const anchor = /\r?\n[ \t]*refreshPanelLayout\(\);[ \t]*\r?\n[ \t]*renderAll\(\);[ \t]*\r?\n(?:[ \t]*msbStartLiveBackgrounds\(\);[ \t]*\r?\n)?[ \t]*\}\)\(\);[ \t]*\r?\n[ \t]*<\/script>\s*<\/body>\s*<\/html>\s*$/;
+  const match = html.match(anchor);
+  if (!match) throw new Error('SiteBuilderの末尾構造が変更されています。生成ブリッジを確認してください。');
   const bridge = `
  // GitHub Actions専用の生成ブリッジ。UIと公開処理は同じSiteBuilderの関数を使用します。
  window.__buildSiteFromProjectJSON = (json) => {
@@ -89,7 +90,7 @@ function insertExportBridge(html) {
    return buildExportFiles();
  };
  `;
-  return html.replace(anchor, bridge + anchor);
+  return html.slice(0, match.index) + "\n" + bridge + html.slice(match.index);
 }
 function htmlEscape(value) {
   return String(value).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -121,7 +122,6 @@ function filenameForOldUrl(raw) {
   return rel;
 }
 function safeGeneratedName(filename, aliasFiles) {
-  if (assetName.test(filename)) return true;
   if (extraPublicFiles.has(filename) || filename === 'index.html' || singleHtml.test(filename) || folderHtml.test(filename)) return true;
   return aliasFiles.has(filename); // 以前から公開していた日本語記号を含む旧URLに限り許可
 }
@@ -193,25 +193,17 @@ async function main() {
     let size = 0;
     let publishedCount = 0;
     for (const [filename, content] of Object.entries(files)) {
-      // 移行管理資料を一般公開しない。公開サイトに必要なHTML・画像・XML・robots.txtのみ。
+      // 移行管理資料を一般公開しない。公開サイトに必要なHTML・XML・robots.txtのみ。
       if (['migration-urls.csv', 'redirects-apache.htaccess.txt', 'MIGRATION-README.txt'].includes(filename)) continue;
       if (!safeGeneratedName(filename, aliasFiles)) throw new Error(`予期しない生成ファイル名: ${filename}`);
-      let payload;
-      if (assetName.test(filename)) {
-        if (!content || typeof content.base64 !== 'string' || !/^[A-Za-z0-9+/]+={0,2}$/.test(content.base64)) throw new Error(`不正な画像データ: ${filename}`);
-        payload = Buffer.from(content.base64, 'base64');
-        if (payload.toString('base64').replace(/=+$/, '') !== content.base64.replace(/=+$/, '')) throw new Error(`画像データが破損しています: ${filename}`);
-      } else {
-        if (typeof content !== 'string') throw new Error(`${filename}の内容が文字列ではありません。`);
-        payload = Buffer.from(content, 'utf8');
-      }
-      const bytes = payload.length;
+      if (typeof content !== 'string') throw new Error(`${filename}の内容が文字列ではありません。`);
+      const bytes = Buffer.byteLength(content, 'utf8');
       size += bytes;
       publishedCount++;
       const destination = path.join(tempDir, filename);
       if (!destination.startsWith(tempDir + path.sep)) throw new Error(`公開先パスが不正です: ${filename}`);
       await fs.mkdir(path.dirname(destination), { recursive: true });
-      await fs.writeFile(destination, payload);
+      await fs.writeFile(destination, content, 'utf8');
       console.log(`OK ${filename}: ${(bytes / 1024).toFixed(1)} KiB`);
     }
     if (!files['sitemap.xml'] || !files['robots.txt']) throw new Error('sitemap.xmlまたはrobots.txtが生成されませんでした。');
