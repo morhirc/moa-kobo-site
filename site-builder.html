@@ -5,7 +5,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>morhirc Site Builder v2.81 - メニューボタン端末別設定</title>
+<title>morhirc Site Builder v2.95 - ファイル受付・編集HTML連携</title>
 <!-- 2026-11-27: fixes landscape text overlap after automatic text height adjustment -->
 <style>
   :root {font-family: -apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Kaku Gothic ProN",Meiryo,sans-serif; color:#202936; background:#eef1f5; font-size:14px}
@@ -1513,6 +1513,20 @@ body.msb-top-collapsed .msb-topbar-toggle{
 #pagesPanel .msb-page-add-actions button{white-space:nowrap}
 #pagesPanel #addPopupBtn[hidden]{display:none!important}
 #inspector .msb-inspector-nav button{flex:1 1 22%;white-space:normal;min-width:0;font-size:12px}
+
+
+.msb-bgfx{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1;background-size:inherit;background-position:inherit;background-repeat:inherit;display:var(--msb-bgfx-display,none)}
+.msb-bgfx::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:var(--msb-bgfx-paint,none);background-size:var(--msb-bgfx-size,200% 200%);background-position:center;background-repeat:no-repeat;opacity:var(--msb-bgfx-alpha,.35);animation:var(--msb-bgfx-name,none) var(--msb-bgfx-time,8s) ease-in-out infinite;transform-origin:center}
+.msb-bgfx-drift{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1;display:var(--msb-bgfx-drift,none);background-image:inherit;background-size:inherit;background-position:inherit;background-repeat:inherit}.msb-bgfx-drift::before{content:"";position:absolute;inset:0;background:inherit;animation:msbBgfxDrift var(--msb-bgfx-time,8s) ease-in-out infinite alternate}
+.msb-bgfx{background-image:none}
+#paper>.msb-bgfx,#paper>.msb-bgfx-drift,main#page-top>.msb-bgfx,main#page-top>.msb-bgfx-drift,.site-bleed>.msb-bgfx,.site-bleed>.msb-bgfx-drift{z-index:0}
+.bg-section>.section-tag{z-index:2}
+@keyframes msbBgfxPulse{0%,100%{opacity:calc(var(--msb-bgfx-alpha)*.2)}50%{opacity:var(--msb-bgfx-alpha)}}
+@keyframes msbBgfxFlow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes msbBgfxSweep{0%,100%{transform:translateX(-55%)}50%{transform:translateX(55%)}}
+@keyframes msbBgfxDrift{from{transform:scale(1.02)}to{transform:scale(var(--msb-bgfx-zoom,1.15)) translate(1%,1%)}}
+@media print{.msb-bgfx,.msb-bgfx-drift{display:none!important}}
+
 </style>
 <style id="msb-number-field-controls">
 /* 数値欄のブラウザ標準▲▼を使い、入力中のホイール誤変更だけJavaScriptで防ぎます。 */
@@ -1650,7 +1664,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
 </head>
 <body>
 <header class="top" id="editorTopBar">
-  <div class="brand"><span class="brand-full">morhirc Site Builder</span><span class="brand-short" aria-hidden="true">m</span><span class="version">v2.81 / メニューボタン端末別設定</span></div>
+  <div class="brand"><span class="brand-full">morhirc Site Builder</span><span class="brand-short" aria-hidden="true">m</span><span class="version">v2.95 / ファイル受付連携</span></div>
   <input id="projectName" class="project-name" value="新しいサイト" title="サイト名" aria-label="サイト名">
   <button id="newBtn" class="hide-narrow" title="新しい白紙サイト">新規</button>
   <button id="undoBtn" title="元に戻す Ctrl+Z">↶</button>
@@ -1755,8 +1769,8 @@ body.msb-top-collapsed .msb-topbar-toggle{
 <input type="file" id="msbSingleImageSlideFiles" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple hidden>
 <input type="file" id="headerLogoFile" accept="image/png,image/jpeg,image/webp" hidden>
 <input type="file" id="faviconFile" accept=".ico,image/x-icon,image/vnd.microsoft.icon,image/png,image/jpeg,image/webp" hidden>
-  <input type="file" accept="image/png,image/jpeg,image/webp" id="pageBgFile" class="hidden">
-  <input type="file" accept="image/png,image/jpeg,image/webp" id="msbBgSlidesFile" multiple class="hidden">
+  <input type="file" accept="image/png,image/jpeg,image/webp,image/gif,.gif" id="pageBgFile" class="hidden">
+  <input type="file" accept="image/png,image/jpeg,image/webp,image/gif,.gif" id="msbBgSlidesFile" multiple class="hidden">
 <div id="quickTextToolbar" class="quick-text-toolbar msb-compact-toolbar hidden" role="toolbar" aria-label="文字の編集">
   <button type="button" id="quickToolbarDrag" class="quick-drag-handle" title="バーを移動（ダブルクリックで位置を戻す）" aria-label="ツールバーの移動">⠿</button>
   <span class="quick-label" id="quickToolbarMode">文字</span>
@@ -1802,7 +1816,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
   <button type="button" data-part-action="back" role="menuitem">最背面へ移動</button>
   <div class="context-divider" role="separator"></div>
   <button type="button" data-part-action="hide" role="menuitem">この端末で非表示</button>
-  <button type="button" data-part-action="delete" role="menuitem" class="danger-action">削除（全端末・完全削除）</button>
+  <button type="button" data-part-action="delete" role="menuitem" class="danger-action">削除（この端末）</button>
   </div>
   <div data-context-kind="section" class="hidden">
     <button type="button" data-section-action="edit" role="menuitem">詳細編集</button>
@@ -1817,7 +1831,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
     <div class="context-divider" role="separator"></div>
     <button type="button" data-section-action="hide" role="menuitem" class="danger-action">この端末で非表示</button>
     <button type="button" data-section-action="hideWithParts" role="menuitem">セクション＋中のパーツをこの端末で非表示</button>
-    <button type="button" data-section-action="deleteWithParts" role="menuitem" class="danger-action">セクション＋中のパーツを完全削除</button>
+    <button type="button" data-section-action="deleteWithParts" role="menuitem" class="danger-action">セクション＋中のパーツをこの端末から削除</button>
   </div>
 </div>
 <div id="colorPalette" class="color-palette hidden" role="dialog" aria-label="基本色とユーザー設定の色">
@@ -1996,6 +2010,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
  const MSB_FILE_PART_JS="/* morhirc SiteBuilder: file selection and drag-and-drop bridge for visual pages. */\n(function(){\n  'use strict';\n  var areas=[].slice.call(document.querySelectorAll('[data-msb-file-part]'));\n  if(!areas.length)return;\n  function looksLikeImage(name){return /\\.(avif|bmp|gif|jpe?g|png|svg|tiff?|webp)$/i.test(name||'')}\n  function allowed(file,accept){\n    if(!accept)return true;\n    var name=(file.name||'').toLowerCase(),mime=(file.type||'').toLowerCase();\n    return accept.split(',').map(function(x){return x.trim().toLowerCase()}).filter(Boolean).some(function(t){\n      if(t==='image/*')return mime.indexOf('image/')===0||looksLikeImage(name);\n      if(t.endsWith('/*'))return mime.indexOf(t.slice(0,-1))===0;\n      if(t.charAt(0)==='.')return name.endsWith(t);\n      if(t===mime)return true;\n      if(t==='application/pdf')return name.endsWith('.pdf');\n      return false;\n    });\n  }\n  function fileParts(){return areas.filter(function(x){return document.documentElement.contains(x)})}\n  function emit(area,list,source){\n    var incoming=Array.from(list||[]);\n    var accept=area.dataset.msbFileAccept||'',multi=area.dataset.msbFileMultiple==='true';\n    var ok=incoming.filter(function(f){return allowed(f,accept)});\n    if(!multi)ok=ok.slice(0,1);\n    var status=area.querySelector('.msb-file-status');\n    var ignored=incoming.length-incoming.filter(function(f){return allowed(f,accept)}).length;\n    if(status){status.textContent=ok.length?(ok.length===1?ok[0].name:ok.length+'件のファイルを選択')+(ignored?'（形式不一致 '+ignored+'件を除外）':''):(incoming.length?'対応していないファイル形式です':'');}\n    if(!ok.length)return;\n    var detail={id:area.dataset.msbFilePart,files:ok,source:source,preset:area.dataset.msbFilePreset||'custom',accept:accept};\n    area.dispatchEvent(new CustomEvent('msb:files',{detail:detail,bubbles:true}));\n    var callback=area.dataset.msbFileCallback||'';\n    if(/^[A-Za-z_$][\\w$]*$/.test(callback)&&typeof window[callback]==='function'){\n      try{window[callback](detail)}catch(e){console.error('[SiteBuilder] ファイル受信処理でエラーが発生しました',e)}\n    }\n  }\n  areas.forEach(function(area){\n    var input=area.querySelector('.msb-file-input');if(!input)return;\n    var choose=area.querySelector('.msb-file-choose');\n    var icon=area.querySelector('.msb-file-icon');\n    function open(){if(!area.dataset.msbFileClick||area.dataset.msbFileClick==='true')input.click()}\n    if(choose)choose.addEventListener('click',function(ev){ev.stopPropagation();open()});\n    if(icon)icon.addEventListener('click',function(ev){ev.stopPropagation();open()});\n    input.addEventListener('change',function(){if(input.files&&input.files.length)emit(area,input.files,'choose');input.value=''});\n    if(area.dataset.msbFileDrop==='true'){\n      area.addEventListener('dragenter',function(ev){if(ev.dataTransfer&&Array.from(ev.dataTransfer.types||[]).includes('Files')){ev.preventDefault();area.classList.add('msb-file-dragging')}});\n      area.addEventListener('dragover',function(ev){if(ev.dataTransfer&&Array.from(ev.dataTransfer.types||[]).includes('Files')){ev.preventDefault();ev.dataTransfer.dropEffect='copy';area.classList.add('msb-file-dragging')}});\n      area.addEventListener('dragleave',function(ev){if(!area.contains(ev.relatedTarget))area.classList.remove('msb-file-dragging')});\n      area.addEventListener('drop',function(ev){ev.preventDefault();ev.stopPropagation();area.classList.remove('msb-file-dragging');emit(area,ev.dataTransfer&&ev.dataTransfer.files,'drop')});\n    }\n  });\n  document.addEventListener('click',function(ev){\n    var trigger=ev.target.closest&&ev.target.closest('[data-msb-file-trigger]');\n    if(!trigger)return;\n    var target=trigger.dataset.msbFileTrigger;\n    var area=fileParts().find(function(x){return x.dataset.msbFilePart===target});\n    if(!area)return;\n    var input=area.querySelector('.msb-file-input');\n    if(input){ev.preventDefault();ev.stopPropagation();input.click()}\n  },true);\n})();\n";
  const MSB_PUBLIC_CSS='\n/* v0.42 published: text gradient and hover content swapping */\n@keyframes msbGradientTravel{from{background-position:0% 50%}to{background-position:100% 50%}}\n.msb-gradient-ink{display:inline;color:transparent!important;-webkit-text-fill-color:transparent!important;-webkit-background-clip:text;background-clip:text;background-repeat:no-repeat;box-decoration-break:clone;-webkit-box-decoration-break:clone}\n.msb-gradient-ink.is-animated{background-size:230% 100%;animation:msbGradientTravel var(--gradient-duration,5s) linear infinite alternate}\n.item .fx-motion-loop{position:relative}\n.item.has-hover-swap .item-body{position:relative}\n.item .msb-hover-original,.item .msb-hover-alt{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:hidden;transition:opacity .26s ease}\n.item .msb-hover-original{opacity:1}\n.item .msb-hover-alt{opacity:0;pointer-events:none}\n.item.has-hover-swap:hover .msb-hover-original,.item.has-hover-swap:focus-within .msb-hover-original{opacity:0}\n.item.has-hover-swap:hover .msb-hover-alt,.item.has-hover-swap:focus-within .msb-hover-alt{opacity:1}\n';
  const MSB_ACTION_CSS="/* v1.03: declarative click interactions */\n.item .hover-bubble.msb-copy-result{opacity:1!important;transition-delay:0s!important}\n.item .item-body.msb-action-trigger{appearance:none;-webkit-appearance:none;display:block;width:100%;height:100%;margin:0;padding:0;background:transparent;border:0;border-radius:inherit;text-align:inherit;color:inherit;font:inherit;cursor:pointer}\n.item .msb-action-trigger:focus-visible{outline:3px solid #2878df;outline-offset:3px}\n.item.msb-action-concealed{display:none!important}\n.item.msb-tab-active>.fx-motion-enter>.fx-motion-loop>.msb-action-trigger{outline:2px solid #2878df;outline-offset:2px}\n.msb-action-overlay{position:fixed;inset:0;z-index:100100;background:#101d2bba;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}\n.msb-action-dialog{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:13px;max-width:min(850px,96vw);max-height:90dvh;overflow:auto;width:100%;padding:24px;background:#fff;color:#202936;border-radius:12px;box-shadow:0 15px 55px #0005;line-height:1.65}\n.msb-action-dialog h2{font-size:21px;margin:0 0 5px}.msb-action-dialog .msb-action-popup-text{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}\n.msb-action-dialog .msb-action-close{align-self:flex-end;padding:7px 12px;border:1px solid #cbd5e1;border-radius:7px;background:#f5f7fa;cursor:pointer}\n.msb-action-dialog.msb-standalone-popup{padding:10px;gap:7px;max-width:min(960px,96vw);width:100%;height:min(86dvh,850px);overflow:hidden;align-items:stretch}\n.msb-standalone-popup .msb-action-close{flex:none}\n.msb-popup-frame{display:block;flex:1;min-height:0;width:100%;border:0;background:#fff;border-radius:7px}\n.msb-action-dialog.msb-shape-defined-popup{max-width:calc(100vw - 30px);max-height:calc(100dvh - 30px);padding:0;gap:0;border-radius:0;background:transparent;box-shadow:none;overflow:hidden}\n.msb-shape-defined-popup .msb-popup-frame{border-radius:0;background:transparent}\n.msb-action-dialog .msb-action-popup-part{flex:none;max-width:100%;min-height:20px;overflow:auto;position:relative}\n.msb-action-dialog .msb-action-popup-part .item-body{position:relative;display:block;width:100%;height:100%;overflow:auto}\n.msb-action-dialog .msb-action-large-image{max-width:100%;max-height:73dvh;width:auto;height:auto;object-fit:contain;margin:auto}\n#msb-action-toast{position:fixed;z-index:100200;bottom:24px;left:50%;transform:translateX(-50%);background:#18304c;color:#fff;border-radius:8px;padding:10px 17px;box-shadow:0 5px 25px #0003;opacity:0;pointer-events:none;transition:opacity .2s}\n#msb-action-toast.shown{opacity:1}\n@media print{.msb-action-overlay,#msb-action-toast{display:none!important}}\n\n/* Reusable form confirmation dialog — independent of visual theme and device profile. */\n.msb-form-confirm-dialog{max-width:580px;gap:12px}\n.msb-form-confirm-list{margin:0;width:100%;display:flex;flex-direction:column;gap:13px;font-size:14px;line-height:1.65}\n.msb-form-confirm-entry{display:flex;flex-direction:column;gap:5px;min-width:0}\n.msb-form-confirm-entry dt,.msb-form-confirm-entry dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}\n.msb-form-confirm-entry dt{font-weight:700;color:#394b60;font-size:13px;padding:0 2px}\n.msb-form-confirm-entry dd{color:#1f2937;background:#f7f9fc;border:1px solid #d9e1eb;border-radius:7px;padding:10px 12px;min-height:39px}\n.msb-form-confirm-entry dd.msb-form-confirm-empty{color:#7a8593;background:#fbfcfe}\n.msb-form-confirm-question{width:100%;font-size:14px;font-weight:700;margin:10px 0 0;color:#253b57}\n.msb-form-confirm-actions{display:flex;width:100%;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:7px}\n.msb-form-confirm-actions button{font:inherit;font-weight:700;cursor:pointer;padding:11px 19px;border:1px solid #b8c5d4;border-radius:8px;color:#263e5c;background:#fff}\n.msb-form-confirm-actions button.msb-form-confirm-send{background:#276fe1;border-color:#276fe1;color:white}\n.msb-form-confirm-actions button:disabled{opacity:.48;cursor:not-allowed}\n.msb-form-confirm-note{color:#874c12;background:#fff7ed;border:1px solid #f2d0a2;border-radius:6px;padding:10px;margin:0}\n.msb-form-confirm-status{margin:0;color:#28465d;font-size:13px}\n@media(max-width:480px){.msb-form-confirm-dialog{padding:16px}.msb-form-confirm-list{gap:10px;font-size:13px}.msb-form-confirm-entry dd{padding:9px 10px}}\n\n/* v2.19: Q&A dropdown answer is an overlay, never changes authored geometry. */\n.item[data-msb-click-action=\"dropdown\"] .msb-action-trigger{position:relative}\n.item[data-msb-click-action=\"dropdown\"] .msb-action-trigger::after{content:\"⌄\";position:absolute;right:12px;top:50%;transform:translateY(-56%);font-size:20px;font-weight:700;line-height:1;pointer-events:none;color:currentColor}\n.item[data-msb-click-action=\"dropdown\"] .msb-action-trigger[aria-expanded=\"true\"]::after{content:\"⌃\";transform:translateY(-38%)}\n.msb-qa-answer-panel{position:fixed;z-index:100090;box-sizing:border-box;border:1px solid #d3deeb;padding:16px 19px;overflow:auto;overscroll-behavior:contain;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75;font-size:15px;text-align:left;box-shadow:0 12px 32px #102a4860;outline:none;animation:msb-qa-panel-enter .15s ease-out}\n.msb-qa-answer-panel.msb-qa-wide-answer{position:absolute;overflow:visible;max-height:none;min-height:0;}\n@keyframes msb-qa-panel-enter{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}\n@media(prefers-reduced-motion:reduce){.msb-qa-answer-panel{animation:none}}\n@media print{.msb-qa-answer-panel{display:none!important}}\n\n/* v2.20: a separately inserted Q&A button, with a full Answer style inspector. */\n/* v2.28: No special padding when the QA marker is hidden; retain authored padding. */\n.item.msb-qa-dedicated[data-msb-dropdown-arrow=\"false\"] .msb-action-trigger::after{content:none!important}\n.item.msb-qa-dedicated .msb-action-trigger::after{content:attr(data-msb-qa-closed);right:var(--msb-qa-mark-right,12px);font-size:var(--msb-qa-mark-size,20px);color:var(--msb-qa-mark-color,currentColor);transform:translateY(-50%);font-family:system-ui,sans-serif;transition:transform .15s ease}\n.item.msb-qa-dedicated .msb-action-trigger[aria-expanded=\"true\"]::after{content:attr(data-msb-qa-open);transform:translateY(-50%)}\n.item.msb-qa-dedicated[data-msb-dropdown-arrow=\"true\"] .txt.btn{padding-right:max(var(--msb-qa-pad-x,12px), calc(var(--msb-qa-mark-right,12px) + var(--msb-qa-mark-size,20px) + 8px))!important}\n\n.item.msb-qa-dedicated .msb-action-trigger{z-index:1}\n@media print{.item.msb-qa-dedicated .msb-action-trigger::after{display:none}}\n";
+ const MSB_FILE_WORKSPACE_JS="(function(){\n'use strict';\nlet active=null;\nconst relativePaths=new WeakMap();\nfunction resource(id){return document.getElementById('anchor-part-'+id)?.querySelector('template.msb-app-resource iframe')||document.getElementById('anchor-part-'+id)?.querySelector('template.msb-app-resource')?.content.querySelector('iframe');}\nfunction isConnected(root){const original=resource(root.dataset.msbAppTarget||root.dataset.msbFileApp);return !!original && (original.getAttribute('srcdoc')||'').includes('name=\"msb-file-app\"');}\nfunction close(){if(!active)return;const a=active;active=null;clearTimeout(a.timer);a.shell.remove();document.body.style.overflow=a.overflow;if(a.focus?.isConnected)a.focus.focus({preventScroll:true});}\nfunction fail(message){close();alert(message);}\nfunction allowed(f,accept){const name=f.name.toLowerCase(),mime=f.type.toLowerCase();return !accept.trim()||accept.split(',').some(raw=>{const t=raw.trim().toLowerCase();return t&&(t[0]==='.'?name.endsWith(t):t.endsWith('/*')?mime.startsWith(t.slice(0,-1)):t===mime);});}\nfunction open(root,id,files){closeChooser();if(active)return;const original=resource(id);if(!original){alert('接続先のHTML埋め込みが見つかりません。');return;}if(!isConnected(root)){alert('連携対応の編集HTMLを読み込んでください。');return;}if(!files.length&&pickerMode(root)!=='start')return;\nconst shell=document.createElement('div');shell.setAttribute('role','dialog');shell.setAttribute('aria-label','編集画面');shell.setAttribute('aria-modal','true');shell.style.cssText='position:fixed;inset:0;z-index:2147483600;width:100%;height:100%;height:100dvh;background:#f5f6fb;zoom:1!important;transform:none!important';\nconst loading=document.createElement('div');loading.style.cssText='position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:14px;flex-direction:column;font:16px system-ui;color:#182235;background:#f5f6fb;z-index:1';const label=document.createElement('span');label.textContent='編集画面を読み込み中…';const cancel=document.createElement('button');cancel.type='button';cancel.textContent='キャンセル';cancel.onclick=close;loading.append(label,cancel);\nconst frame=document.createElement('iframe');frame.title=original.title||'編集画面';frame.setAttribute('sandbox',original.getAttribute('sandbox')||'allow-scripts allow-downloads allow-modals allow-forms allow-popups');frame.style.cssText='width:100%;height:100%;border:0;display:block;zoom:1!important';\nactive={frame,shell,loading,files,sent:false,overflow:document.body.style.overflow,focus:document.activeElement,timer:setTimeout(()=>fail('編集HTMLが応答しません。通信状態とHTMLを確認してください。'),60000)};\n// Set srcdoc before insertion; avoid a race with initial about:blank navigation.\nframe.srcdoc=original.getAttribute('srcdoc');document.body.style.overflow='hidden';shell.append(frame,loading);document.body.append(shell);\n}\nwindow.addEventListener('message',e=>{const a=active;if(!a||e.source!==a.frame.contentWindow)return;const d=e.data;if(!d||typeof d!=='object')return;if(d.type==='msb:app-ready'&&!a.sent){a.sent=true;a.frame.contentWindow.postMessage({type:'msb:app-open',files:a.files,paths:a.files.map(f=>relativePaths.get(f)||f.webkitRelativePath||'')},'*');}else if(d.type==='msb:app-opened'&&a.sent){clearTimeout(a.timer);a.files=[];a.loading.remove();a.frame.focus();}else if(d.type==='msb:app-error'&&a.sent)fail(d.message||'ファイルを開けませんでした。');else if(d.type==='msb:app-close')close();});\ndocument.addEventListener('msb:files',e=>{const root=e.target.closest?.('[data-msb-file-part]');if(root?.dataset.msbFileApp)open(root,root.dataset.msbFileApp,Array.from(e.detail?.files||[]));});\nfunction receive(root,list){const accept=root.dataset.msbAppAccept||'';let files=Array.from(list||[]).filter(f=>allowed(f,accept));if(root.dataset.msbAppMultiple!=='true'&&root.dataset.msbAppFolder!=='true')files=files.slice(0,1);if(!files.length){alert('対応していないファイル形式です。');return;}open(root,root.dataset.msbAppTarget,files);}\nasync function droppedFiles(dt){\n const fallback=Array.from(dt?.files||[]);const entries=Array.from(dt?.items||[]).filter(i=>i.kind==='file').map(i=>i.webkitGetAsEntry?.()||i.getAsFile?.()).filter(Boolean);\n if(!entries.some(e=>e.isDirectory))return fallback;\n const files=[];async function walk(entry,path=''){\n  if(entry.isFile){const f=await new Promise((ok,no)=>entry.file(ok,no));if(path)relativePaths.set(f,path+f.name);files.push(f);}\n  else if(entry.isDirectory){const reader=entry.createReader();for(;;){const batch=await new Promise((ok,no)=>reader.readEntries(ok,no));if(!batch.length)break;for(const child of batch)await walk(child,path+entry.name+'/');}}\n  else if(entry instanceof File)files.push(entry);\n }\n for(const entry of entries)await walk(entry);return files;\n}\nfunction makeInput(root,folder){const input=document.createElement('input');input.type='file';input.accept=root.dataset.msbAppAccept||'';input.multiple=folder?true:root.dataset.msbAppMultiple==='true';if(folder){input.setAttribute('webkitdirectory','');input.multiple=true;}input.hidden=true;document.body.append(input);input.addEventListener('change',()=>{if(input.files?.length)receive(root,input.files);input.value='';});return input;}\nfunction pickerMode(root){const mode=(root.dataset.msbAppOpenMode||'').toLowerCase();if(mode==='start'||mode==='choice'||mode==='folder'||mode==='file')return mode;return root.dataset.msbAppFolder==='true'?'folder':'file';}\nlet chooser=null;function closeChooser(){if(!chooser)return;chooser.menu.remove();chooser=null;}\nfunction openChooserFor(root,fileInput,folderInput){if(chooser?.root===root){closeChooser();return;}closeChooser();const rect=root.getBoundingClientRect();const menu=document.createElement('div');menu.setAttribute('role','dialog');menu.setAttribute('aria-label','選択方法');menu.style.cssText='position:fixed;left:'+Math.max(8,Math.min(window.innerWidth-228,rect.left))+'px;top:'+Math.min(window.innerHeight-8,rect.bottom+8)+'px;z-index:2147483601;background:#ffffff;border:1px solid #cfd7e3;border-radius:12px;box-shadow:0 12px 32px rgba(22,34,51,.18);padding:10px;display:flex;flex-direction:column;gap:8px;min-width:220px';\n const title=document.createElement('div');title.textContent='開き方を選択';title.style.cssText='font:600 13px system-ui;color:#263649;padding:2px 4px 6px';\n const fileBtn=document.createElement('button');fileBtn.type='button';fileBtn.textContent='ファイルを選択';fileBtn.style.cssText='padding:10px 12px;border:1px solid #cfd7e3;border-radius:10px;background:#fff;color:#1e4f8f;font:600 14px system-ui;text-align:left;cursor:pointer';fileBtn.onclick=()=>{closeChooser();fileInput.click();};\n const folderBtn=document.createElement('button');folderBtn.type='button';folderBtn.textContent='フォルダーを選択';folderBtn.style.cssText=fileBtn.style.cssText;folderBtn.onclick=()=>{closeChooser();folderInput.click();};\n const note=document.createElement('div');note.textContent='ドラッグ＆ドロップではファイルもフォルダーも受け付けます。';note.style.cssText='font:12px/1.5 system-ui;color:#66758a;padding:2px 4px 0';\n menu.append(title,fileBtn,folderBtn,note);document.body.append(menu);menu.style.maxWidth='calc(100vw - 16px)';menu.style.maxHeight='calc(100dvh - 16px)';menu.style.overflow='auto';menu.style.top=Math.max(8,Math.min(rect.bottom+8,innerHeight-menu.offsetHeight-8))+'px';chooser={root,menu};fileBtn.focus({preventScroll:true});}\ndocument.addEventListener('pointerdown',e=>{if(chooser&&!chooser.menu.contains(e.target)&&!chooser.root.contains(e.target))closeChooser();},true);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&chooser){const root=chooser.root;closeChooser();root.querySelector('button')?.focus({preventScroll:true});}},true);window.addEventListener('resize',closeChooser,{passive:true});window.addEventListener('scroll',closeChooser,true);\nfor(const root of document.querySelectorAll('[data-msb-click-action=\"appFile\"]')){\n if(!isConnected(root)){if(!resource(root.dataset.msbAppTarget)){root.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();alert('詳細編集で接続するHTMLアプリを選択してください。');},true);}continue;}\n const fileInput=makeInput(root,false);const folderInput=makeInput(root,true);\n root.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();const mode=pickerMode(root);if(mode==='start')open(root,root.dataset.msbAppTarget,[]);else if(mode==='choice')openChooserFor(root,fileInput,folderInput);else (mode==='folder'?folderInput:fileInput).click();},true);\n const clear=()=>{root.style.outline='';root.style.outlineOffset='';};\n root.addEventListener('dragover',e=>{if(!Array.from(e.dataTransfer?.types||[]).includes('Files'))return;e.preventDefault();e.dataTransfer.dropEffect='copy';root.style.outline='3px dashed #3689ec';root.style.outlineOffset='3px';});\n root.addEventListener('dragleave',e=>{if(!root.contains(e.relatedTarget))clear();});\n root.addEventListener('drop',async e=>{e.preventDefault();e.stopImmediatePropagation();clear();closeChooser();try{const files=await droppedFiles(e.dataTransfer);if(files.length)receive(root,files);else alert('フォルダーにファイルがありません。');}catch(err){alert('フォルダーの読み込みに失敗しました：'+err.message);}});\n}\n})();";
  const MSB_APP_HOST_SCRIPT=String.raw`(function(){
  'use strict';
  let overlay=null,previousFocus=null,previousOverflow='';
@@ -2083,7 +2098,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
  s.prev=btn('前へ',()=>show(s,s.page-1));s.next=btn('次へ',()=>show(s,s.page+1));s.undo=btn('元に戻す',()=>history(s,false));s.redo=btn('やり直し',()=>history(s,true));s.pageLabel=mk('span','1 / ?','font-weight:700;min-width:50px;text-align:center');s.save=btn('PDFを保存',()=>produce(s,true));s.save.style.background='#307ce5';s.save.style.color='#fff';bottom.append(s.prev,s.pageLabel,s.next,s.undo,s.redo,s.save,btn('印刷用PDFを開く',()=>printPdf(s)));
  root.append(top,status,scroll,bottom,imgPicker);active=s;document.body.append(root);document.body.style.overflow='hidden';s.keyHandler=e=>{if(e.key==='Escape'){e.preventDefault();close()}else if(e.key==='Delete'&&s.selected>=0&&!['INPUT','TEXTAREA'].includes(document.activeElement?.tagName)){e.preventDefault();s.del.click()}else if(e.ctrlKey&&!['INPUT','TEXTAREA'].includes(document.activeElement?.tagName)){const k=e.key.toLowerCase();if(k==='z'){e.preventDefault();history(s,e.shiftKey)}else if(k==='y'){e.preventDefault();history(s,true)}else if(k==='c'&&s.selected>=0){e.preventDefault();s.copy.click()}else if(k==='v'&&s.clipboard){e.preventDefault();s.paste.click()}}};document.addEventListener('keydown',s.keyHandler,true);wirePointer(s);buttons(s);
  try{const js=await ensureJs();if(active!==s)return;s.bytes=new Uint8Array(await file.arrayBuffer());if(active!==s)return;s.doc=await js.getDocument({data:s.bytes.slice(),cMapUrl:CMAP,cMapPacked:true,standardFontDataUrl:STD,useSystemFonts:true}).promise;if(active!==s)return;await show(s,1)}catch(e){if(active===s){console.error('[Site Builder PDF]',e);status.textContent='読込エラー: '+(e?.message||e)}}}
- document.addEventListener('click',e=>{const n=e.target instanceof Element?e.target:null;if(!n)return;let button=n.closest('[data-msb-click-action="appFile"]');if(!button){const item=n.closest('.item[id^="anchor-part-"]');const label=(item?.querySelector('.item-body')?.textContent||item?.textContent||'').replace(/\s+/g,'').trim();if(item&&document.querySelectorAll('template.msb-app-resource').length===1&&/^PDFを選択(?:して編集開始)?$/.test(label))button=item}
+ document.addEventListener('click',e=>{const n=e.target instanceof Element?e.target:null;if(!n||[...document.querySelectorAll('template.msb-app-resource')].some(t=>(t.content.querySelector('iframe')?.getAttribute('srcdoc')||'').includes('name="msb-file-app"'))||n.closest('[data-msb-file-part],[data-msb-file-trigger]')||document.querySelector('[data-msb-file-app]:not([data-msb-file-app=""])'))return;let button=n.closest('[data-msb-click-action="appFile"]');if(!button){const item=n.closest('.item[id^="anchor-part-"]');const label=(item?.querySelector('.item-body')?.textContent||item?.textContent||'').replace(/\s+/g,'').trim();if(item&&document.querySelectorAll('template.msb-app-resource').length===1&&/^PDFを選択(?:して編集開始)?$/.test(label))button=item}
  if(!button)return;const id=button.dataset.msbAppTarget;let resource=id?document.getElementById('anchor-part-'+id)?.querySelector('template.msb-app-resource'):null;if(!resource){const all=document.querySelectorAll('template.msb-app-resource');if(all.length===1)resource=all[0]}if(!resource)return;
  e.preventDefault();e.stopImmediatePropagation();const input=mk('input');input.type='file';input.accept='.pdf,application/pdf';input.hidden=true;document.body.append(input);input.addEventListener('change',()=>{const file=input.files?.[0];input.remove();if(file)open(file)},{once:true});input.addEventListener('cancel',()=>input.remove(),{once:true});input.click()},true);
 })();`;
@@ -2556,7 +2571,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
    }else{
      const p=project.pages.find(p=>p.id===target.pageId),e=p?.elements.find(e=>e.id===target.id);
      if(!e)return; if(e.htmlCode&&!confirm('埋め込みHTMLを読み込んだファイルで置き換えますか？'))return;
-     mutate(()=>{e.htmlCode=code});notify('HTML埋め込みパーツを読み込みました。');
+     mutate(()=>{e.htmlCode=code;if(code.includes('name="msb-file-app"'))e.htmlAppMode='resource';});notify('HTML埋め込みパーツを読み込みました。');
    }
  };
 
@@ -2631,7 +2646,8 @@ body.msb-top-collapsed .msb-topbar-toggle{
 
  // v1.13: backgrounds (page + section) are visual attributes, not shared content.
  // Keep the original fields as the desktop view for backward-compatible JSONs.
- const BACKGROUND_FIELDS=['background','backgroundImage','backgroundSize','backgroundPosition'];
+ const MSB_BGFX_DEFAULTS={backgroundMotion:'none',backgroundMotionSeconds:8,backgroundMotionStrength:35,backgroundMotionColor:'#00e5ff'};
+ const BACKGROUND_FIELDS=['background','backgroundImage','backgroundSize','backgroundPosition',...Object.keys(MSB_BGFX_DEFAULTS)];
  const BACKGROUND_DEVICES=['tablet','tabletLandscape','mobile'];
  // v2.48: Section background slides are device-local, just like section backgrounds.
  // Desktop retains the legacy keys for backwards-compatible project JSONs.
@@ -2667,8 +2683,157 @@ body.msb-top-collapsed .msb-topbar-toggle{
  function backgroundValues(target,dev=device){
    const local=dev==='desktop'?{}:(target?.deviceBackgrounds?.[dev]||{});
    return Object.fromEntries(BACKGROUND_FIELDS.map(k=>[k,
-     Object.prototype.hasOwnProperty.call(local,k)?local[k]:target?.[k]]));
+     Object.prototype.hasOwnProperty.call(local,k)?local[k]:(target?.[k]??MSB_BGFX_DEFAULTS[k])]));
  }
+
+ const MSB_BGFX_CSS="\n.msb-bgfx{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1;background-size:inherit;background-position:inherit;background-repeat:inherit;display:var(--msb-bgfx-display,none)}\n.msb-bgfx::before{content:\"\";position:absolute;inset:0;pointer-events:none;background-image:var(--msb-bgfx-paint,none);background-size:var(--msb-bgfx-size,200% 200%);background-position:center;background-repeat:no-repeat;opacity:var(--msb-bgfx-alpha,.35);animation:var(--msb-bgfx-name,none) var(--msb-bgfx-time,8s) ease-in-out infinite;transform-origin:center}\n.msb-bgfx-drift{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1;display:var(--msb-bgfx-drift,none);background-image:inherit;background-size:inherit;background-position:inherit;background-repeat:inherit}.msb-bgfx-drift::before{content:\"\";position:absolute;inset:0;background:inherit;animation:msbBgfxDrift var(--msb-bgfx-time,8s) ease-in-out infinite alternate}\n.msb-bgfx{background-image:none}\n#paper>.msb-bgfx,#paper>.msb-bgfx-drift,main#page-top>.msb-bgfx,main#page-top>.msb-bgfx-drift,.site-bleed>.msb-bgfx,.site-bleed>.msb-bgfx-drift{z-index:0}\n.bg-section>.section-tag{z-index:2}\n@keyframes msbBgfxPulse{0%,100%{opacity:calc(var(--msb-bgfx-alpha)*.2)}50%{opacity:var(--msb-bgfx-alpha)}}\n@keyframes msbBgfxFlow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}\n@keyframes msbBgfxSweep{0%,100%{transform:translateX(-55%)}50%{transform:translateX(55%)}}\n@keyframes msbBgfxDrift{from{transform:scale(1.02)}to{transform:scale(var(--msb-bgfx-zoom,1.15)) translate(1%,1%)}}\n@media print{.msb-bgfx,.msb-bgfx-drift{display:none!important}}\n";
+ const MSB_BGFX_OPTIONS={none:'なし',off:'なし（ページ効果も停止）',pulse:'ネオンの明滅',flow:'グラデーションの移動',sweep:'光のラインが流れる',drift:'背景画像のゆっくり拡大',particles:'粒子ネットワーク（カーソルに反応）',ripples:'水面の波紋（カーソル・タッチ）',trail:'光の軌跡（カーソル追従）',warp:'ワープ空間（立体的な星の流れ）',fluid:'流体風シミュレーション（渦・インク）',aurora:'オーロラ（光の帯）',gravity:'重力場（粒子の引力）',refraction:'水面屈折（背景画像の歪み）',lightning:'電撃（稲妻）',grid3d:'3Dグリッド（波打つ空間）',rain:'デジタル雨（文字の流れ）',disintegrate:'画像分解・再構成',blackhole:'ブラックホール（吸引・回転）',fractal:'フラクタル（幾何学模様）'};
+ function msbBgfxValues(st){return {kind:Object.hasOwn(MSB_BGFX_OPTIONS,st.backgroundMotion)?st.backgroundMotion:'none',seconds:clamp(num(st.backgroundMotionSeconds,8),2,60),strength:clamp(num(st.backgroundMotionStrength,35),0,100),color:/^#[0-9a-f]{6}$/i.test(st.backgroundMotionColor||'')?st.backgroundMotionColor:'#00e5ff'}}
+ function msbBgfxDecl(st,slide=false){
+   const v=msbBgfxValues(st),kind=v.kind,drift=kind==='drift'&&!slide&&!!safeBackgroundImage(st.backgroundImage),enabled=kind!=='none'&&kind!=='off'&&(kind!=='drift'||drift);
+   const paint={pulse:`radial-gradient(ellipse at center,${v.color},transparent 75%)`,flow:`linear-gradient(115deg,transparent 12%,${v.color} 48%,transparent 85%)`,sweep:`linear-gradient(105deg,transparent 35%,${v.color} 50%,transparent 65%)`}[kind]||'none';
+   const name={pulse:'msbBgfxPulse',flow:'msbBgfxFlow',sweep:'msbBgfxSweep'}[kind]||'none';
+   return `--msb-bgfx-live:${['particles','ripples','trail','warp','fluid','aurora','gravity','refraction','lightning','grid3d','rain','disintegrate','blackhole','fractal'].includes(kind)?kind:'none'};--msb-bgfx-live-color:${v.color};--msb-bgfx-display:${enabled&&!drift?'block':'none'};--msb-bgfx-drift:${drift?'block':'none'};--msb-bgfx-paint:${paint};--msb-bgfx-name:${name};--msb-bgfx-time:${v.seconds}s;--msb-bgfx-alpha:${v.strength/100};--msb-bgfx-size:${kind==='sweep'?'100% 100%':'220% 220%'};--msb-bgfx-zoom:${1.04+v.strength*.003};`;
+ }
+ function msbBgfxMarkup(){return '<div class="msb-bgfx" aria-hidden="true"></div><div class="msb-bgfx-drift" aria-hidden="true"></div>'}
+ function msbBgfxApply(el,st,slide=false){el.style.cssText+=msbBgfxDecl(st,slide);el.insertAdjacentHTML('afterbegin',msbBgfxMarkup())}
+ function msbBgfxSectionValues(sec,pg,dev=device){const st=backgroundValues(sec,dev),base=backgroundValues(pg,dev);if(msbBgfxValues(st).kind==='none'){for(const k of Object.keys(MSB_BGFX_DEFAULTS))st[k]=base[k];}return st}
+ function msbStartLiveBackgrounds(){
+   if(window.__msbLiveBackgrounds)return;
+   window.__msbLiveBackgrounds=true;
+   const modes=new Set(['particles','ripples','trail','warp','fluid','aurora','gravity','refraction','lightning','grid3d','rain','disintegrate','blackhole','fractal']);
+   const states=new Map(),pointer={x:-1e5,y:-1e5,stamp:-1e5,down:0};
+   let frame=0,last=0;
+   const limit=(n,a,b)=>Math.max(a,Math.min(b,n));
+   const rand=()=>Math.random();
+   const point=e=>{pointer.x=e.clientX;pointer.y=e.clientY;pointer.stamp=performance.now()};
+   addEventListener('pointermove',point,{passive:true});
+   addEventListener('pointerdown',e=>{point(e);pointer.down++},{passive:true});
+   addEventListener('pointerout',e=>{if(!e.relatedTarget){pointer.x=-1e5;pointer.y=-1e5}},{passive:true});
+   function backgroundTexture(el,s,w,h,cw,ch){
+     if(s.textureScan&&performance.now()-s.textureScan<230&&s.textureW===cw&&s.textureH===ch)return s.texture||null;
+     s.textureW=cw;s.textureH=ch;
+     s.textureScan=performance.now();const parent=el.parentElement;if(!parent)return null;
+     const layers=[...parent.querySelectorAll(':scope > .msb-bg-slide-layer')].filter(n=>Number(n.style.opacity)>.5&&n.style.display!=='none');
+     const css=getComputedStyle(layers[0]||parent),bg=getComputedStyle(parent),m=css.backgroundImage.match(/^url\(["']?(.*?)["']?\)$/);
+     const url=m?m[1]:'';
+     if(!url){s.texture=null;s.textureUrl='';return null}
+     if(s.textureUrl!==url){s.textureUrl=url;s.texture=null;s.image=new Image();s.image.src=url;}
+     const im=s.image;if(!im||!im.complete||!im.naturalWidth)return null;
+     const key=[cw,ch,css.backgroundSize,css.backgroundPosition,bg.backgroundColor].join('|');
+     if(s.textureKey===key&&s.texture)return s.texture;
+     const tex=document.createElement('canvas');tex.width=cw;tex.height=ch;const ctx=tex.getContext('2d');if(!ctx)return null;
+     const iw=im.naturalWidth,ih=im.naturalHeight,fit=css.backgroundSize,base=Math[fit==='contain'?'min':'max'](cw/iw,ch/ih),scale=fit==='auto'?Math.min(cw/w,ch/h):base,ww=iw*scale,hh=ih*scale;
+     const pos=css.backgroundPosition.split(/\s+/),offset=(v,space,ratio)=>v?.endsWith('%')?space*parseFloat(v)/100:v?.endsWith('px')?parseFloat(v)*ratio:space/2;
+     s.textureColor=bg.backgroundColor==='rgba(0, 0, 0, 0)'?'#111827':bg.backgroundColor;ctx.fillStyle=s.textureColor;ctx.fillRect(0,0,cw,ch);ctx.drawImage(im,offset(pos[0],cw-ww,cw/w),offset(pos[1],ch-hh,ch/h),ww,hh);s.texture=tex;s.textureKey=key;return tex;
+   }
+   function scan(){
+     const allow=!document.hidden;
+     for(const [el,s] of states){if(!el.isConnected){states.delete(el);s.canvas.remove()}}
+     for(const el of document.querySelectorAll('.msb-bgfx')){
+       const css=getComputedStyle(el),kind=css.getPropertyValue('--msb-bgfx-live').trim(),r=el.getBoundingClientRect();
+       const on=allow&&modes.has(kind)&&css.display!=='none'&&r.width>1&&r.height>1&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth;
+       let s=states.get(el);
+       if(!on){if(s){s.canvas.remove();states.delete(el)}continue}
+       if(!s||s.kind!==kind){if(s)s.canvas.remove();const canvas=document.createElement('canvas');canvas.className='msb-bgfx-live';canvas.setAttribute('aria-hidden','true');canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none';const ctx=canvas.getContext('2d');if(!ctx)continue;el.append(canvas);s={canvas,ctx,kind,points:[],waves:[],trail:[],lastWave:-1e5,lastDown:pointer.down,px:-1e5,py:-1e5};states.set(el,s)}
+       s.strength=limit(Number(css.getPropertyValue('--msb-bgfx-alpha'))||0,0,1);s.speed=limit(8/(parseFloat(css.getPropertyValue('--msb-bgfx-time'))||8),.14,4);const c=css.getPropertyValue('--msb-bgfx-live-color').trim();s.rgb=/^#[0-9a-f]{6}$/i.test(c)?[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)):[0,229,255];
+     }
+     if(states.size&&!frame)frame=requestAnimationFrame(draw);
+   }
+   function draw(now){
+     frame=0;const dt=limit((now-(last||now))/16.667,.2,3);last=now;
+     if(document.hidden)return;
+     for(const [el,s] of states){
+       if(!el.isConnected)continue;
+       const r=el.getBoundingClientRect(),w=r.width,h=r.height;if(w<1||h<1||r.bottom<0||r.top>innerHeight)continue;
+       const scale=Math.min(devicePixelRatio||1,1.5,Math.sqrt(950000/(w*h)),2048/Math.max(w,h));const cw=Math.max(1,Math.round(w*scale)),ch=Math.max(1,Math.round(h*scale));
+       if(s.canvas.width!==cw||s.canvas.height!==ch){s.canvas.width=cw;s.canvas.height=ch;s.points=[];s.waves=[];s.trail=[]}
+       const c=s.ctx;c.setTransform(cw/w,0,0,ch/h,0,0);c.clearRect(0,0,w,h);if(!s.strength)continue;
+       const x=pointer.x-r.left,y=pointer.y-r.top,inside=x>=0&&y>=0&&x<=w&&y<=h,active=inside&&now-pointer.stamp<2500;
+       const a=s.strength,sp=s.speed,rgba=(n)=>`rgba(${s.rgb.join(',')},${limit(n*a,0,1)})`;
+       c.lineCap='round';c.lineJoin='round';
+       if(s.kind==='particles'){
+         const count=limit(Math.round(w*h/11500),25,100),radius=limit(w*.12,65,145);
+         while(s.points.length<count)s.points.push({x:rand()*w,y:rand()*h,vx:(rand()-.5)*.65,vy:(rand()-.5)*.65,z:rand()});
+         for(const p of s.points){let dx=p.x-x,dy=p.y-y,d=Math.hypot(dx,dy);if(active&&d<radius&&d>1){let f=(1-d/radius)*1.7;p.vx+=dx/d*f*dt;p.vy+=dy/d*f*dt}p.vx*=.985;p.vy*=.985;p.vx+=Math.sin(now*.0005+p.z*18)*.018*dt;p.vy+=Math.cos(now*.0004+p.z*22)*.018*dt;p.x+=limit(p.vx,-5,5)*dt*sp;p.y+=limit(p.vy,-5,5)*dt*sp;if(p.x<0)p.x+=w;if(p.x>w)p.x-=w;if(p.y<0)p.y+=h;if(p.y>h)p.y-=h}
+         for(let i=0;i<s.points.length;i++){const p=s.points[i];for(let j=i+1;j<s.points.length;j++){const q=s.points[j],d=Math.hypot(p.x-q.x,p.y-q.y);if(d<radius){c.strokeStyle=rgba((1-d/radius)*.75);c.lineWidth=.8;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(q.x,q.y);c.stroke()}}c.fillStyle=rgba(.7+p.z*.6);c.beginPath();c.arc(p.x,p.y,1+p.z*2,0,Math.PI*2);c.fill()}
+       }else if(s.kind==='ripples'){
+         const moved=Math.hypot(x-s.px,y-s.py)>24,clicked=s.lastDown!==pointer.down;
+         if((active&&(clicked||moved)&&now-s.lastWave>75)||now-s.lastWave>1700/sp){s.waves.push({x:active?x:rand()*w,y:active?y:rand()*h,age:0});s.lastWave=now;s.px=x;s.py=y;s.lastDown=pointer.down;if(s.waves.length>14)s.waves.shift()}
+         for(const q of s.waves){q.age+=dt*sp;const rad=8+q.age*2.8,fade=1-q.age/120;if(fade<=0)continue;for(let k=0;k<4;k++){let rr=rad-k*12;if(rr<1)continue;c.beginPath();c.arc(q.x,q.y,rr,0,Math.PI*2);c.strokeStyle=rgba(fade*(1-k*.20));c.lineWidth=1.2+k*.45;c.stroke()}const g=c.createRadialGradient(q.x,q.y,Math.max(0,rad-19),q.x,q.y,rad+14);g.addColorStop(0,rgba(0));g.addColorStop(.5,rgba(fade*.22));g.addColorStop(1,rgba(0));c.fillStyle=g;c.fillRect(q.x-rad-14,q.y-rad-14,(rad+14)*2,(rad+14)*2)}s.waves=s.waves.filter(q=>q.age<120);
+       }else if(s.kind==='trail'){
+         const tx=active?x:w*(.5+.32*Math.sin(now*.0004*sp)),ty=active?y:h*(.5+.28*Math.cos(now*.0007*sp));const head=s.trail[0]||{x:tx,y:ty};s.trail.unshift({x:head.x+(tx-head.x)*Math.min(1,.22*dt),y:head.y+(ty-head.y)*Math.min(1,.22*dt)});if(s.trail.length>58)s.trail.pop();for(let i=s.trail.length-1;i>0;i--){let p=s.trail[i],q=s.trail[i-1],f=1-i/58;c.strokeStyle=rgba(f*.32);c.lineWidth=2+f*19;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(q.x,q.y);c.stroke();c.strokeStyle=rgba(f);c.lineWidth=.8+f*2.2;c.stroke()}const q=s.trail[0],g=c.createRadialGradient(q.x,q.y,0,q.x,q.y,30);g.addColorStop(0,rgba(.9));g.addColorStop(1,rgba(0));c.fillStyle=g;c.fillRect(q.x-30,q.y-30,60,60);
+       }else if(s.kind==='warp'){
+         const cx=w/2+(inside?(x-w/2)*.28:0),cy=h/2+(inside?(y-h/2)*.28:0),max=Math.max(w,h),count=limit(Math.round(w*h/6500),45,170);while(s.points.length<count)s.points.push({x:(rand()-.5)*2,y:(rand()-.5)*2,z:.13+rand()*.87});
+         for(const p of s.points){const old=p.z;p.z-=.0055*dt*sp*(active?1.7:1);if(p.z<.055){p.z=1;p.x=(rand()-.5)*2;p.y=(rand()-.5)*2;continue}const k=max*.36,px=cx+p.x*k/p.z,py=cy+p.y*k/p.z,ox=cx+p.x*k/(old+.035),oy=cy+p.y*k/(old+.035);if(px<-w*.2||px>w*1.2||py<-h*.2||py>h*1.2){p.z=1;p.x=(rand()-.5)*2;p.y=(rand()-.5)*2;continue}c.strokeStyle=rgba(.2+(1-p.z)*1.15);c.lineWidth=.5+(1-p.z)*2.4;c.beginPath();c.moveTo(ox,oy);c.lineTo(px,py);c.stroke()}
+       }else if(s.kind==='fluid'){
+         // Advect ink tracers through a continuous curl field with a pointer vortex.
+         const count=limit(Math.round(w*h/1450),170,750),t=now*.00035*sp,R=Math.max(75,Math.min(w,h)*.46),cx=active?x:w*(.5+.25*Math.sin(t)),cy=active?y:h*(.5+.25*Math.cos(t*.77));
+         while(s.points.length<count)s.points.push({x:rand()*w,y:rand()*h,z:rand(),vx:0,vy:0});
+         for(const p of s.points){const dx=p.x-cx,dy=p.y-cy,d=Math.hypot(dx,dy),v=3.2*Math.exp(-d*d/(R*R)),u=p.x/Math.max(w,1)*8,k=p.y/Math.max(h,1)*8;
+           const vx=Math.sin(k+t)*1.45+Math.cos(u+k-t*.8)*.85-dy/(d+12)*v,vy=-Math.cos(u-t)*1.45-Math.cos(u+k-t*.8)*.85+dx/(d+12)*v;
+           p.vx=p.vx*.8+vx*.2;p.vy=p.vy*.8+vy*.2;const ox=p.x,oy=p.y;p.x+=p.vx*dt*sp;p.y+=p.vy*dt*sp;
+           if(p.x<0||p.x>w||p.y<0||p.y>h){p.x=rand()*w;p.y=rand()*h;continue}c.strokeStyle=rgba(.16+p.z*.65);c.lineWidth=1+p.z*2.2;c.beginPath();c.moveTo(ox-p.vx*5,oy-p.vy*5);c.lineTo(p.x,p.y);c.stroke();
+         }
+       }else if(s.kind==='aurora'){
+         const t=now*.00045*sp,shift=active?(y/h-.5)*h*.28:0;
+         for(let k=0;k<5;k++){const base=h*(.20+k*.135)+shift,amp=Math.min(h*.23,100),g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,rgba(0));g.addColorStop(.22,rgba(.1));g.addColorStop(.55,rgba(.72));g.addColorStop(1,rgba(0));c.beginPath();
+           const curve=xx=>base+amp*(Math.sin(xx/w*7+t+k*.6)*.55+Math.sin(xx/w*13-t*.7+k)*.24)+(active?Math.sin((xx-x)/Math.max(45,w*.13))*amp*.18:0);
+           for(let i=0;i<=64;i++){const xx=w*i/64,yy=curve(xx);if(!i)c.moveTo(xx,yy);else c.lineTo(xx,yy)}for(let i=64;i>=0;i--){const xx=w*i/64;c.lineTo(xx,curve(xx)+h*(.16+.035*Math.sin(i*.2+t)))}c.closePath();c.fillStyle=g;c.fill();c.strokeStyle=rgba(.24);c.lineWidth=1.2;c.beginPath();for(let i=0;i<=64;i++){const xx=w*i/64,yy=curve(xx);if(!i)c.moveTo(xx,yy);else c.lineTo(xx,yy)}c.stroke();
+         }
+       }else if(s.kind==='gravity'){
+         const cx=active?x:w*(.5+.24*Math.sin(now*.00037*sp)),cy=active?y:h*(.5+.27*Math.cos(now*.00051*sp)),count=limit(Math.round(w*h/5200),65,260);
+         while(s.points.length<count)s.points.push({x:rand()*w,y:rand()*h,vx:(rand()-.5)*3,vy:(rand()-.5)*3,z:rand()});
+         for(const p of s.points){const dx=cx-p.x,dy=cy-p.y,d=Math.hypot(dx,dy),f=Math.min(2.8,110/(d+18)),ox=p.x,oy=p.y;p.vx=(p.vx+(dx/(d+1)*f-dy/(d+1)*f*.38)*dt)*.985;p.vy=(p.vy+(dy/(d+1)*f+dx/(d+1)*f*.38)*dt)*.985;p.x+=limit(p.vx,-13,13)*dt*sp;p.y+=limit(p.vy,-13,13)*dt*sp;
+           if(d<9||p.x<-30||p.x>w+30||p.y<-30||p.y>h+30){p.x=rand()*w;p.y=rand()*h;p.vx=0;p.vy=0;continue}c.strokeStyle=rgba(.22+p.z*.7);c.lineWidth=1+p.z*1.8;c.beginPath();c.moveTo(ox-p.vx*2,oy-p.vy*2);c.lineTo(p.x,p.y);c.stroke();c.fillStyle=rgba(.9);c.fillRect(p.x,p.y,1.5+p.z*2,1.5+p.z*2)}
+       }else if(s.kind==='refraction'||s.kind==='disintegrate'){
+         const texture=backgroundTexture(el,s,w,h,cw,ch),cx=active?x:w*(.5+.22*Math.sin(now*.0005*sp)),cy=active?y:h*(.5+.20*Math.cos(now*.00061*sp)),t=now*.002*sp;
+         const cell=s.kind==='refraction'?limit(Math.round(Math.sqrt(w*h/1200)),12,38):limit(Math.round(Math.sqrt(w*h/650)),15,52),R=Math.max(70,Math.min(w,h)*.65);
+         const sx=cw/w,sy=ch/h;
+         // A real background image is sampled as tiles; no pixel readback or external fetch.
+         if(texture){c.drawImage(texture,0,0,w,h);if(s.kind==='disintegrate') {c.fillStyle=s.textureColor;c.fillRect(0,0,w,h)}}
+         for(let yy=0;yy<h;yy+=cell)for(let xx=0;xx<w;xx+=cell){const tw=Math.min(cell,w-xx),th=Math.min(cell,h-yy),dx=xx+tw/2-cx,dy=yy+th/2-cy,d=Math.hypot(dx,dy),fall=Math.exp(-d*d/(R*R));
+           if(s.kind==='refraction'){
+             const shift=Math.sin(d*.071-t*1.7)*fall*(5+28*a),ox=limit(xx+dx/(d+1)*shift,0,Math.max(0,w-tw)),oy=limit(yy+dy/(d+1)*shift,0,Math.max(0,h-th));
+             if(texture)c.drawImage(texture,ox*sx,oy*sy,tw*sx,th*sy,xx,yy,tw+.2,th+.2);
+             if(Math.abs(shift)>1){c.fillStyle=rgba(Math.abs(shift)/(5+28*a)*.13);c.fillRect(xx,yy,tw,th)}
+           }else{
+             const spread=(active?1:(.5+.5*Math.sin(t*.6)))*fall*a,angle=Math.sin(xx*.13+yy*.27)*Math.PI,ox=dx/(d+1)*spread*100+Math.cos(angle)*spread*28,oy=dy/(d+1)*spread*100+Math.sin(angle+t)*spread*28,shrink=1-spread*.75;
+             if(texture){c.globalAlpha=1-spread*.55;c.drawImage(texture,xx*sx,yy*sy,tw*sx,th*sy,xx+ox,yy+oy,tw*shrink,th*shrink);c.globalAlpha=1}else{c.fillStyle=rgba(.18+fall*.65);c.fillRect(xx+ox+tw*.35,yy+oy+th*.35,Math.max(1,tw*.3*shrink),Math.max(1,th*.3*shrink))}
+           }
+         }
+       }else if(s.kind==='lightning'){
+         const cx=active?x:w*(.5+.3*Math.sin(now*.0007*sp)),cy=active?y:h*(.5+.3*Math.cos(now*.0009*sp));
+         if(!s.bolts||now-s.boltTime>Math.max(45,130/sp)||Math.hypot(cx-s.px,cy-s.py)>40){s.boltTime=now;s.px=cx;s.py=cy;s.bolts=[];for(let k=0;k<5;k++){const side=k%4,ox=side===0?0:side===1?w:rand()*w,oy=side===2?0:side===3?h:rand()*h;const dx=cx-ox,dy=cy-oy,d=Math.max(1,Math.hypot(dx,dy)),pts=[{x:ox,y:oy}];for(let j=1;j<15;j++){const f=j/15,q=(rand()-.5)*Math.min(95,d*.25)*Math.sin(f*Math.PI);pts.push({x:ox+dx*f-dy/d*q,y:oy+dy*f+dx/d*q})}pts.push({x:cx,y:cy});s.bolts.push(pts)}}
+         for(const pts of s.bolts){c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.strokeStyle=rgba(.13);c.lineWidth=13;c.stroke();c.strokeStyle=rgba(.6);c.lineWidth=3;c.stroke();c.strokeStyle=`rgba(255,255,255,${a*.75})`;c.lineWidth=.8;c.stroke();for(let i=3;i<12;i+=4){const p=pts[i],q=pts[i+1];c.beginPath();c.moveTo(p.x,p.y);c.lineTo(p.x+(q.x-p.x)*1.2+Math.sin(i)*23,p.y+(q.y-p.y)*1.2+Math.cos(i)*23);c.strokeStyle=rgba(.44);c.stroke()}}
+       }else if(s.kind==='grid3d'){
+         const t=now*.001*sp,cx=active?x:w/2,cy=active?y:h*.53,cols=26,rows=22;
+         const project=(i,j)=>{const z=.12+j/rows*.88,px=w/2+(i/cols-.5)*w*(.14+z*1.75),base=h*(.30+.70*z*z),d=Math.hypot(px-cx,base-cy),wave=Math.sin(i*.56+j*.52-t)*h*.026+Math.sin(d*.045-t*2)*Math.exp(-d*d/(Math.max(70,h*.48)**2))*h*.12;return [px,base+wave*z]};
+         for(let j=0;j<=rows;j++){c.beginPath();for(let i=0;i<=cols;i++){const p=project(i,j);if(i)c.lineTo(...p);else c.moveTo(...p)}c.strokeStyle=rgba(.14+j/rows*.68);c.lineWidth=1;c.stroke()}for(let i=0;i<=cols;i++){c.beginPath();for(let j=0;j<=rows;j++){const p=project(i,j);if(j)c.lineTo(...p);else c.moveTo(...p)}c.strokeStyle=rgba(.55);c.lineWidth=1;c.stroke()}
+       }else if(s.kind==='rain'){
+         const fs=limit(Math.round(w/65),12,24),count=Math.ceil(w/fs)+1,chars='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZアイウエオカキクケコサシスセソ';c.font=fs+'px monospace';c.textAlign='center';
+         while(s.points.length<count)s.points.push({y:rand()*h,z:rand(),seed:Math.floor(rand()*chars.length)});
+         for(let i=0;i<count;i++){const p=s.points[i],xx=i*fs;p.y+=(1+p.z*3)*sp*dt*(active&&Math.abs(xx-x)<fs*3?2.5:1);if(p.y>h+fs*22){p.y=-rand()*h*.4;p.z=rand()}for(let k=0;k<18;k++){const yy=p.y-k*fs;if(yy<-fs||yy>h+fs)continue;const ch=chars[(p.seed+k*17+Math.floor(now/(100+p.z*180)))%chars.length];c.fillStyle=k===0?`rgba(255,255,255,${a*.9})`:rgba((1-k/18)*.85);c.fillText(ch,xx,yy)}}c.textAlign='start';
+       }else if(s.kind==='blackhole'){
+         const cx=active?x:w*(.5+.16*Math.sin(now*.00035*sp)),cy=active?y:h*.5,rad=Math.max(15,Math.min(w,h)*.115),max=Math.hypot(w,h)*.65,count=limit(Math.round(w*h/3800),90,330);
+         while(s.points.length<count)s.points.push({r:rad+rand()*max,z:rand(),theta:rand()*Math.PI*2});
+         for(const p of s.points){const old=p.theta,or=p.r;p.theta+=dt*sp*(.009+rad*rad/(p.r*p.r+1)*.12);p.r-=dt*sp*(.4+p.z*1.4);if(p.r<rad){p.r=rad+max*(.7+rand()*.3);p.theta=rand()*Math.PI*2;continue}const xx=cx+Math.cos(p.theta)*p.r,yy=cy+Math.sin(p.theta)*p.r*.66;c.beginPath();c.moveTo(cx+Math.cos(old-.045)*or,cy+Math.sin(old-.045)*or*.66);c.lineTo(xx,yy);c.strokeStyle=rgba(.2+p.z*.7);c.lineWidth=1+p.z*2;c.stroke()}
+         const g=c.createRadialGradient(cx,cy,rad*.55,cx,cy,rad*1.7);g.addColorStop(0,`rgba(0,0,0,${Math.min(1,a*1.8)})`);g.addColorStop(.38,`rgba(0,0,0,${Math.min(1,a*1.6)})`);g.addColorStop(.57,rgba(.95));g.addColorStop(.72,rgba(.25));g.addColorStop(1,rgba(0));c.fillStyle=g;c.fillRect(cx-rad*2,cy-rad*2,rad*4,rad*4);
+       }else if(s.kind==='fractal'){
+         const t=now*.00055*sp,cx=active?x:w*.5,cy=active?y:h*.5,L=Math.min(w,h)*.26,turn=.43+.24*Math.sin(t)+(active?(x/w-.5)*.35:0),spin=t*.25;
+         function branch(px,py,angle,len,depth){if(depth===0||len<1)return;const qx=px+Math.cos(angle)*len,qy=py+Math.sin(angle)*len;c.strokeStyle=rgba(.25+depth*.095);c.lineWidth=.45+depth*.26;c.beginPath();c.moveTo(px,py);c.lineTo(qx,qy);c.stroke();branch(qx,qy,angle+turn,len*.70,depth-1);branch(qx,qy,angle-turn,len*.70,depth-1)}
+         for(let i=0;i<6;i++)branch(cx,cy,spin+i*Math.PI/3,L,7);
+       }
+     }
+     if(states.size)frame=requestAnimationFrame(draw);
+   }
+   const wake=()=>{scan()};
+   setInterval(scan,250);document.addEventListener('visibilitychange',wake);scan();
+ }
+
+ function msbBgfxFields(st,isSection=false){const v=msbBgfxValues(st);return `<div class="section-head">▤ 背景アニメーション</div><div class="field"><label for="field-backgroundMotion">効果</label><select id="field-backgroundMotion">${Object.entries(MSB_BGFX_OPTIONS).filter(([key])=>isSection||key!=='off').map(([key,label])=>`<option value="${key}" ${key===v.kind?'selected':''}>${isSection&&key==='none'?'ページ設定に従う':label}</option>`).join('')}</select></div>${v.kind!=='none'&&v.kind!=='off'?`${field(['particles','ripples','trail','warp','fluid','aurora','gravity','refraction','lightning','grid3d','rain','disintegrate','blackhole','fractal'].includes(v.kind)?'速度（小さいほど速い）':'周期（秒）',v.seconds,'backgroundMotionSeconds','number')}${field('強さ（％）',v.strength,'backgroundMotionStrength','number')}${v.kind!=='drift'?field('光の色',v.color,'backgroundMotionColor','color'):''}`:''}<p class="note">${isSection?'ページ設定の効果を引き継ぐか、このセクションだけ変更・停止できます。':'セクションがあるページにも適用されます。セクション側で個別に変更できます。'}<br>編集画面・プレビュー・公開HTMLで再生します。拡大は背景画像が必要です（画像スライド中は停止）。<br>リアルタイム効果はマウスやタッチに反応します。端末別に設定できます。水面屈折・画像分解は背景画像を利用し、画像がない場合は光の模様を描画します。</p>`}
+ function msbBgfxBind(target){for(const key of Object.keys(MSB_BGFX_DEFAULTS))handleField(key,value=>{const next=msbBgfxValues({...backgroundValues(target,device),[key]:value});setDeviceBackground(target,key,({backgroundMotion:next.kind,backgroundMotionSeconds:next.seconds,backgroundMotionStrength:next.strength,backgroundMotionColor:next.color})[key])})}
+
  function seedBackgroundSnapshots(target){
    if(!target||typeof target!=='object')return;
    target.deviceBackgrounds=target.deviceBackgrounds||{};
@@ -2676,7 +2841,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
      const local=target.deviceBackgrounds[dev]=target.deviceBackgrounds[dev]||{};
      for(const key of BACKGROUND_FIELDS){
        if(!Object.prototype.hasOwnProperty.call(local,key))local[key]=target[key]??(
-         key==='background'?'#ffffff':key==='backgroundImage'?'':key==='backgroundSize'?'cover':'center');
+         MSB_BGFX_DEFAULTS[key]??(key==='background'?'#ffffff':key==='backgroundImage'?'':key==='backgroundSize'?'cover':'center'));
      }
    }
  }
@@ -2805,9 +2970,21 @@ body.msb-top-collapsed .msb-topbar-toggle{
    pruneDeletedReferences(originalPage(),removed,new Set());
    selectedId=null;selectedSectionId=null;headerSelected=false;clearMultiSelection();
  }
+ // v2.88: ordinary deletion only removes the part from the active viewport.
+ function deletePartsHere(ids){
+   const wanted=new Set(ids),p=page();
+   const parts=(p.elements||[]).filter(e=>wanted.has(e.id)&&partVisibleOnDevice(e,p,device));
+   if(!parts.length)return false;
+   if(editingId)finishInlineEdit();
+   if(partDetailOpen)closePartDetails();
+   mutate(()=>hidePartsOnActiveDevice(parts.map(e=>e.id),page()));
+   notify(`${parts.length}個のパーツをこの端末から削除しました。非表示パーツから復元できます。`);
+   return true;
+ }
  function deletePartsCompletely(ids){
    const wanted=new Set(ids),parts=(page().elements||[]).filter(e=>wanted.has(e.id));
    if(!parts.length)return;
+   if(parts.some(e=>!msbAllPartHidden(e,page()))){notify('他の端末に表示されているパーツは完全削除できません。');return false;}
    if(!confirm(`${parts.length}個のパーツを全端末から完全削除しますか？\n編集データからも消去します。［元に戻す］で取り消せます。`))return;
    if(editingId)finishInlineEdit();
    if(partDetailOpen)closePartDetails();
@@ -3952,6 +4129,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
      'preset-circle':{type:'box',style:{w:150,h:150,background:'#dbeafe',radius:999}},
      'preset-rounded':{type:'box',style:{w:260,h:140,background:'#dbeafe',radius:24}},
      'preset-pill-button':{type:'button',style:{text:'Text',w:130,h:38,fontSize:12,color:'#ffffff',background:'#276fe1',radius:99,bold:true}},
+     'preset-app-file-button':{type:'button',style:{text:'ファイルを選択',w:260,h:90,fontSize:18,bold:true,align:'center',color:'#ffffff',background:'#276fe1',radius:9,clickAction:'appFile',clickAppAccept:'',clickAppMultiple:false,clickAppOpenMode:'file'}},
      'preset-qa-button':{type:'button',style:{text:'詳細を表示',w:440,h:48,fontSize:16,color:'#174b87',background:'#eef7ff',radius:9,bold:true,align:'left',buttonAlignExplicit:true,clickAction:'dropdown',qaDedicated:true,clickDropdownText:'こちらに表示内容を入力してください。',clickDropdownBg:'#ffffff',clickDropdownColor:'#25364a',clickDropdownWidth:0,clickDropdownHeight:360,clickDropdownRadius:10,clickDropdownFontSize:16,clickDropdownFontFamily:'system',clickDropdownFontWeight:400,clickDropdownLineHeight:1.7,clickDropdownLetterSpacing:0,clickDropdownPaddingX:20,clickDropdownPaddingY:16,clickDropdownBorderWidth:1,clickDropdownBorderColor:'#cbd9e9',clickDropdownShadow:2,clickDropdownAlign:'left',clickDropdownSide:'left',clickDropdownGap:6,qaWideAuto:false,clickDropdownArrow:true,clickDropdownMarkStyle:'chevron',clickDropdownMarkColor:'#174b87',clickDropdownMarkSize:20,clickDropdownMarkRight:12}},
      'preset-outline-button':{type:'button',style:{text:'Text',w:140,h:38,fontSize:12,color:'#276fe1',background:'#ffffff',radius:8,bold:true,borderWidth:2,borderColor:'#276fe1'}},
      'preset-divider':{type:'line',style:{w:340,h:16,color:'#cbd5e1'}},
@@ -4016,7 +4194,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
      if(!enabled||st.visible===false&&(!editor||key!=='icon'))return '';
      return `<div class="msb-file-piece msb-file-${key}${editor&&filePieceEditorId===e.id&&filePieceEditorTarget===key?' is-edit-selected':''}" data-msb-file-piece="${key}"${key==='status'?' role="status" aria-live="polite"':''}${editor?` style="${attr(filePieceStyleText(st))}"`:''}>${body[key]}${editor?'<span class="msb-file-piece-resize" title="ドラッグして内側パーツのサイズを変更"></span>':''}</div>`;
    }).join('');
-   return `<div class="msb-file-part${editor?' msb-file-editor':''}" data-msb-file-part="${attr(e.id)}" role="group" aria-label="ファイル受付エリア" data-msb-file-preset="${attr(e.filePreset||'pdf')}" data-msb-file-accept="${attr(accept)}" data-msb-file-click="${allowClick?'true':'false'}" data-msb-file-drop="${allowDrop?'true':'false'}" data-msb-file-multiple="${e.fileMultiple===true?'true':'false'}" data-msb-file-callback="${attr(e.fileCallback||'')}" style="${attr(fileZoneStyleText(e))}">
+   return `<div class="msb-file-part${editor?' msb-file-editor':''}" data-msb-file-part="${attr(e.id)}" role="group" aria-label="ファイル受付エリア" data-msb-file-preset="${attr(e.filePreset||'pdf')}" data-msb-file-accept="${attr(accept)}" data-msb-file-click="${allowClick?'true':'false'}" data-msb-file-drop="${allowDrop?'true':'false'}" data-msb-file-multiple="${e.fileMultiple===true?'true':'false'}" data-msb-file-callback="${attr(e.fileCallback||'')}" data-msb-file-app="${attr(e.fileAppTargetId||'')}" style="${attr(fileZoneStyleText(e))}">
      ${parts}<input class="msb-file-input" type="file" accept="${attr(accept)}"${e.fileMultiple===true?' multiple':''} aria-label="${attr(label)}" tabindex="-1">
    </div>`;
  }
@@ -4106,7 +4284,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
        ['PCの設定','ネットワーク','スマホ','料金について','その他'];
    }
    if(FORM_INPUT_TYPES.has(baseType)){e.formLabel=t.text;e.formShowLabel=false;e.formRequired=false;e.formInputMode='text';e.formAutocomplete='auto';e.formPlaceholder=baseType==='formTextarea'?'内容を入力してください':'入力してください';e.formMaxLength=baseType==='formTextarea'?5000:250;e.choiceFieldBg='#ffffff';e.choiceFieldBorderColor='#c7d1dd';e.choiceFieldBorderWidth=1;e.choiceFieldRadius=9;e.choiceFieldPadding=14;for(const dev of ['tablet','tabletLandscape','mobile'])e.deviceStyles[dev]={choiceFieldBg:'#ffffff',choiceFieldBorderColor:'#c7d1dd',choiceFieldBorderWidth:1,choiceFieldRadius:9,choiceFieldPadding:14};}
-   if(baseType==='filePicker'){e.filePreset='pdf';e.fileAccept='';e.fileLabel='ファイルを選択';e.fileHintText='ここにファイルをドラッグ＆ドロップ';e.fileIconText='⇪';e.fileEnableClick=true;e.fileEnableDrop=true;e.fileMultiple=false;e.fileCallback='';e.fileZoneDashed=true;e.fileZoneBorderStyle='dotted';e.fileZoneBorderColor='#8cadd2';e.fileZoneBorderWidth=2;e.fileZoneRadius=12;e.fileZoneTransparent=false;e.fileZoneBg='transparent';e.borderWidth=0;e.filePieceLayouts={desktop:clone(FILE_PIECE_DEFAULTS)};}
+   if(baseType==='filePicker'){e.filePreset='pdf';e.fileAccept='';e.fileLabel='ファイルを選択';e.fileHintText='ここにファイルをドラッグ＆ドロップ';e.fileIconText='⇪';e.fileEnableClick=true;e.fileEnableDrop=true;e.fileMultiple=false;e.fileCallback='';e.fileAppTargetId='';e.fileZoneDashed=true;e.fileZoneBorderStyle='dotted';e.fileZoneBorderColor='#8cadd2';e.fileZoneBorderWidth=2;e.fileZoneRadius=12;e.fileZoneTransparent=false;e.fileZoneBg='transparent';e.borderWidth=0;e.filePieceLayouts={desktop:clone(FILE_PIECE_DEFAULTS)};}
    if(baseType==='sidebar'){e.menuMode='edge';e.menuSide='left';e.menuDrawerHeight=100;e.menuDrawerRadius=0;e.menuCollapsedWidth=60;e.menuBg='#202020';e.menuTextColor='#f4f4f4';}
    if(baseType==='button'){e.align='center';e.buttonAlignExplicit=true;e.buttonIconEnabled=false;e.buttonIconName='chevron-right';e.buttonIconColor='#ffffff';e.buttonIconSize=20;e.buttonIconGap=8;e.buttonIconSide='left';e.buttonIconStroke=1.8;}
    if(baseType==='box'){e.align='center';e.fontSize=18;e.color='#202936';e.insetPadding=12;e.boxTextVertical='middle';for(const dev of ['tablet','tabletLandscape','mobile'])e.deviceStyles[dev]={boxTextVertical:'middle'};}
@@ -4160,7 +4338,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
    type:{title:'文字',items:[['heading','見出し'],['text','文章']]},
    visual:{title:'画像・アイコン',items:[['image','画像'],['icon','アイコン'],['carousel','横スライド']]},
    shapes:{title:'図形・装飾',items:[['box','四角形'],['preset-circle','円形'],['line','線']]},
-   controls:{title:'ボタン・動作',items:[['button','ボタン'],['menu','メニューボタン'],['preset-qa-button','開閉ボタン'],['sidebar','サイドバー'],['popup-page','ポップアップ']]},
+   controls:{title:'ボタン・動作',items:[['button','ボタン'],['preset-app-file-button','ファイル選択・ドロップボタン'],['menu','メニューボタン'],['preset-qa-button','開閉ボタン'],['sidebar','サイドバー'],['popup-page','ポップアップ']]},
    forms:{title:'フォーム・入力',items:[['formInput','1行入力欄'],['formTextarea','複数行入力欄'],['choiceRadio','ラジオボタン'],['choiceCheckbox','チェックボックス'],['choiceSelect','プルダウン'],['preset-form-confirm-button','入力内容を確認']]},
    files:{title:'ファイル・埋め込み',items:[['filePicker','ファイル選択・ドロップ'],['html','HTML埋め込み'],['pdf','PDF表示'],['video','動画'],['form','Googleフォーム']]}
  };
@@ -4171,6 +4349,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
    formInput:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 9v6m-2-6h4m-4 6h4"/>',
    formTextarea:'<rect x="2" y="3" width="20" height="18" rx="2"/><path d="M6 8h12M6 12h12M6 16h8"/>',
    button:'<rect x="2" y="6" width="20" height="12" rx="4"/><path d="M8 12h8"/>',
+   'preset-app-file-button':'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M12 19v-9m-4 4 4-4 4 4"/>',
    'preset-qa-button':'<rect x="2" y="3" width="20" height="18" rx="3"/><path d="M7 8h10M7 12h7m-7 4h5"/>',
    menu:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 8h10M7 12h10M7 16h10"/>',
    'popup-page':'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8h18M15 12l3 3m0-3-3 3"/>',
@@ -5882,14 +6061,18 @@ body.msb-top-collapsed .msb-topbar-toggle{
    if(size)row.append(size);
    if(color)row.append(color);
    const scope=textTab.querySelector('#msbTextFormatScope');
-   if(scope)scope.after(row);else textTab.prepend(row);
-   // For Q&A, keep the question text entry on the Text tab, alongside its
-   // existing bold/underline, font, size and color controls.
-   if(e.type==='button'&&e.qaDedicated){
-     const question=textTab.querySelector('#field-text')?.closest('.field');
+   if(e.type==='button'){
+     // v2.95: Folding the preceding icon headings used to capture the text
+     // scope and font fields. Move the ORIGINAL nodes out of all folds.
+     // Keep both ordinary and Q&A buttons' typography immediately below text.
+     const caption=textTab.querySelector('#field-text')?.closest('.field');
      const font=textTab.querySelector('#field-fontFamily')?.closest('.field');
-     if(question&&font)font.after(question);
-   }
+     const bold=textTab.querySelector('.msb-text-quick-actions');
+     const align=textTab.querySelector('#field-align')?.closest('.field');
+     const sizeLabel=size?.querySelector('label');
+     if(sizeLabel)sizeLabel.textContent='文字サイズ（px）';
+     textTab.prepend(...[caption,scope,row,font,bold,align].filter(Boolean));
+   }else if(scope)scope.after(row);else textTab.prepend(row);
  }
  // v2.65: flatten top-level inspector tabs, preserving all generated inputs and handlers.
  function compactInspectorCategories(panel,e){
@@ -6508,7 +6691,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
    // Restore once more after zoom/layout recalculation settles. A newer render supersedes it.
    requestAnimationFrame(restore);
  }
- function renderCanvas(preservedScroll){if(!selectedId||multiSelectionScope!==currentSelectionScope()||!selectedIds.has(selectedId))clearMultiSelection();const scroll=preservedScroll||captureEditorScroll();closeColorPalette();hideQuickToolbar();hidePartToolbar();loadEditorFonts();const p=page(),paper=$('paper');renderHybridWorkspace();if(hybridCodePage(originalPage())&&activeLayoutRegion==='main'){paper.innerHTML='';return}renderEditorHeader();paper.innerHTML='';paper.style.width=editorCanvasWidth()+'px';paper.style.minHeight=(activeLayoutRegion==='main'?editorPaperHeight():Math.max(540,Math.min(1000,pageHeight())))+'px';const pageBg=backgroundValues(p,device);paper.style.backgroundColor=activeLayoutRegion==='main'?(pageBg.background||'#ffffff'):regionLayout(originalPage()).background;const bg=activeLayoutRegion==='main'&&!sections(p).length?safeBackgroundImage(pageBg.backgroundImage):'';paper.style.backgroundImage=bg?`url("${bg}")`:'';paper.style.backgroundSize=backgroundSize(pageBg.backgroundSize);paper.style.backgroundPosition=backgroundPosition(pageBg.backgroundPosition);paper.style.backgroundRepeat='no-repeat';
+ function renderCanvas(preservedScroll){if(!selectedId||multiSelectionScope!==currentSelectionScope()||!selectedIds.has(selectedId))clearMultiSelection();const scroll=preservedScroll||captureEditorScroll();closeColorPalette();hideQuickToolbar();hidePartToolbar();loadEditorFonts();const p=page(),paper=$('paper');renderHybridWorkspace();if(hybridCodePage(originalPage())&&activeLayoutRegion==='main'){paper.innerHTML='';return}renderEditorHeader();paper.innerHTML='';paper.style.width=editorCanvasWidth()+'px';paper.style.minHeight=(activeLayoutRegion==='main'?editorPaperHeight():Math.max(540,Math.min(1000,pageHeight())))+'px';const pageBg=backgroundValues(p,device);paper.style.backgroundColor=activeLayoutRegion==='main'?(pageBg.background||'#ffffff'):regionLayout(originalPage()).background;const bg=activeLayoutRegion==='main'&&!sections(p).length?safeBackgroundImage(pageBg.backgroundImage):'';paper.style.backgroundImage=bg?`url("${bg}")`:'';paper.style.backgroundSize=backgroundSize(pageBg.backgroundSize);paper.style.backgroundPosition=backgroundPosition(pageBg.backgroundPosition);paper.style.backgroundRepeat='no-repeat';msbBgfxApply(paper,activeLayoutRegion==='main'&&!sections(p).length?pageBg:MSB_BGFX_DEFAULTS);
    // Warn about saved parts below the final section while keeping them selectable.
    const orphanParts=activeLayoutRegion==='main'?outsideSectionParts(p,device):[];
    const lastSectionEnd=sectionTotalHeight(p,device);
@@ -6524,7 +6707,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
      const s=sections(p)[r.index],band=document.createElement('div');band.className='bg-section'+(s.id===selectedSectionId?' selected':'');band.dataset.sectionId=s.id;
      const sectionBg=backgroundValues(s,device);band.style.top=r.y+'px';band.style.height=r.h+'px';band.style.backgroundColor=validColor(sectionBg.background||'#ffffff');
      const slidePreview=(msbSlideSettings(s,device).backgroundSlideEnabled?msbSlideImageList(s,device)[0]:null);const src=slidePreview||safeBackgroundImage(sectionBg.backgroundImage);if(src)band.style.backgroundImage=`url("${src}")`;
-     band.style.backgroundSize=backgroundSize(sectionBg.backgroundSize);band.style.backgroundPosition=backgroundPosition(sectionBg.backgroundPosition);band.style.backgroundRepeat='no-repeat';
+     band.style.backgroundSize=backgroundSize(sectionBg.backgroundSize);band.style.backgroundPosition=backgroundPosition(sectionBg.backgroundPosition);band.style.backgroundRepeat='no-repeat';msbBgfxApply(band,msbBgfxSectionValues(s,p,device),!!slidePreview);
      const tag=document.createElement('span');tag.className='section-tag';tag.textContent=(s.slideEnabled?'▶ ':msbSlideSettings(s,device).backgroundSlideEnabled?'▣ ':'')+(s.title||'背景セクション')+' · '+r.h+'px';band.append(tag);
      band.onclick=ev=>{ev.stopPropagation();chooseSection(s.id)};
      band.ondblclick=ev=>{ev.preventDefault();ev.stopPropagation();chooseSection(s.id);openPartDetails('all');};
@@ -6968,6 +7151,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
  function deleteSectionCompletely(id=selectedSectionId,p=originalPage()){
    const s=(p.sections||[]).find(item=>item.id===id);
    if(!s)return false;
+   if(!msbCanDeleteHiddenSection(p,s)){notify('他の端末で使用中のセクションやパーツは完全削除できません。');return false;}
    const snapshots=PART_DEVICES.map(dev=>({dev,...sectionContentsOnDevice(p,id,dev)}));
    const ids=new Set(snapshots.flatMap(x=>x.contents.map(({part})=>part.id)));
    // The local hide-with-contents operation records hidden former contents.
@@ -7025,7 +7209,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
    if(action==='paste')pastePart();
    if(action==='duplicate'&&parts.length){copyContextParts(parts);pastePart({x:Math.min(...parts.map(e=>rect(e).x))+25,y:Math.min(...parts.map(e=>rect(e).y))+25});}
    if(action==='hide'&&parts.length)hideContextParts(parts);
-   if(action==='delete'&&parts.length)deletePartsCompletely(parts.map(e=>e.id));
+   if(action==='delete'&&parts.length)deletePartsHere(parts.map(e=>e.id));
    if(['front','back'].includes(action)&&e)mutate(()=>{const ids=new Set(parts.map(e=>e.id));const selected=p.elements.filter(part=>ids.has(part.id));p.elements=p.elements.filter(part=>!ids.has(part.id));if(action==='front')p.elements.push(...selected);else p.elements.unshift(...selected);selectedId=e.id});
    hidePartContextMenu();
  }
@@ -7048,7 +7232,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
      if(s)mutate(()=>{setSectionVisible(s,device,false);selectedSectionId=null;});
    }
    if(action==='hideWithParts')hideSectionWithPartsHere(id);
-   if(action==='deleteWithParts')deleteSectionCompletely(id);
+   if(action==='deleteWithParts')hideSectionWithPartsHere(id);
  }
  $('paper').addEventListener('contextmenu',ev=>{
    const part=ev.target.closest('.element');
@@ -7262,7 +7446,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
  function clickActionFields(e,p){
    if(!['button','heading','text','box','image','icon'].includes(e.type))return '';
    const kind=clickActionType(e),available=(p.elements||[]).filter(part=>part.id!==e.id&&!['sidebar','menu','video','pdf','form'].includes(part.type));
-   const labels={none:'設定しない（通常のリンク）',dropdown:'展開パネルを開く（下に重ねて表示）',accordion:'アコーディオン（開閉＋下のパーツを移動）',toggle:'指定パーツを表示・非表示',popup:'ポップアップを開く',popupClose:'ポップアップを閉じる',copy:'文字列をクリップボードにコピー',zoom:'画像を拡大表示',tab:'タブ切り替え',formConfirm:'フォーム内容を確認（入力チェック・送信）',appFile:'Webアプリへファイルを渡す'};
+   const labels={none:'設定しない（通常のリンク）',dropdown:'展開パネルを開く（下に重ねて表示）',accordion:'アコーディオン（開閉＋下のパーツを移動）',toggle:'指定パーツを表示・非表示',popup:'ポップアップを開く',popupClose:'ポップアップを閉じる',copy:'文字列をクリップボードにコピー',zoom:'画像を拡大表示',tab:'タブ切り替え',formConfirm:'フォーム内容を確認（入力チェック・送信）',appFile:'ファイル選択・ドラッグ＆ドロップ'};
    const options=CLICK_ACTION_TYPES.filter(k=>k!=='zoom'||e.type==='image').map(k=>`<option value="${k}"${kind===k?' selected':''}>${labels[k]}</option>`).join('');
    const targets=['accordion','toggle','tab'].includes(kind)||(kind==='popup'&&!e.clickPopupPageId&&clickTargetIds(e).length>0);
    const selected=new Set(clickTargetIds(e));
@@ -7312,7 +7496,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
      ${kind==='dropdown'?`<div class="msb-action-builder"><div class="msb-action-builder-title">質問の直下に開く回答パネル</div><p class="msb-action-builder-desc">ほかのパーツを移動させず、メニューのように手前へ表示します。質問を再クリック、またはパネルの外側をクリックすると閉じます。</p>${field('回答の文章（改行できます）',e.clickDropdownText||'','clickDropdownText','textarea')}${field('回答パネルの背景色',e.clickDropdownBg||'#ffffff','clickDropdownBg','color')}${field('表示内容の文字色',e.clickDropdownColor||'#263649','clickDropdownColor','color')}${field('パネル幅（px・0＝ボタンに合わせる）',num(e.clickDropdownWidth,0),'clickDropdownWidth','number')}${field('最大高さ（px・内容が長ければスクロール）',num(e.clickDropdownHeight,320),'clickDropdownHeight','number')}${field('角丸（px）',num(e.clickDropdownRadius,10),'clickDropdownRadius','number')}</div>`:''}
      ${kind==='copy'?field('コピーする文字列',e.clickCopyText||'','clickCopyText','textarea'):''}
      ${kind==='popup'?`<div class="field"><label>表示するポップアップ</label><select id="field-clickPopupPageId"><option value="">選択してください</option>${project.pages.filter(q=>q.contentMode==='popup').map(q=>`<option value="${attr(q.id)}"${e.clickPopupPageId===q.id?' selected':''}>${htmlEscape(q.title)}</option>`).join('')}</select></div><div class="twocol"><button type="button" class="small-btn" id="msbPopupEdit"${e.clickPopupPageId?'':' disabled'}>ポップアップを編集</button><button type="button" class="small-btn" id="msbPopupCreate">＋ 新規作成</button></div>`:''}
-     ${kind==='appFile'?`<div class="field"><label>接続するHTMLアプリ</label><select id="field-clickAppTargetId"><option value="">選択してください</option>${(p.elements||[]).filter(x=>x.type==='html').map(x=>`<option value="${attr(x.id)}"${e.clickAppTargetId===x.id?' selected':''}>${htmlEscape(String(x.htmlAppLabel||x.text||'HTMLアプリ').slice(0,60))}</option>`).join('')}</select></div><p class="note" style="display:block!important">先にHTML埋め込みパーツへアプリHTMLを取り込み、「機能として保持（画面に表示しない）」を指定してください。このボタンでファイルを選ぶとアプリに受け渡します。</p>${field('受け付ける形式',e.clickAppAccept||'.pdf,application/pdf','clickAppAccept')}${field('アプリ内のファイル入力（CSSセレクター）',e.clickAppInputSelector||'#fileInput','clickAppInputSelector')}<p class="note" style="display:block!important">PDFエディターは #fileInput です。別のアプリは入力要素のIDを指定するか、空欄で自動検出します。</p>`:''}
+     ${kind==='appFile'?`<div class="field"><label>接続するHTMLアプリ</label><select id="field-clickAppTargetId"><option value="">選択してください</option>${(p.elements||[]).filter(x=>x.type==='html'&&x.htmlAppMode==='resource').map(x=>`<option value="${attr(x.id)}"${e.clickAppTargetId===x.id?' selected':''}>${htmlEscape(String(x.htmlAppLabel||x.text||'HTMLアプリ').slice(0,60))}</option>`).join('')}</select></div><p class="note" style="display:block!important">HTML埋め込みで連携対応HTMLを読み込み、「機能として保持」を指定してください。通常のボタン全体がファイル選択・ドロップ領域になります。</p>${field('受け付ける形式（空欄＝すべて）',e.clickAppAccept??'.pdf,application/pdf','clickAppAccept')}${field('複数ファイルを選択',e.clickAppMultiple===true,'clickAppMultiple','checkbox')}${field('クリック時の開き方',(e.clickAppOpenMode|| (e.clickAppFolder===true?'folder':'file')),'clickAppOpenMode','select',['file','folder','choice','start']).replace('>file<','>ファイルを選択<').replace('>folder<','>フォルダーを選択<').replace('>choice<','>ファイル/フォルダーを選ぶ<').replace('>start<','>アプリを起動（ファイル不要）<')}<p class="note">ファイル不要で直接起動する場合は「アプリを起動」を選択してください。その他の設定は従来どおりです。</p>`:''}
      ${kind==='tab'?field('タブのグループ名（同じ名前でまとめる）',e.clickTabGroup||'default','clickTabGroup'):''}
      ${kind==='formConfirm'?field('確認画面の表示順（1行に1項目・空欄なら画面の配置順）',e.clickConfirmOrder||'','clickConfirmOrder','textarea')+field('未入力の任意項目も確認画面に表示する',e.clickConfirmShowEmpty!==false,'clickConfirmShowEmpty','checkbox')+field('GASの公開URL（https://・未設定なら確認のみ）',e.clickSubmitUrl||'','clickSubmitUrl')+'<p class="note">表示順は画面の配置に合わせます。未入力項目は「（未入力）」と表示できます。入力内容を確認後、「送信する」で確定します。</p>':''}
      ${kind!=='none'?'<p class="note">動作は公開HTMLとプレビューで有効です。通常のリンク先が設定されていても、この動作が優先されます。設定は各端末で共通です。</p>':''}
@@ -7409,6 +7593,8 @@ body.msb-top-collapsed .msb-topbar-toggle{
    for(const k of ['clickDropdownWidth','clickDropdownHeight','clickDropdownRadius'])handleField(k,v=>e[k]=Math.max(0,Math.round(Number(v)||0)));
    handleField('clickPopupPageId',v=>e.clickPopupPageId=String(v||''));
    handleField('clickAppTargetId',v=>e.clickAppTargetId=String(v||''));
+   handleField('clickAppOpenMode',v=>{e.clickAppOpenMode=['file','folder','choice','start'].includes(v)?v:'file';e.clickAppFolder=e.clickAppOpenMode==='folder';});
+   handleField('clickAppMultiple',v=>e.clickAppMultiple=!!v);
    handleField('clickAppAccept',v=>e.clickAppAccept=String(v||'').slice(0,250));
    handleField('clickAppInputSelector',v=>e.clickAppInputSelector=String(v||'').slice(0,200));
    $('msbPopupEdit')?.addEventListener('click',()=>openPopupEditorPage(e.clickPopupPageId));
@@ -7560,7 +7746,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
        ${field('幅（px）',Math.round(rects[0].w),'multiWidth','number')}
        ${field('高さ（px）',Math.round(rects[0].h),'multiHeight','number')}
      </div></details>
-     <button class="small-btn danger fullbtn" id="multiDelete">選択した${count}件を完全削除</button>
+     <button class="small-btn danger fullbtn" id="multiDelete">選択した${count}件をこの端末から削除</button>
      <p class="msb-multi-help">Ctrl＋クリックで追加・解除。選択中のパーツをドラッグするとまとめて移動します。</p>`;
    panel.dataset.msbMultiSignature=signature;
    if(expanded){
@@ -7612,7 +7798,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
    });
    $('multiAlignLeft').onclick=()=>moveGroup('left');$('multiAlignTop').onclick=()=>moveGroup('top');
    $('multiAlignCenter').onclick=()=>moveGroup('center');$('multiDistribute').onclick=()=>moveGroup('distribute');
-   $('multiDelete').onclick=()=>deletePartsCompletely(parts.map(p=>p.id));
+   $('multiDelete').onclick=()=>deletePartsHere(parts.map(p=>p.id));
  }
 
  // v1.10: retain the user's disclosure choices through inspector re-renders.
@@ -7654,7 +7840,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
  // v1.38: Change the kind of a part without removing its ID or page links.
  const MSB_PART_KIND_GROUPS={
    writing:[['text','文章'],['heading','見出し'],['preset-card','カード'],['preset-callout','案内ボックス']],
-   controls:[['button','通常ボタン'],['menu','メニューボタン'],['preset-qa-button','開閉ボタン'],['sidebar','サイドバー'],['preset-pill-button','丸ボタン'],['preset-outline-button','枠線ボタン'],['preset-label','ラベル'],['preset-form-confirm-button','入力内容を確認']],
+   controls:[['button','通常ボタン'],['preset-app-file-button','ファイル選択・ドロップボタン'],['menu','メニューボタン'],['preset-qa-button','開閉ボタン'],['sidebar','サイドバー'],['preset-pill-button','丸ボタン'],['preset-outline-button','枠線ボタン'],['preset-label','ラベル'],['preset-form-confirm-button','入力内容を確認']],
    shapes:[['box','四角形'],['preset-rounded','角丸四角形'],['preset-circle','円形'],['preset-frame','囲み枠'],['line','線'],['preset-divider','区切り線'],['preset-card','カード'],['preset-callout','案内ボックス'],['preset-label','ラベル']],
    imagery:[['image','画像'],['carousel','横スライド']],
    textInput:[['formInput','1行入力欄'],['formTextarea','複数行入力欄']],
@@ -7735,7 +7921,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
      }
      if(nextType==='filePicker'&&!e.filePreset){
        const fresh=createElement('filePicker');
-       for(const k of ['filePreset','fileAccept','fileLabel','fileHintText','fileIconText','fileEnableClick','fileEnableDrop','fileMultiple','fileCallback','fileZoneBorderStyle','fileZoneBorderColor','fileZoneBorderWidth','fileZoneRadius','fileZoneTransparent','fileZoneBg','filePieceLayouts'])e[k]=clone(fresh[k]);
+       for(const k of ['filePreset','fileAccept','fileLabel','fileHintText','fileIconText','fileEnableClick','fileEnableDrop','fileMultiple','fileCallback','fileAppTargetId','fileZoneBorderStyle','fileZoneBorderColor','fileZoneBorderWidth','fileZoneRadius','fileZoneTransparent','fileZoneBg','filePieceLayouts'])e[k]=clone(fresh[k]);
      }
      if(CHOICE_TYPES.has(nextType)){
        if(!Array.isArray(e.choiceOptions)){const fresh=createElement(nextType);e.choiceOptions=fresh.choiceOptions}
@@ -7777,7 +7963,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
      if(hybridCodePage(p)){notify('HTMLコードページではなく、ビジュアルページを選択してください。');return;}
      addElement('html',positionInView('html'));
      const e=selected();if(!e||e.type!=='html')return;
-     mutate(()=>{e.htmlCode=source;e.htmlAppMode='launcher';e.htmlAppLabel=f.name.replace(/\.html?$/i,'')+' を開く';e.text=f.name;});
+     mutate(()=>{e.htmlCode=source;e.htmlAppMode=source.includes('name="msb-file-app"')?'resource':'launcher';e.htmlAppLabel=f.name.replace(/\.html?$/i,'')+' を開く';e.text=f.name;});
      msbPageSettingsTab='basic';openDock('props');
      notify('アプリ起動パーツを配置しました。詳細編集で起動方式とボタン名を設定できます。');
    };
@@ -7909,13 +8095,13 @@ body.msb-top-collapsed .msb-topbar-toggle{
    if(s){
      delete panel.dataset.msbDisclosureScope;
      const sectionBg=backgroundValues(s,device),index=sections(p).indexOf(s),h=sectionHeight(s),bg=safeBackgroundImage(sectionBg.backgroundImage);
-     panel.innerHTML=`<div class="section-head">▤ セクション設定（${{desktop:'PC',tablet:'タブレット縦',tabletLandscape:'タブレット横',mobile:'スマホ'}[device]}） <button id="closeSectionProps" class="small-btn">戻る</button></div><p class="muted">${index+1}番目の背景です。高さを変更すると、下のセクションとそのパーツが一緒に移動します。</p>${field('セクション名',s.title||'セクション '+(index+1),'sectionTitle')}<div class="msb-section-slide-config"><div class="section-head">▤ セクション切替</div>${field('隣のセクションと切り替え',!!s.slideEnabled,'sectionSlideEnabled','checkbox')}${field('切り替え（秒）',Math.max(2,Math.min(30,Number(s.slideSeconds)||6)),'sectionSlideSeconds','number')}${field('左右ボタン',s.slideArrows!==false,'sectionSlideArrows','checkbox')}<button type="button" class="small-btn fullbtn" id="msbSectionDeckPreview">▶ プレビュー</button></div>${msbBackgroundSlidesFields(s)}${field('背景色',sectionBg.background||'#ffffff','sectionBg','color')}<div class="background-preview" id="sectionBgPreview"></div><button class="small-btn fullbtn" id="chooseSectionBg">背景画像を選択・変更</button><div style="height:8px"></div><button class="small-btn fullbtn" id="removeSectionBg" ${bg?'':'disabled'}>背景画像を削除</button>${field('画像の表示方法',backgroundSize(sectionBg.backgroundSize),'sectionSize','select',['cover','contain','auto'])}${field('画像の配置',backgroundPosition(sectionBg.backgroundPosition),'sectionPosition','select',['center','top','bottom','left','right'])}<hr class="hr"><div class="section-head">セクションの高さ（${{desktop:'PC',tablet:'タブレット縦',tabletLandscape:'タブレット横',mobile:'スマホ'}[device]}）</div>${field('高さ（px）',h,'sectionHeight','number')}<p class="note">最小高さは10pxです。必要に応じて細い区切り帯にもできます。全幅公開時は背景画像の横方向に空白を残さない表示になります。</p><p class="note">キャンバス上の背景の下端をドラッグして高さを調整できます。端末ごとに異なる高さを保存できます。</p><button id="resetSectionSize" class="small-btn fullbtn" ${device==='desktop'?'disabled':''}>PCの高さをこの端末に取得（下のパーツも移動）</button><hr class="hr"><div class="section-head">空白セクションを追加</div><div class="twocol"><button id="insertSectionBefore" class="small-btn">＋ 上に追加</button><button id="insertSectionAfter" class="small-btn">＋ 下に追加</button></div><p class="note">現在の端末に空白セクションを追加します。後続パーツは下へ移動し、ほかの端末の配置は変わりません。</p><hr class="hr"><div class="section-head">セクション全体をコピー</div><p class="note">背景・文字・画像など、このセクション内のパーツをまとめて複製できます。別ページへ貼り付けることもできます。</p><div class="twocol"><button id="copySection" class="small-btn">コピー</button><button id="duplicateSection" class="small-btn">すぐ下に複製</button></div><div style="height:8px"></div><button id="pasteSection" class="small-btn fullbtn" ${sectionClipboard?'':'disabled'}>選択セクションの下へ貼り付け</button><p class="note">コピー後、別のセクションを選んで［貼り付け］できます。ページタブの［貼り付け］は末尾へ追加します。Ctrl+C / Ctrl+Vも利用できます。</p><hr class="hr"><div class="twocol"><button id="sectionUp" class="small-btn" ${index===0?'disabled':''}>↑ 上へ移動</button><button id="sectionDown" class="small-btn" ${index===sections(p).length-1?'disabled':''}>↓ 下へ移動</button></div><div style="height:12px"></div><button id="deleteSection" class="small-btn fullbtn danger">この端末でセクションを非表示</button><p class="note">この端末のみ非表示です。ほかの端末とパーツは残ります。</p><button id="hideSectionAllHere" class="small-btn fullbtn">セクション＋中のパーツをこの端末で非表示</button><button id="deleteSectionAll" class="small-btn fullbtn danger">セクション＋中のパーツを完全削除</button><p class="note">完全削除は全端末の編集データから消去します。右クリックからも操作できます。</p>`;
+     panel.innerHTML=`<div class="section-head">▤ セクション設定（${{desktop:'PC',tablet:'タブレット縦',tabletLandscape:'タブレット横',mobile:'スマホ'}[device]}） <button id="closeSectionProps" class="small-btn">戻る</button></div><p class="muted">${index+1}番目の背景です。高さを変更すると、下のセクションとそのパーツが一緒に移動します。</p>${field('セクション名',s.title||'セクション '+(index+1),'sectionTitle')}<div class="msb-section-slide-config"><div class="section-head">▤ セクション切替</div>${field('隣のセクションと切り替え',!!s.slideEnabled,'sectionSlideEnabled','checkbox')}${field('切り替え（秒）',Math.max(2,Math.min(30,Number(s.slideSeconds)||6)),'sectionSlideSeconds','number')}${field('左右ボタン',s.slideArrows!==false,'sectionSlideArrows','checkbox')}<button type="button" class="small-btn fullbtn" id="msbSectionDeckPreview">▶ プレビュー</button></div>${msbBackgroundSlidesFields(s)}${msbBgfxFields(sectionBg,true)}${field('背景色',sectionBg.background||'#ffffff','sectionBg','color')}<div class="background-preview" id="sectionBgPreview"></div><button class="small-btn fullbtn" id="chooseSectionBg">背景画像を選択・変更</button><div style="height:8px"></div><button class="small-btn fullbtn" id="removeSectionBg" ${bg?'':'disabled'}>背景画像を削除</button>${field('画像の表示方法',backgroundSize(sectionBg.backgroundSize),'sectionSize','select',['cover','contain','auto'])}${field('画像の配置',backgroundPosition(sectionBg.backgroundPosition),'sectionPosition','select',['center','top','bottom','left','right'])}<hr class="hr"><div class="section-head">セクションの高さ（${{desktop:'PC',tablet:'タブレット縦',tabletLandscape:'タブレット横',mobile:'スマホ'}[device]}）</div>${field('高さ（px）',h,'sectionHeight','number')}<p class="note">最小高さは10pxです。必要に応じて細い区切り帯にもできます。全幅公開時は背景画像の横方向に空白を残さない表示になります。</p><p class="note">キャンバス上の背景の下端をドラッグして高さを調整できます。端末ごとに異なる高さを保存できます。</p><button id="resetSectionSize" class="small-btn fullbtn" ${device==='desktop'?'disabled':''}>PCの高さをこの端末に取得（下のパーツも移動）</button><hr class="hr"><div class="section-head">空白セクションを追加</div><div class="twocol"><button id="insertSectionBefore" class="small-btn">＋ 上に追加</button><button id="insertSectionAfter" class="small-btn">＋ 下に追加</button></div><p class="note">現在の端末に空白セクションを追加します。後続パーツは下へ移動し、ほかの端末の配置は変わりません。</p><hr class="hr"><div class="section-head">セクション全体をコピー</div><p class="note">背景・文字・画像など、このセクション内のパーツをまとめて複製できます。別ページへ貼り付けることもできます。</p><div class="twocol"><button id="copySection" class="small-btn">コピー</button><button id="duplicateSection" class="small-btn">すぐ下に複製</button></div><div style="height:8px"></div><button id="pasteSection" class="small-btn fullbtn" ${sectionClipboard?'':'disabled'}>選択セクションの下へ貼り付け</button><p class="note">コピー後、別のセクションを選んで［貼り付け］できます。ページタブの［貼り付け］は末尾へ追加します。Ctrl+C / Ctrl+Vも利用できます。</p><hr class="hr"><div class="twocol"><button id="sectionUp" class="small-btn" ${index===0?'disabled':''}>↑ 上へ移動</button><button id="sectionDown" class="small-btn" ${index===sections(p).length-1?'disabled':''}>↓ 下へ移動</button></div><div style="height:12px"></div><button id="deleteSection" class="small-btn fullbtn danger">この端末でセクションを非表示</button><p class="note">この端末のみ非表示です。ほかの端末とパーツは残ります。</p><button id="hideSectionAllHere" class="small-btn fullbtn">セクション＋中のパーツをこの端末で非表示</button><button id="deleteSectionAll" class="small-btn fullbtn danger">セクション＋中のパーツをこの端末から削除</button><p class="note">削除は現在の端末だけに適用されます。非表示一覧から復元できます。</p>`;
      const prev=$('sectionBgPreview');prev.style.backgroundColor=sectionBg.background||'#fff';prev.style.backgroundImage=bg?`url("${bg}")`:'';prev.style.backgroundSize=backgroundSize(sectionBg.backgroundSize);prev.style.backgroundPosition=backgroundPosition(sectionBg.backgroundPosition);
      $('closeSectionProps').onclick=()=>{closePartDetails();selectedSectionId=null;renderCanvas();renderInspector();renderPages();renderSections();openDock('pages')};
      $('chooseSectionBg').onclick=()=>{bgTarget={kind:'section',pageId:p.id,id:s.id};$('pageBgFile').click()};
      $('removeSectionBg').onclick=()=>mutate(()=>setDeviceBackground(s,'backgroundImage',''));
      $('msbSectionDeckPreview').onclick=()=>$('previewBtn').click();
-     msbBindBackgroundSlides(s,p);
+     msbBindBackgroundSlides(s,p);msbBgfxBind(s);
      handleField('sectionTitle',v=>s.title=v||'背景セクション');handleField('sectionSlideEnabled',v=>{s.slideEnabled=!!v;if(s.slideEnabled)msbSetSlide(s,'backgroundSlideEnabled',false,device)});handleField('sectionSlideSeconds',v=>s.slideSeconds=Math.max(2,Math.min(30,Number(v)||6)));handleField('sectionSlideArrows',v=>s.slideArrows=!!v);handleField('sectionBg',v=>setDeviceBackground(s,'background',validColor(v)));handleField('sectionSize',v=>setDeviceBackground(s,'backgroundSize',backgroundSize(v)));handleField('sectionPosition',v=>setDeviceBackground(s,'backgroundPosition',backgroundPosition(v)));
      handleField('sectionHeight',v=>changeSectionHeight(p,s,Math.max(MIN_SECTION_HEIGHT,num(v,420))));
      $('resetSectionSize').onclick=()=>mutate(()=>{if(device!=='desktop')changeSectionHeight(p,s,Math.max(MIN_SECTION_HEIGHT,num(s.height,420)));});
@@ -7928,11 +8114,11 @@ body.msb-top-collapsed .msb-topbar-toggle{
      $('pasteSection').onclick=()=>pasteSection(s.id);
      $('deleteSection').onclick=()=>{if(!confirm('この端末で背景セクションを非表示にしますか？他の端末と文字・画像などのパーツは残ります。'))return;mutate(()=>{setSectionVisible(s,device,false);selectedSectionId=null})};
      $('hideSectionAllHere').onclick=()=>hideSectionWithPartsHere(s.id);
-     $('deleteSectionAll').onclick=()=>deleteSectionCompletely(s.id);
+     $('deleteSectionAll').onclick=()=>hideSectionWithPartsHere(s.id);
      return;
    }
    if(!e){if(msbPageSettingsTab==='import'){msbRenderHtmlImport(panel,p);return;}const pageBg=backgroundValues(p,device),bg=safeBackgroundImage(pageBg.backgroundImage);
-     panel.innerHTML=`<div class="section-head">⚙ ページ設定</div><div class="field"><label for="field-contentMode">このページの制作方式</label><select id="field-contentMode"><option value="visual"${!hybridCodePage(p)?' selected':''}>ビジュアル（パーツ配置）</option><option value="code"${hybridCodePage(p)?' selected':''}>HTMLコード（丸ごと貼り付け）</option></select></div>${hybridCodePage(p)?`<div class="hybrid-inspector-note">ソースコードは中央の編集画面に入力します。CSS・JavaScriptは独立したフレーム内で動作します。従来のパーツ・セクションは保持され、方式を戻せば再表示できます。</div>${field('HTML領域の高さ（この端末・px）',hybridHeight(p,device),'codeHeight','number')}${field('互換モード：同一オリジンを許可（信頼できるコードのみ）',!!p.codeTrusted,'codeTrusted','checkbox')}<div class="hybrid-inspector-note">通常はオフを推奨します。ローカルストレージ等が必要な自作アプリだけオンにしてください。オンでは貼り付けたJavaScriptがサイト本体へアクセスできるため、第三者のHTMLには使用しないでください。</div>`:''}<button id="pasteSectionPage" class="small-btn fullbtn" ${sectionClipboard?'':'disabled'}>コピーしたセクションをページ末尾に貼り付け</button>${field('ページ名',p.title,'pageTitle')}${field('URL名',p.slug,'slug')}<p class="msb-seo-moved-note">SEOタイトル・説明文・正規URLは、⚙ 設定 → SEO からページ別に編集できます。</p><div class="field"><label for="field-menuParent">ヘッダーのメニュー階層</label><select id="field-menuParent" ${p.slug==='index'||project.pages.some(q=>q.menuParentId===p.id)?'disabled':''}><option value="">最上位メニュー</option>${project.pages.filter(q=>q!==p&&(!q.menuParentId||q.menuParentId===p.id)).map(q=>`<option value="${attr(q.id)}"${p.menuParentId===q.id?' selected':''}>${htmlEscape(q.title)} の下</option>`).join('')}</select></div><p class="note">「下」を選ぶと、親ページのドロップダウンに表示されます。階層は1段までです。</p><div class="field"><label for="field-publishWidth">HTML公開時の横幅</label><select id="field-publishWidth"><option value="full"${p.publishWidth!=='center'?' selected':''}>画面幅いっぱい（推奨）</option><option value="center"${p.publishWidth==='center'?' selected':''}>中央寄せ（最大1000px）</option></select></div><p class="note">プレビュー・サイト書き出しに反映します。編集キャンバスは固定の基準幅のままです。</p><hr class="hr"><div class="section-head">ページの下地背景（${{desktop:'PC',tablet:'タブレット縦',tabletLandscape:'タブレット横',mobile:'スマホ'}[device]}）</div>${field('背景色',pageBg.background||'#ffffff','pageBg','color')}<div class="background-preview" id="bgPreview"></div><button class="small-btn fullbtn" id="choosePageBg">背景画像を選択・変更</button><div style="height:8px"></div><button class="small-btn fullbtn" id="removePageBg" ${bg?'':'disabled'}>背景画像を削除</button>${field('画像の表示方法',backgroundSize(pageBg.backgroundSize),'backgroundSize','select',['cover','contain','auto'])}${field('画像の配置',backgroundPosition(pageBg.backgroundPosition),'backgroundPosition','select',['center','top','bottom','left','right'])}<p class="note">ページ背景画像は、背景セクションがない場合に表示します。セクション追加後は各セクションの画像・色を優先し、背景画像が未指定の場所へ写真が広がらないようにします。画像データはJSONに保持します。</p><hr class="hr"><button id="openSiteSettingsFromPage" type="button" class="small-btn fullbtn">このページのSEOを設定（⚙）</button>`;
+     panel.innerHTML=`<div class="section-head">⚙ ページ設定</div><div class="field"><label for="field-contentMode">このページの制作方式</label><select id="field-contentMode"><option value="visual"${!hybridCodePage(p)?' selected':''}>ビジュアル（パーツ配置）</option><option value="code"${hybridCodePage(p)?' selected':''}>HTMLコード（丸ごと貼り付け）</option></select></div>${hybridCodePage(p)?`<div class="hybrid-inspector-note">ソースコードは中央の編集画面に入力します。CSS・JavaScriptは独立したフレーム内で動作します。従来のパーツ・セクションは保持され、方式を戻せば再表示できます。</div>${field('HTML領域の高さ（この端末・px）',hybridHeight(p,device),'codeHeight','number')}${field('互換モード：同一オリジンを許可（信頼できるコードのみ）',!!p.codeTrusted,'codeTrusted','checkbox')}<div class="hybrid-inspector-note">通常はオフを推奨します。ローカルストレージ等が必要な自作アプリだけオンにしてください。オンでは貼り付けたJavaScriptがサイト本体へアクセスできるため、第三者のHTMLには使用しないでください。</div>`:''}<button id="pasteSectionPage" class="small-btn fullbtn" ${sectionClipboard?'':'disabled'}>コピーしたセクションをページ末尾に貼り付け</button>${field('ページ名',p.title,'pageTitle')}${field('URL名',p.slug,'slug')}<p class="msb-seo-moved-note">SEOタイトル・説明文・正規URLは、⚙ 設定 → SEO からページ別に編集できます。</p><div class="field"><label for="field-menuParent">ヘッダーのメニュー階層</label><select id="field-menuParent" ${p.slug==='index'||project.pages.some(q=>q.menuParentId===p.id)?'disabled':''}><option value="">最上位メニュー</option>${project.pages.filter(q=>q!==p&&(!q.menuParentId||q.menuParentId===p.id)).map(q=>`<option value="${attr(q.id)}"${p.menuParentId===q.id?' selected':''}>${htmlEscape(q.title)} の下</option>`).join('')}</select></div><p class="note">「下」を選ぶと、親ページのドロップダウンに表示されます。階層は1段までです。</p><div class="field"><label for="field-publishWidth">HTML公開時の横幅</label><select id="field-publishWidth"><option value="full"${p.publishWidth!=='center'?' selected':''}>画面幅いっぱい（推奨）</option><option value="center"${p.publishWidth==='center'?' selected':''}>中央寄せ（最大1000px）</option></select></div><p class="note">プレビュー・サイト書き出しに反映します。編集キャンバスは固定の基準幅のままです。</p><hr class="hr"><div class="section-head">ページの下地背景（${{desktop:'PC',tablet:'タブレット縦',tabletLandscape:'タブレット横',mobile:'スマホ'}[device]}）</div>${msbBgfxFields(pageBg)}${field('背景色',pageBg.background||'#ffffff','pageBg','color')}<div class="background-preview" id="bgPreview"></div><button class="small-btn fullbtn" id="choosePageBg">背景画像を選択・変更</button><div style="height:8px"></div><button class="small-btn fullbtn" id="removePageBg" ${bg?'':'disabled'}>背景画像を削除</button>${field('画像の表示方法',backgroundSize(pageBg.backgroundSize),'backgroundSize','select',['cover','contain','auto'])}${field('画像の配置',backgroundPosition(pageBg.backgroundPosition),'backgroundPosition','select',['center','top','bottom','left','right'])}<p class="note">ページ背景画像は、背景セクションがない場合に表示します。セクション追加後は各セクションの画像・色を優先し、背景画像が未指定の場所へ写真が広がらないようにします。画像データはJSONに保持します。</p><hr class="hr"><button id="openSiteSettingsFromPage" type="button" class="small-btn fullbtn">このページのSEOを設定（⚙）</button>`;
      panel.insertAdjacentHTML('afterbegin',msbPageTabBar());msbBindPageTabs(panel);
      if(p.contentMode==='popup'){
        const shapes=(p.elements||[]).filter(item=>item.type==='box');
@@ -7940,7 +8126,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
        panel.insertAdjacentHTML('afterbegin',`<div class="msb-popup-frame-editor"><div class="section-head">ポップアップ本体</div><div class="field"><label>本体にする図形</label><select id="popupFramePart"><option value="">指定なし（従来の枠）</option>${choices}</select></div><p class="note">図形の幅・高さ・色・角丸がポップアップの外枠になります。内部に配置したパーツだけを公開します。閉じるボタンはご自身で配置してください。背景クリックとEscでも閉じられます。</p></div>`);
        $('popupFramePart').onchange=ev=>mutate(()=>{p.popupFramePartId=ev.target.value||'';});
      }
-     const prev=$('bgPreview');prev.style.backgroundColor=pageBg.background||'#fff';prev.style.backgroundImage=bg?`url("${bg}")`:'';prev.style.backgroundSize=backgroundSize(pageBg.backgroundSize);prev.style.backgroundPosition=backgroundPosition(pageBg.backgroundPosition);
+     msbBgfxBind(p);const prev=$('bgPreview');prev.style.backgroundColor=pageBg.background||'#fff';prev.style.backgroundImage=bg?`url("${bg}")`:'';prev.style.backgroundSize=backgroundSize(pageBg.backgroundSize);prev.style.backgroundPosition=backgroundPosition(pageBg.backgroundPosition);
      $('choosePageBg').onclick=()=>{bgTarget={kind:'page',pageId:p.id};$('pageBgFile').click()};
      $('removePageBg').onclick=()=>mutate(()=>setDeviceBackground(p,'backgroundImage',''));
      $('openSiteSettingsFromPage').onclick=()=>{siteSettingsView='seo';siteSeoPageId=p.id;renderSiteSettingsPanel();openDock('site')};
@@ -8038,7 +8224,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
    ${isEdgeMenu?'':field('ボタンの文字（空欄でも可）',e.text??'メニュー','menuCaption')+`<div class="field"><label for="field-menuButtonIcon">ボタンのマーク</label>${menuIconPickerMarkup(e.menuButtonIcon||'hamburger',e.menuButtonImage,'button','',true)}</div>`}
    ${!isEdgeMenu?`<div class="field"><label for="field-menuPin">表示位置</label><select id="field-menuPin"><option value="none"${menuPin(e)==='none'?' selected':''}>自由配置（通常スクロール）</option><option value="top-left"${menuPin(e)==='top-left'?' selected':''}>画面左上に固定</option><option value="top-right"${menuPin(e)==='top-right'?' selected':''}>画面右上に固定</option></select></div><p class="note">固定時はスクロールしても表示されます。位置はプレビュー・公開画面に反映され、編集キャンバスでは移動・サイズ調整が可能です。</p><div class="field"><label for="field-menuMode">開き方</label><select id="field-menuMode"><option value="click"${menuMode(e)==='click'?' selected':''}>クリックで開閉</option><option value="hover"${menuMode(e)==='hover'?' selected':''}>カーソルを重ねる</option></select></div>`:''}
    <div class="field"><label for="field-menuSide">${isEdgeMenu?'配置する画面端（右端は左方向に展開）':'展開方向'}</label><select id="field-menuSide"><option value="left"${menuSide(e)==='left'?' selected':''}>左</option><option value="right"${menuSide(e)==='right'?' selected':''}>右</option></select></div>
-   ${isEdgeMenu?`<button type="button" id="sidebarDeleteTop" class="small-btn fullbtn danger">このサイドバーを完全削除</button><p class="note">削除は元に戻す操作で取り消せます。</p>`:''}
+   ${isEdgeMenu?`<button type="button" id="sidebarDeleteTop" class="small-btn fullbtn danger">この端末からサイドバーを削除</button><p class="note">削除は元に戻す操作で取り消せます。</p>`:''}
    ${isEdgeMenu?`<div class="field"><label for="field-menuEdgePlacement">サイドバーの展開方式</label><select id="field-menuEdgePlacement"><option value="overlay"${menuEdgePlacement(e)==='overlay'?' selected':''}>オーバーレイ型（本文の上に展開）</option><option value="push"${menuEdgePlacement(e)==='push'?' selected':''}>プッシュ型（展開時に本文を移動）</option><option value="column"${menuEdgePlacement(e)==='column'?' selected':''}>固定カラム型（常時展開）</option><option value="outside"${menuEdgePlacement(e)==='outside'?' selected':''}>スクロールバー外側（自動開閉）</option></select></div><p class="note">外側＝本文のスクロール領域を独立させ、その外側に縮小バーを固定します。カーソルを重ねると展開します。</p>`:''}
    ${isEdgeMenu?`<div class="section-head">縮小バーの表示</div><div class="field"><label for="field-menuRailLabelMode">表示文字・マーク</label><select id="field-menuRailLabelMode">${[['english','MENU'],['lower','menu'],['menu','メニュー'],['hamburger','☰ 三本線'],['bars','≡ 三本線（細）'],['grid','▦ グリッド'],['dots','⋮ 縦三点'],['home','⌂ ホーム'],['custom','自由入力'],['none','表示なし']].map(([v,t])=>`<option value="${v}"${(e.menuRailLabelMode||'english')===v?' selected':''}>${t}</option>`).join('')}</select></div>
    ${field('自由入力の文字・記号',e.menuRailLabelText??'','menuRailLabelText')}
@@ -8142,6 +8328,8 @@ body.msb-top-collapsed .msb-topbar-toggle{
      ${field('クリックでファイルを選択',e.fileEnableClick!==false,'fileEnableClick','checkbox')}
      ${field('ドラッグ＆ドロップを受け付ける',e.fileEnableDrop!==false,'fileEnableDrop','checkbox')}
      ${field('複数ファイルを選択できる',e.fileMultiple===true,'fileMultiple','checkbox')}
+     <div class="field"><label for="field-fileAppTargetId">接続する編集HTML</label><select id="field-fileAppTargetId"><option value="">接続しない</option>${p.elements.filter(x=>x.type==='html'&&x.htmlAppMode==='resource').map(x=>`<option value="${attr(x.id)}"${e.fileAppTargetId===x.id?' selected':''}>${htmlEscape(x.text||'編集HTML')} (${htmlEscape(x.id)})</option>`).join('')}</select></div>
+     <p class="note">連携対応HTMLを「機能として保持」で追加し、ここで選択します。ファイル受付後に編集画面だけを全画面表示します。</p>
      ${field('受信時に呼び出す関数名（任意）',e.fileCallback||'','fileCallback')}
      <p class="note">プレビュー・公開ページでファイルを選択できます。受信時は window に「msb:files」イベントを通知します。ファイルをサーバーに送信・保存する機能ではありません。アプリ側で処理を接続してください。</p>`:'';
    if(e.type==='filePicker'&&filePieceEditorId!==e.id){filePieceEditorId=e.id;filePieceEditorTarget='button'}
@@ -8191,7 +8379,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
      const id=String(part.id||'');
      return `${index}. ${label} / ID:${id} / X:${x} Y:${y}`;
    }
-   const htmlEmbedSection=e.type==='html'?`<div class="section-head">Webアプリ連携</div><div class="field"><label for="field-htmlAppMode">表示方式</label><select id="field-htmlAppMode"><option value="launcher"${e.htmlAppMode==='launcher'?' selected':''}>起動ボタン（推奨・ページを覆わない）</option><option value="inline"${!e.htmlAppMode||e.htmlAppMode==='inline'?' selected':''}>ページ内に常時表示（従来方式）</option><option value="resource"${e.htmlAppMode==='resource'?' selected':''}>機能として保持（ページに表示しない）</option></select></div>${e.htmlAppMode==='launcher'?field('起動ボタンの文字',e.htmlAppLabel||e.text||'アプリを開く','htmlAppLabel'):''}<p class="note" style="display:block!important">v1.69実験：PDFの直接編集に、選択・移動、画像、楕円、直線、コピー・貼付、削除、やり直し、印刷用PDFを追加しました。HTTPS公開先は不要です。</p>${e.htmlAppMode==='resource'?`<div class="field" style="padding:10px;border:1px solid #bdd3ef;border-radius:8px;background:#f1f7ff"><label>既存のボタンへ接続（パーツID・位置で識別）</label><select id="msbAppQuickConnectTarget"><option value="">接続するボタンを選択</option>${p.elements.filter(x=>x.type==='button'&&x.id!==e.id).map((x,i)=>`<option value="${attr(x.id)}">${htmlEscape(msbAppButtonDescription(x,i+1,p))}</option>`).join('')}</select><button type="button" id="msbAppQuickConnect" class="small-btn fullbtn" style="margin-top:8px">選択したボタンにPDF機能を接続</button><p class="note" style="display:block!important;margin-top:7px">表示名が「Text」の場合も、IDとX/Y座標で対象を判別できます。接続はパーツIDで保存します。</p></div>`:''}<p class="hybrid-inspector-note">DOCTYPEを含む完成済みHTMLを貼り付けます。パーツ枠内で独立して動作するため、サイト本体のCSS・JavaScriptと干渉しません。</p><button type="button" id="hybridPartFile" class="hybrid-import-btn">HTMLファイルを読み込む</button>${field('埋め込みHTMLコード',e.htmlCode||'','htmlCode','textarea')}${field('互換モード（信頼できるHTMLのみ）',!!e.htmlTrusted,'htmlTrusted','checkbox')}<p class="hybrid-inspector-note">自作アプリで保存機能などが必要な場合のみオンにしてください。第三者から取得したHTMLには使用しないでください。</p>`:'';
+   const htmlEmbedSection=e.type==='html'?`<div class="section-head">Webアプリ連携</div><div class="field"><label for="field-htmlAppMode">表示方式</label><select id="field-htmlAppMode"><option value="launcher"${e.htmlAppMode==='launcher'?' selected':''}>起動ボタン（推奨・ページを覆わない）</option><option value="inline"${!e.htmlAppMode||e.htmlAppMode==='inline'?' selected':''}>ページ内に常時表示（従来方式）</option><option value="resource"${e.htmlAppMode==='resource'?' selected':''}>機能として保持（ページに表示しない）</option></select></div>${e.htmlAppMode==='launcher'?field('起動ボタンの文字',e.htmlAppLabel||e.text||'アプリを開く','htmlAppLabel'):''}<p class="note" style="display:block!important">ファイル受付連携では、対応する編集HTMLを「機能として保持」で配置し、ボタンの「クリック時の動作 → ファイル選択・ドラッグ＆ドロップ」で接続先を選択してください。</p>${e.htmlAppMode==='resource'?`<div class="field" style="padding:10px;border:1px solid #bdd3ef;border-radius:8px;background:#f1f7ff"><label>既存のボタンへ接続（パーツID・位置で識別）</label><select id="msbAppQuickConnectTarget"><option value="">接続するボタンを選択</option>${p.elements.filter(x=>x.type==='button'&&x.id!==e.id).map((x,i)=>`<option value="${attr(x.id)}">${htmlEscape(msbAppButtonDescription(x,i+1,p))}</option>`).join('')}</select><button type="button" id="msbAppQuickConnect" class="small-btn fullbtn" style="margin-top:8px">選択したボタンにファイル受付を接続</button><p class="note" style="display:block!important;margin-top:7px">表示名が「Text」の場合も、IDとX/Y座標で対象を判別できます。接続はパーツIDで保存します。</p></div>`:''}<p class="hybrid-inspector-note">DOCTYPEを含む完成済みHTMLを貼り付けます。パーツ枠内で独立して動作するため、サイト本体のCSS・JavaScriptと干渉しません。</p><button type="button" id="hybridPartFile" class="hybrid-import-btn">HTMLファイルを読み込む</button>${field('埋め込みHTMLコード',e.htmlCode||'','htmlCode','textarea')}${field('互換モード（信頼できるHTMLのみ）',!!e.htmlTrusted,'htmlTrusted','checkbox')}<p class="hybrid-inspector-note">自作アプリで保存機能などが必要な場合のみオンにしてください。第三者から取得したHTMLには使用しないでください。</p>`:'';
    const embedSection=e.type==='pdf'||e.type==='form'?field(e.type==='pdf'?'Google Drive共有リンク / PDF URL':'GoogleフォームのURL',e.embedUrl||'','embedUrl','textarea')+
      `<div class="embed-status${!embedding?' invalid':''}">${embedding?'URLを認識しました。プレビューで表示を確認してください。':e.embedUrl?'このURLは認識できません。':'共有URLを入力してください。'}</div>`+
      (e.type==='pdf'?'<p class="embed-help">Google Driveの「共有 → リンクをコピー」で取得したURL、または https://.../sample.pdf を貼り付けます。共有設定は「リンクを知っている全員・閲覧者」にしてください。閲覧者がPDFを開けるか公開後に確認してください。</p>':'<p class="embed-help">Googleフォームの「公開済みフォームのリンク」を貼り付けます。forms.gle短縮URLではなく docs.google.com/forms/.../viewform の完全なURLを使用してください。フォームはGoogle側で公開されている必要があります。</p>'):'';
@@ -8265,7 +8453,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
      icon:e.type==='menu'?'<div data-msb-menu-slot="icon"></div>':'',
      menu:e.type==='menu'?'<div data-msb-menu-slot="items"></div>':'',
      actions:hoverSection+menuSection+fileButtonSection+(['video','pdf','form','menu','html','carousel','filePicker'].includes(e.type)||!!e.qaDedicated||CHOICE_TYPES.has(e.type)||FORM_INPUT_TYPES.has(e.type)?'':linkFields(e))+(e.qaDedicated?'':clickActionFields(e,p))+fxPanelHTML(e),
-     geometry:`<details id="msbPositionSize" class="style-feature msb-group" open><summary>位置・サイズ（${deviceLabel}）</summary><div class="msb-group-content"><div class="twocol">${rectInput}</div>${field('印刷時に非表示',e.printHide,'printHide','checkbox')}</div></details>${hideThisDevice?'<button class="small-btn fullbtn" id="hideOnThisDevice" type="button">この端末では非表示</button>':''}<div class="twocol"><button class="small-btn" id="duplicate">複製</button><button class="small-btn danger" id="deleteElement">完全削除</button></div>`
+     geometry:`<details id="msbPositionSize" class="style-feature msb-group" open><summary>位置・サイズ（${deviceLabel}）</summary><div class="msb-group-content"><div class="twocol">${rectInput}</div>${field('印刷時に非表示',e.printHide,'printHide','checkbox')}</div></details>${hideThisDevice?'<button class="small-btn fullbtn" id="hideOnThisDevice" type="button">この端末では非表示</button>':''}<div class="twocol"><button class="small-btn" id="duplicate">複製</button><button class="small-btn danger" id="deleteElement">削除（この端末）</button></div>`
    });
    panel.innerHTML=`<div class="section-head">${htmlEscape(e.qaDedicated&&e.type==='button'?'開閉ボタン':names[e.type]||'パーツ')} <button id="closeProps" class="small-btn">閉じる</button></div>${ownerLink}${categories}`;
 
@@ -8446,6 +8634,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
      handleField('fileEnableClick',v=>e.fileEnableClick=!!v);
      handleField('fileEnableDrop',v=>e.fileEnableDrop=!!v);
      handleField('fileMultiple',v=>e.fileMultiple=!!v);
+     handleField('fileAppTargetId',v=>e.fileAppTargetId=String(v||''));
      handleField('fileCallback',v=>e.fileCallback=/^[A-Za-z_$][\w$]*$/.test(String(v||''))?v:'');
    }
    if(e.type==='filePicker'){
@@ -8587,7 +8776,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
      panel.querySelectorAll('[data-msb-carousel-remove]').forEach(b=>b.onclick=()=>{if(!confirm('このスライドを削除しますか？'))return;mutate(()=>{e.carouselItems?.splice(Number(b.dataset.msbCarouselRemove),1)})});
      panel.querySelectorAll('[data-msb-carousel-move]').forEach(b=>b.onclick=()=>mutate(()=>{const i=Number(b.dataset.msbCarouselIndex),j=i+(b.dataset.msbCarouselMove==='up'?-1:1),a=e.carouselItems;if(!Array.isArray(a)||j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]]}));
    }
-   if(e.type==='html'){handleField('htmlAppMode',v=>{e.htmlAppMode=['launcher','inline','resource'].includes(v)?v:'inline';});handleField('htmlAppLabel',v=>{e.htmlAppLabel=String(v||'');});handleField('htmlAppRemoteUrl',v=>{e.htmlAppRemoteUrl=String(v||'').trim();});handleField('htmlCode',v=>e.htmlCode=String(v||''));handleField('htmlTrusted',v=>e.htmlTrusted=!!v);$('hybridPartFile')?.addEventListener('click',()=>{hybridUploadTarget={kind:'part',pageId:pageId,id:e.id};$('hybridHtmlFile').click()});$('msbAppQuickConnect')?.addEventListener('click',()=>{const id=$('msbAppQuickConnectTarget')?.value;const target=p.elements.find(x=>x.id===id&&x.type==='button');if(!target){notify('接続するボタンを選択してください。');return;}mutate(()=>{target.clickAction='appFile';target.clickAppTargetId=e.id;target.clickAppAccept='.pdf,application/pdf';target.clickAppInputSelector='#fileInput';target.fileOpenTargetId='';});notify('接続完了：パーツID '+String(target.id)+'。プレビューでご確認ください。');});}
+   if(e.type==='html'){handleField('htmlAppMode',v=>{e.htmlAppMode=['launcher','inline','resource'].includes(v)?v:'inline';});handleField('htmlAppLabel',v=>{e.htmlAppLabel=String(v||'');});handleField('htmlAppRemoteUrl',v=>{e.htmlAppRemoteUrl=String(v||'').trim();});handleField('htmlCode',v=>e.htmlCode=String(v||''));handleField('htmlTrusted',v=>e.htmlTrusted=!!v);$('hybridPartFile')?.addEventListener('click',()=>{hybridUploadTarget={kind:'part',pageId:pageId,id:e.id};$('hybridHtmlFile').click()});$('msbAppQuickConnect')?.addEventListener('click',()=>{const id=$('msbAppQuickConnectTarget')?.value;const target=p.elements.find(x=>x.id===id&&x.type==='button');if(!target){notify('接続するボタンを選択してください。');return;}mutate(()=>{target.clickAction='appFile';target.clickAppTargetId=e.id;target.clickAppAccept=target.clickAppAccept??'';target.clickAppOpenMode=(e.htmlCode||'').includes('name="msb-app-start"')?'start':(target.clickAppOpenMode||(target.clickAppFolder===true?'folder':'file'));target.clickAppFolder=target.clickAppOpenMode==='folder';target.clickAppInputSelector='#fileInput';target.fileOpenTargetId='';});notify('接続完了：パーツID '+String(target.id)+'。プレビューでご確認ください。');});}
    $('msbReturnToAction')?.addEventListener('click',()=>{
      if(!contentOwner)return;
      selectedId=contentOwner.id;selectedSectionId=null;renderCanvas();renderInspector();
@@ -8773,7 +8962,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
      panel.querySelectorAll('[data-msb-image-remove]').forEach(btn=>btn.addEventListener('click',()=>mutate(()=>{const target=page().elements.find(x=>x.id===e.id);if(target?.type==='image'&&Array.isArray(target.imageSlideExtras))target.imageSlideExtras.splice(Number(btn.dataset.msbImageRemove),1)})));
    }
    
-   const deleteSelectedPart=()=>deletePartsCompletely([e.id]);
+   const deleteSelectedPart=()=>deletePartsHere([e.id]);
    $('deleteElement').onclick=deleteSelectedPart;
    if($('sidebarDeleteTop'))$('sidebarDeleteTop').onclick=deleteSelectedPart;
    $('duplicate').onclick=()=>{partClipboard=makePartClipboard(e);pastePart({x:rect(e).x+25,y:rect(e).y+25});};
@@ -8967,6 +9156,81 @@ body.msb-top-collapsed .msb-topbar-toggle{
    const initial=!saved;
    const included=(publishScope==='all'||initial)?Object.keys(signatures):changed;
    return {allFiles,signatures,changed,removed,included,initial,target:effectivePublishTarget(),siteRoot:seoSiteRoot()};
+ }
+ // v2.82: Phase 1 of the local publisher. No tokens are read or written here.
+ // The future companion serves this HTML from 127.0.0.1:8766 and exposes the
+ // same-origin endpoint below. Public/file URLs NEVER transmit data to localhost.
+ const MSB_HELPER_PORT='8766';
+ let msbHelperBusy=false,msbHelperMessage='';
+ function msbHelperDestination(){
+   if(effectivePublishTarget()!=='github')return null;
+   try{
+     const u=new URL(String(project.siteUrl||'').trim());
+     if(u.protocol!=='https:'||u.username||u.password||u.port||u.pathname!=='/'||u.search||u.hash)return null;
+     if(u.hostname==='www.moa-kobo.com'||u.hostname==='moa-kobo.com')return {repository:'morhirc/moa-kobo-site',branch:'main',strategy:'actions-json',sourcePath:'site-project.json'};
+     if(u.hostname==='morhirc.github.io')return {repository:'morhirc/morhirc.github.io',branch:'main',strategy:'files'};
+   }catch{}
+   return null;
+ }
+ function msbHelperMode(){
+   const dest=msbHelperDestination(),cfg=project.publishHelper;
+   if(!dest)return 'manual';
+   if(cfg?.repository===dest.repository&&cfg?.branch===dest.branch&&['helper','manual','legacy'].includes(cfg.mode)&& (cfg.mode!=='legacy'||ghSiteMatches()))return cfg.mode;
+   return ghSiteMatches()?'legacy':'manual';
+ }
+ function msbHelperLocal(){return location.protocol==='http:'&&location.hostname==='127.0.0.1'&&location.port===MSB_HELPER_PORT;}
+ function msbHelperSetStatus(message){msbHelperMessage=String(message);const el=$('msbHelperStatus');if(el)el.textContent=msbHelperMessage;}
+ function msbHelperBuild(){
+   const dest=msbHelperDestination();if(!dest)throw Error('公開先が未登録です。');
+   const plan=publishPlan(),files=Object.create(null),signatures=Object.create(null);
+   const included=plan.included.filter(n=>!PUBLISH_SUPPORT_FILES.has(n));
+   const requestId=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
+   // No deletion requests. The helper must preserve unrelated files in the repository.
+   for(const n of included){files['site/'+n]=plan.allFiles[n];signatures[n]=plan.signatures[n];}
+   const manifest={protocol:'morhirc.sitebuilder.publish',version:1,requestId,repository:dest.repository,branch:dest.branch,strategy:dest.strategy,siteRoot:plan.siteRoot,scope:plan.initial||publishScope==='all'?'all':'changed',files:signatures,removedReviewOnly:plan.removed.filter(n=>!PUBLISH_SUPPORT_FILES.has(n))};
+   // MOA's existing workflow builds from source JSON; avoid a competing root-file update.
+   if(dest.strategy==='actions-json'){
+     manifest.sourcePath=dest.sourcePath;
+     const snapshot={...project};delete snapshot.publishState;delete snapshot.publishHelper;
+     files['source/site-project.json']=JSON.stringify(snapshot,null,2);
+     manifest.sourceSignature=publishFileSignatures({'source/site-project.json':files['source/site-project.json']})['source/site-project.json'];
+   }
+   files['manifest.json']=JSON.stringify(manifest,null,2);
+   return {manifest,blob:zipFiles(files),plan,projectRef:project};
+ }
+ function msbHelperExport(){
+   if(msbHelperBusy)return;
+   finishInlineEdit();if(!confirmPublication())return;
+   try{const pkg=msbHelperBuild();download(pkg.blob,validSlug(project.title)+'-publish-helper.zip');msbHelperSetStatus('連携用ZIPを作成しました。公開済みの記録は変更していません。');}
+   catch(err){msbHelperSetStatus('連携データの作成に失敗しました：'+String(err.message||err));}
+ }
+ function msbHelperReceiptValid(result,manifest){
+   if(!result||result.protocol!==manifest.protocol||result.version!==1||result.requestId!==manifest.requestId||result.repository!==manifest.repository||result.branch!==manifest.branch||result.strategy!==manifest.strategy||result.status!=='published'||result.deploymentVerified!==true||!(/^[a-f0-9]{40}$/i.test(String(result.commit||''))))return false;
+   const actual=result.files;if(!actual||typeof actual!=='object'||Array.isArray(actual))return false;
+   const expected=Object.entries(manifest.files);
+   if(Object.keys(actual).length!==expected.length||!expected.every(([n,sig])=>Object.hasOwn(actual,n)&&actual[n]===sig))return false;
+   return manifest.strategy!=='actions-json'||result.sourceSignature===manifest.sourceSignature;
+ }
+ async function msbHelperPublish(){
+   if(msbHelperBusy||!msbHelperLocal()||msbHelperMode()!=='helper')return;
+   finishInlineEdit();if(!confirmPublication())return;
+   let pkg;
+   try{pkg=msbHelperBuild();}catch(err){return msbHelperSetStatus('連携データを作成できません：'+String(err.message||err));}
+   if(pkg.manifest.strategy==='files'&&!Object.keys(pkg.manifest.files).length)return msbHelperSetStatus('送信する変更はありません。旧ファイルは別途確認してください。');
+   msbHelperBusy=true;msbHelperSetStatus('補助ツールに送信しています…');renderSiteSettingsPanel();
+   try{
+     const response=await fetch('/api/sitebuilder/publish',{method:'POST',headers:{'Content-Type':'application/zip','X-SiteBuilder-Protocol':'1'},body:pkg.blob,credentials:'same-origin',cache:'no-store',redirect:'error'});
+     if(!response.ok)throw Error('補助ツールの応答：HTTP '+response.status);
+     const result=await response.json();
+     if(!msbHelperReceiptValid(result,pkg.manifest))throw Error('公開完了・送信内容を確認できませんでした。基準は更新していません。');
+     const dest=msbHelperDestination();
+     if(project!==pkg.projectRef||seoSiteRoot()!==pkg.plan.siteRoot||dest?.repository!==pkg.manifest.repository||dest?.branch!==pkg.manifest.branch)throw Error('公開中にプロジェクトが切り替わりました。基準を更新せず、GitHubで結果を確認してください。');
+     const before=publishedBaseline();
+     mutate(()=>{project.publishState={version:1,target:pkg.plan.target,siteRoot:pkg.plan.siteRoot,files:{...(before?.files||{}),...pkg.manifest.files},recordedAt:new Date().toISOString(),commit:result.commit};});
+     lastPublishPackage=null;$('saveBtn').click();
+     msbHelperSetStatus('公開完了。公開基準を記録し、JSONを保存しました。');
+   }catch(err){msbHelperSetStatus('公開完了を確認できません：'+String(err.message||err)+'\n基準は更新しません。GitHubの状態を確認してください。');}
+   finally{msbHelperBusy=false;if(siteSettingsView==='publish')renderSiteSettingsPanel();}
  }
  function publishInstructions(plan){
    const dest=plan.target==='xserver'?'Xserver のサイト公開フォルダー':plan.target==='github'?'GitHub Pages の公開リポジトリ':'公開先のWebサーバー';
@@ -9185,7 +9449,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
          ${redirectRows().length?`<div class="section-head">転送が必要なURL</div>${redirectRows().map(r=>`<div class="msb-check warning">${htmlEscape(r.page.title)}<div>${htmlEscape(r.old)} → ${htmlEscape(r.newUrl)}</div></div>`).join('')}`:''}
        </details>`;
    }else if(siteSettingsView==='publish'){
-     const target=effectivePublishTarget(),directGitHub=target==='github'&&ghSiteMatches();
+     const target=effectivePublishTarget(),helperDest=msbHelperDestination(),helperMode=msbHelperMode(),directGitHub=helperMode==='legacy',helperSelected=helperMode==='helper';
      // GitHub ActionsではJSONを送信すると毎回サイト全体をビルドするため、
      // ZIP用の差分基準は計算・要求しません。
      const plan=directGitHub?null:publishPlan();
@@ -9196,15 +9460,30 @@ body.msb-top-collapsed .msb-topbar-toggle{
      const summary=plan?.initial?'未登録のため全ファイル候補':
        ((plan?.changed?.length||0)?'変更 '+plan.changed.length+' 件':'変更なし');
      const morhircSite=target==='github'&&/^(https?:\/\/)?morhirc\.github\.io(?:\/|$)/i.test(String(project.siteUrl||''));
-     const githubUpload=morhircSite?'https://github.com/morhirc/morhirc.github.io/upload/main':'';
+     const githubUpload=helperDest?.strategy==='files'?'https://github.com/'+helperDest.repository+'/upload/'+helperDest.branch:'';
      body=`<div class="msb-publish-topline"><strong>公開先</strong><div class="msb-publish-choices" role="group" aria-label="公開先">
          ${[['xserver','Xserver'],['github','GitHub Pages'],['other','その他']].map(([id,name])=>`<button type="button" data-publish-target="${id}" aria-pressed="${target===id}">${name}</button>`).join('')}
        </div></div>
-       ${directGitHub?`<div class="msb-publish-simple"><strong>GitHub自動公開</strong>
+       ${helperDest?`<div class="msb-publish-simple"><strong>公開方法</strong>
+         <div class="msb-publish-choices" role="group" aria-label="公開方法">
+         <button type="button" data-helper-mode="helper" aria-pressed="${helperSelected}">公開補助ツール</button>
+         <button type="button" data-helper-mode="manual" aria-pressed="${helperMode==='manual'}">手動ZIP</button>
+         ${ghSiteMatches()?`<button type="button" data-helper-mode="legacy" aria-pressed="${directGitHub}">従来のGitHub連携</button>`:''}
+         </div><small>公開先：${htmlEscape(helperDest.repository)} / ${htmlEscape(helperDest.branch)}</small></div>`:''}
+       ${helperSelected?`<div class="msb-publish-simple">
+         <div class="msb-publish-simple-header"><strong>公開補助ツール</strong><span>${plan.initial?'公開基準未登録':siteItemCount?siteItemCount+'件の変更':'変更なし'}</span></div>
+         <small>${helperDest.strategy==='actions-json'?'MOA工房：従来のActions方式を維持（編集JSONを送信）。':'morhirc：変更した公開ファイルだけ送信。'}</small>
+         <div class="msb-publish-choices msb-publish-scope" role="group" aria-label="公開範囲"><button type="button" data-publish-scope="changed" aria-pressed="${publishScope==='changed'}">変更のみ</button><button type="button" data-publish-scope="all" aria-pressed="${publishScope==='all'}">サイト全体</button></div>
+         <button type="button" id="siteHelperPublish" class="small-btn fullbtn site-action-primary" ${msbHelperBusy||!msbHelperLocal()?'disabled':''}>${msbHelperBusy?'公開処理中…':'公開する'}</button>
+         <small>${msbHelperLocal()?'補助ツールが起動している状態で使用します。':'補助ツールからSite Builderを起動すると公開ボタンが有効になります（補助ツールは別途必要）。'}</small>
+         <div id="msbHelperStatus" role="status" aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere">${htmlEscape(msbHelperMessage)}</div>
+         <details class="msb-url-more"><summary>連携データの確認</summary><button type="button" id="siteHelperPackage" class="small-btn fullbtn" ${msbHelperBusy?'disabled':''}>連携用ZIPを書き出す（検証用）</button><small>公開用の補助ツールへ渡すデータです。GitHubへ直接アップロードしないでください。</small></details>
+         ${plan.removed.length?'<small>旧ファイルは自動削除せず、個別に確認します。</small>':''}
+       </div>`:directGitHub?`<div class="msb-publish-simple"><strong>GitHub自動公開</strong>
           <button type="button" id="siteGithubPublish" class="small-btn fullbtn site-action-primary" ${ghPublishing?'disabled':''}>公開する</button>
           <small>編集データを送信して自動公開します。</small></div>`:
        `<div class="msb-publish-simple">
-          <div class="msb-publish-simple-header"><strong>手動公開</strong><span>${plan.initial?'初回':siteItemCount?`${siteItemCount}件の変更`:'変更なし'}</span></div>
+          <div class="msb-publish-simple-header"><strong>手動公開</strong><span>${plan.initial?'公開基準未登録':siteItemCount?`${siteItemCount}件の変更`:'変更なし'}</span></div>
           <div class="msb-publish-choices msb-publish-scope" role="group" aria-label="公開範囲">
             <button type="button" data-publish-scope="changed" aria-pressed="${publishScope==='changed'}">変更のみ</button>
             <button type="button" data-publish-scope="all" aria-pressed="${publishScope==='all'}">サイト全体</button>
@@ -9294,6 +9573,14 @@ body.msb-top-collapsed .msb-topbar-toggle{
        lastPublishPackage=null;
        mutate(()=>{project.publishTarget=b.dataset.publishTarget;project.migrationHost=project.publishTarget==='xserver'?'apache':'other';});
      });
+     panel.querySelectorAll('[data-helper-mode]').forEach(b=>b.onclick=()=>{
+       if(msbHelperBusy)return;
+       const dest=msbHelperDestination();if(!dest)return;
+       msbHelperMessage='';lastPublishPackage=null;
+       mutate(()=>{project.publishHelper={mode:b.dataset.helperMode,repository:dest.repository,branch:dest.branch};});
+     });
+     if($('siteHelperPublish'))$('siteHelperPublish').onclick=msbHelperPublish;
+     if($('siteHelperPackage'))$('siteHelperPackage').onclick=msbHelperExport;
      panel.querySelectorAll('[data-publish-scope]').forEach(b=>b.onclick=()=>{publishScope=b.dataset.publishScope;renderSiteSettingsPanel()});
      if($('siteRunPreflight'))$('siteRunPreflight').onclick=()=>renderSiteSettingsPanel();
      const ghButton=$('siteGithubPublish');if(ghButton)ghButton.onclick=ghShowDialog;
@@ -9464,22 +9751,23 @@ body.msb-top-collapsed .msb-topbar-toggle{
   function unsupportedImageNotice(){
     openModal('<h2>非対応の画像形式です</h2><p>'+IMAGE_FORMAT_NOTICE+'</p><p>その他の形式は、<a href="'+IMAGE_CONVERTER_URL+'" target="_blank" rel="noopener noreferrer">morhirc 画像変換ツール</a>で変換できます。</p>');
   }
-  async function supportedImageFile(file){
+  async function supportedImageFile(file,allowGif=false){
     if(!file)return false;
     const ext=String(file.name||'').split('.').pop().toLowerCase();
-    const expected=({jpg:'jpeg',jpeg:'jpeg',jpe:'jpeg',png:'png',webp:'webp'})[ext];
-    if(!expected||file.type&&!['image/jpeg','image/png','image/webp'].includes(file.type))return false;
+    const expected=({jpg:'jpeg',jpeg:'jpeg',jpe:'jpeg',png:'png',webp:'webp',...(allowGif?{gif:'gif'}:{})})[ext];
+    if(!expected||file.type&&!['image/jpeg','image/png','image/webp',...(allowGif?['image/gif']:[])].includes(file.type))return false;
     if(file.type&&file.type!=='image/'+expected)return false;
     // Validate signature as well as extension/MIME: renaming AVIF to .jpg
     // must not let an incompatible format slip into the published JSON.
     let bytes;
     try{bytes=new Uint8Array(await file.slice(0,12).arrayBuffer());}catch{return false;}
+    if(expected==='gif')return bytes.length>=6&&['GIF87a','GIF89a'].includes(String.fromCharCode(...bytes.slice(0,6)));
     if(expected==='jpeg')return bytes.length>=3&&bytes[0]===0xff&&bytes[1]===0xd8&&bytes[2]===0xff;
     if(expected==='png')return bytes.length>=8&&[137,80,78,71,13,10,26,10].every((n,i)=>bytes[i]===n);
     return bytes.length>=12&&String.fromCharCode(...bytes.slice(0,4))==='RIFF'&&String.fromCharCode(...bytes.slice(8,12))==='WEBP';
   }
   async function readImage(file,coords){if(!file)return;if(!(await supportedImageFile(file)))return unsupportedImageNotice();if(file.size>12*1024*1024)return notify('画像は12MB以下にしてください。');const src=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file)});mutate(()=>{let e=selected();if(!e||e.type!=='image'){e=createElement('image',coords);if(coords&&device!=='desktop')e.layouts[device]={x:coords.x,y:coords.y,w:coords.w,h:coords.h};initializeNewPartVisibility(e,page());page().elements.push(e);selectedId=e.id}e.src=src;e.text=file.name})}
- async function readBackground(file){if(!file)return;if(!(await supportedImageFile(file)))return unsupportedImageNotice();if(file.size>12*1024*1024)return notify('背景画像は12MB以下にしてください。');
+ async function readBackground(file){if(!file)return;if(!(await supportedImageFile(file,true)))return notify('背景画像はJPEG・PNG・WebP・GIF形式に対応しています。');if(file.size>12*1024*1024)return notify('背景画像は12MB以下にしてください。');
    const src=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file)});
    if(!safeBackgroundImage(src))return notify('背景画像を認識できませんでした。');
    const p=project.pages.find(p=>p.id===bgTarget?.pageId);if(!p)return notify('対象のページがありません。');
@@ -10632,7 +10920,7 @@ if(new URLSearchParams(location.search).get('msb_diag')==='1'){
      const formKind=FORM_INPUT_TYPES.has(e.type)?e.type:CHOICE_TYPES.has(e.type)?e.type:'';
       const sendLabel=FORM_INPUT_TYPES.has(e.type)?String(e.formLabel||e.text||'入力項目'):String(e.choiceSubmitLabel||e.choiceLabel||e.text||'選択項目');
       const formAttrs=formKind?` data-msb-form-kind="${attr(formKind)}" data-msb-form-label="${attr(sendLabel)}" data-msb-form-required="${e.formRequired===true||e.choiceRequired===true?'true':'false'}" data-msb-form-part-id="${attr(e.id)}" data-msb-form-required-when="${attr(e.formRequiredWhenOption||'')}" data-msb-form-required-when-part="${attr(e.formRequiredWhenPartId||'')}"`: '';
-      const appFileAttrs=action==='appFile'?` data-msb-app-target="${attr(e.clickAppTargetId||'')}" data-msb-app-accept="${attr(e.clickAppAccept||'.pdf,application/pdf')}" data-msb-app-input="${attr(e.clickAppInputSelector||'#fileInput')}"`:'';
+      const appFileAttrs=action==='appFile'?` data-msb-app-target="${attr(e.clickAppTargetId||'')}" data-msb-app-accept="${attr(e.clickAppAccept??'.pdf,application/pdf')}" data-msb-app-folder="${((e.clickAppOpenMode||'')==='folder'||e.clickAppFolder===true)?'true':'false'}" data-msb-app-open-mode="${attr(e.clickAppOpenMode||(e.clickAppFolder===true?'folder':'file'))}" data-msb-app-multiple="${e.clickAppMultiple===true?'true':'false'}" data-msb-app-input="${attr(e.clickAppInputSelector||'#fileInput')}"`:'';
       const fileTrigger=e.type==='button'&&e.fileOpenTargetId?` data-msb-file-trigger="${attr(e.fileOpenTargetId)}"`:'';
        const clickAttrs=actionEnabled?` data-msb-click-action="${attr(action)}" data-msb-click-targets="${attr(clickTargetIds(e).join(','))}" data-msb-copy-text="${attr(e.clickCopyText||'')}" data-msb-popup-page="${attr(e.clickPopupPageId||'')}" data-msb-popup-title="${attr(e.clickPopupTitle||'')}" data-msb-popup-text="${attr(e.clickPopupText||'')}" data-msb-dropdown-text="${attr(e.clickDropdownText||'')}" data-msb-dropdown-bg="${attr(e.clickDropdownBg||'#ffffff')}" data-msb-dropdown-color="${attr(e.clickDropdownColor||'#263649')}" data-msb-dropdown-width="${clamp(num(e.clickDropdownWidth,0),0,1000)}" data-msb-dropdown-height="${clamp(num(e.clickDropdownHeight,320),100,900)}" data-msb-dropdown-fixed="${e.clickDropdownFixedHeight===true?'true':'false'}" data-msb-qa-wide="${e.qaDedicated&&e.qaWideAuto===true?'true':'false'}" data-msb-dropdown-radius="${clamp(num(e.clickDropdownRadius,10),0,100)}" data-msb-dropdown-font="${attr(fontStack(e.clickDropdownFontFamily||'system'))}" data-msb-dropdown-size="${clamp(num(e.clickDropdownFontSize,15),8,72)}" data-msb-dropdown-weight="${clamp(num(e.clickDropdownFontWeight,400),100,900)}" data-msb-dropdown-line="${clamp(num(e.clickDropdownLineHeight,1.75),.8,3.5)}" data-msb-dropdown-letter="${clamp(num(e.clickDropdownLetterSpacing,0),-3,20)}" data-msb-dropdown-align="${attr(['left','center','right'].includes(e.clickDropdownAlign)?e.clickDropdownAlign:'left')}" data-msb-dropdown-pad-x="${clamp(num(e.clickDropdownPaddingX,19),0,90)}" data-msb-dropdown-pad-y="${clamp(num(e.clickDropdownPaddingY,16),0,90)}" data-msb-dropdown-border="${clamp(num(e.clickDropdownBorderWidth,1),0,12)}" data-msb-dropdown-border-color="${attr(validColor(e.clickDropdownBorderColor||'#d3deeb'))}" data-msb-dropdown-shadow="${clamp(num(e.clickDropdownShadow,2),0,3)}" data-msb-dropdown-side="${attr(['left','center','right'].includes(e.clickDropdownSide)?e.clickDropdownSide:'left')}" data-msb-dropdown-gap="${clamp(num(e.clickDropdownGap,6),0,60)}" data-msb-dropdown-arrow="${e.clickDropdownArrow===false?'false':'true'}" data-msb-click-group="${attr(e.clickTabGroup||'default')}" data-msb-start-open="${e.clickStartOpen===true?'true':'false'}" data-msb-submit-url="${attr(e.clickSubmitUrl||'')}" data-msb-confirm-order="${attr(e.clickConfirmOrder||'')}" data-msb-confirm-show-empty="${e.clickConfirmShowEmpty===false?'false':'true'}"`:'';
      const qaDeviceAttrs=e.qaDedicated&&action==='dropdown'?` data-msb-qa-devices="${attr(JSON.stringify(Object.fromEntries(PART_DEVICES.map(dev=>[dev,qaExportDeviceData(e,dev)]))))}"`: '';
@@ -10657,8 +10945,8 @@ if(new URLSearchParams(location.search).get('msb_diag')==='1'){
    const outsideW=side=>outsideRail(side)?Math.max(1,Math.min(160,Number(outsideRail(side).menuCollapsedWidth)||60)):0;
    const outsideOpenW=side=>outsideRail(side)?Math.max(outsideW(side),Math.min(900,Number(outsideRail(side).menuDrawerWidth)||280)):0;
    const railGutterCSS=`:root{--msb-push-left:${pushDelta('left')}px;--msb-push-right:${pushDelta('right')}px;--msb-column-left:${colWidth('left')}px;--msb-column-right:${colWidth('right')}px;--msb-outside-left:${outsideW('left')}px;--msb-outside-right:${outsideW('right')}px;--msb-outside-left-open:${outsideOpenW('left')}px;--msb-outside-right-open:${outsideOpenW('right')}px}`;
-   const bands=(codePage?[]:allSections(p)).map(s=>`<div class="bg-band band-${validSlug(s.id)}" aria-hidden="true"></div>`).join('\n');
-   const anchoredBands=(codePage?[]:allSections(p)).map(s=>`<div id="anchor-section-${attr(s.id)}" class="bg-band band-${validSlug(s.id)}"></div>`).join('\n');
+   const bands=(codePage?[]:allSections(p)).map(s=>`<div class="bg-band band-${validSlug(s.id)}" aria-hidden="true">${msbBgfxMarkup()}</div>`).join('\n');
+   const anchoredBands=(codePage?[]:allSections(p)).map(s=>`<div id="anchor-section-${attr(s.id)}" class="bg-band band-${validSlug(s.id)}">${msbBgfxMarkup()}</div>`).join('\n');
    const bandStyles=(codePage?[]:allSections(p)).map(s=>{const st=backgroundValues(s,'desktop'),bg=safeBackgroundImage(st.backgroundImage);return `.band-${validSlug(s.id)}{background-color:${validColor(st.background||'#ffffff')};background-image:${bg?`url("${bg}")`:'none'};background-size:${backgroundSize(st.backgroundSize)};background-position:${backgroundPosition(st.backgroundPosition)};background-repeat:no-repeat;}`}).join('\n');
    const devBandCSS=dev=>{if(codePage)return '';const visible=new Map(sectionRects(p,dev).map(r=>[r.id,r]));return allSections(p).map(s=>{const r=visible.get(s.id),st=backgroundValues(s,dev),src=safeBackgroundImage(st.backgroundImage);return `.band-${validSlug(s.id)}{${r?`display:block!important;top:${r.y}px;height:${r.h}px`:'display:none!important;'};background-color:${validColor(st.background||'#ffffff')};background-image:${src?`url("${src}")`:'none'};background-size:${backgroundSize(st.backgroundSize)};background-position:${backgroundPosition(st.backgroundPosition)};background-repeat:no-repeat;}`}).join('\n')};
    const bg=safeBackgroundImage(p.backgroundImage);const bgCSS=bg&&!sections(p,'desktop').length?`background-image:url("${bg}");background-size:${backgroundSize(p.backgroundSize)};background-position:${backgroundPosition(p.backgroundPosition)};background-repeat:no-repeat;`:'';
@@ -10670,7 +10958,7 @@ if(new URLSearchParams(location.search).get('msb_diag')==='1'){
    // v1.17: When a part is PC-hidden but mobile-only, explicit display:block
    // is essential.  Without it the desktop display:none!important survives
    // inside the phone/tablet media rules, hiding authored mobile content.
-   const devCSS=dev=>(codePage?[]:[...p.elements,...REGION_KEYS.flatMap(key=>regionPartList(p,key))]).map(e=>`.item-${e.id}{${partVisibleOnDevice(e,p,dev)?'display:block!important;'+exportStyle(e,dev,p):'display:none!important;'}}`+(e.type==='filePicker'?'\n'+filePieceExportCSS(e,dev):'')).join('\n');
+   const devCSS=dev=>(codePage?[]:[...p.elements,...REGION_KEYS.flatMap(key=>regionPartList(p,key))]).map(e=>`.item-${e.id}{${e.type==='html'&&e.htmlAppMode==='resource'?'display:none!important;':partVisibleOnDevice(e,p,dev)?'display:block!important;'+exportStyle(e,dev,p):'display:none!important;'}}`+(e.type==='filePicker'?'\n'+filePieceExportCSS(e,dev):'')).join('\n');
    // Full-bleed rendering uses a separate background layer; keep its sizing
    // independent as well, overriding the historical forced "cover" rule.
     // v1.16: A full-bleed image must scale with the published canvas.
@@ -10683,9 +10971,15 @@ if(new URLSearchParams(location.search).get('msb_diag')==='1'){
      return `.site-bleed{background-size:${bleedImageSize(pageBg)}!important;background-position:${backgroundPosition(pageBg.backgroundPosition)}!important}`+
        allSections(p).map(s=>{const st=backgroundValues(s,dev);return `.site-bleed>.band-${validSlug(s.id)}{background-size:${bleedImageSize(st)}!important;background-position:${backgroundPosition(st.backgroundPosition)}!important}`}).join('');
    };
+   const motionCSS=dev=>{
+     if(codePage)return '';
+     const pageSt=sections(p,dev).length?MSB_BGFX_DEFAULTS:backgroundValues(p,dev);
+     return `main#page-top,.site-bleed{${msbBgfxDecl(pageSt)}}`+allSections(p).map(sec=>`.band-${validSlug(sec.id)}{${msbBgfxDecl(msbBgfxSectionValues(sec,p,dev),!!(msbSlideSettings(sec,dev).backgroundSlideEnabled&&msbSlideImageList(sec,dev).length))}}`).join('');
+   };
+   const motionBleedCSS=stretchOnExport?`@media screen{html:not([data-msb-active="tablet"]):not([data-msb-active="tabletLandscape"]) main>.msb-bgfx,html:not([data-msb-active="tablet"]):not([data-msb-active="tabletLandscape"]) main>.msb-bgfx-drift,html:not([data-msb-active="tablet"]):not([data-msb-active="tabletLandscape"]) main>.bg-band>.msb-bgfx,html:not([data-msb-active="tablet"]):not([data-msb-active="tabletLandscape"]) main>.bg-band>.msb-bgfx-drift,html[data-msb-zoom-reflow="true"] main>.msb-bgfx,html[data-msb-zoom-reflow="true"] main>.msb-bgfx-drift,html[data-msb-zoom-reflow="true"] main>.bg-band>.msb-bgfx,html[data-msb-zoom-reflow="true"] main>.bg-band>.msb-bgfx-drift{display:none!important}}`:'';
    const H=codePage?hybridHeight(p,'desktop'):pageHeight('desktop',p),T=codePage?hybridHeight(p,'tablet'):pageHeight('tablet',p),L=codePage?hybridHeight(p,'tabletLandscape'):pageHeight('tabletLandscape',p),M=codePage?hybridHeight(p,'mobile'):pageHeight('mobile',p);
    const googleFonts=getGoogleFontUrl([{...p,elements:[...p.elements,...REGION_KEYS.flatMap(key=>regionPartList(p,key))]}]);
-   return `<!doctype html>\n<html lang="ja">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n${MSB_PUBLIC_PROFILE_BOOT}\n<title>${h(seoPageTitle(p))}</title>\n${seoPageDescription(p)?`<meta name="description" content="${attr(seoPageDescription(p))}">\n`:''}${seoCanonical(p)?`<link rel="canonical" href="${attr(seoCanonical(p))}">\n`:''}${faviconLink()}\n${googleFonts?`<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link rel="stylesheet" href="${attr(googleFonts)}">\n`:''}<style>\n*{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}#page-top,.item[id^="anchor-part-"],.bg-band[id^="anchor-section-"]{scroll-margin-top:${showHeader&&headerPosition(hd)!=='normal'?clamp(num(hd.height,62),1,160)+12:12}px}body{margin:0;background:#e9eef4;font-family:${unifiedTextFont()?'"Noto Sans JP",Meiryo,sans-serif':'-apple-system,BlinkMacSystemFont,"Segoe UI",Meiryo,sans-serif'};color:#202936}main{width:100%;max-width:1000px;min-height:${H}px;position:relative;background-color:${attr(p.background||'#ffffff')};${bgCSS}margin:0 auto;overflow:hidden}.bg-band{position:absolute;left:0;width:100%;z-index:0;pointer-events:none}${bandStyles}.item{position:absolute;z-index:2;overflow:visible;overflow-wrap:anywhere}.item-body{display:block;width:100%;height:100%;overflow:hidden;text-decoration:none;color:inherit;transition:transform .18s ease,box-shadow .18s ease}.item-line .item-body{overflow:visible}
+   return `<!doctype html>\n<html lang="ja">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n${MSB_PUBLIC_PROFILE_BOOT}\n<meta name="generator" content="morhirc Site Builder v2.95">\n<title>${h(seoPageTitle(p))}</title>\n${seoPageDescription(p)?`<meta name="description" content="${attr(seoPageDescription(p))}">\n`:''}${seoCanonical(p)?`<link rel="canonical" href="${attr(seoCanonical(p))}">\n`:''}${faviconLink()}\n${googleFonts?`<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link rel="stylesheet" href="${attr(googleFonts)}">\n`:''}<style>\n*{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}#page-top,.item[id^="anchor-part-"],.bg-band[id^="anchor-section-"]{scroll-margin-top:${showHeader&&headerPosition(hd)!=='normal'?clamp(num(hd.height,62),1,160)+12:12}px}body{margin:0;background:#e9eef4;font-family:${unifiedTextFont()?'"Noto Sans JP",Meiryo,sans-serif':'-apple-system,BlinkMacSystemFont,"Segoe UI",Meiryo,sans-serif'};color:#202936}main{width:100%;max-width:1000px;min-height:${H}px;position:relative;background-color:${attr(p.background||'#ffffff')};${bgCSS}margin:0 auto;overflow:hidden}.bg-band{position:absolute;left:0;width:100%;z-index:0;pointer-events:none}${bandStyles}.item{position:absolute;z-index:2;overflow:visible;overflow-wrap:anywhere}.item-body{display:block;width:100%;height:100%;overflow:hidden;text-decoration:none;color:inherit;transition:transform .18s ease,box-shadow .18s ease}.item-line .item-body{overflow:visible}
 /* v2.17: Painted surfaces own their corner clipping. The outer item-body must
    not clip the box-shadow that extends beyond the rounded surface. */
 .item.msb-painted-surface>.fx-motion-enter>.fx-motion-loop>.item-body{overflow:visible}
@@ -10877,10 +11171,16 @@ main#page-top{background:transparent!important;background-image:none!important}
 /* Preserve the background image layout of each device after full-bleed sizing rules. */
 ${centerMobile?MSB_CENTER_MOBILE_CSS:''}
 ${bleedBackgroundCSS('desktop')}
-</style><style data-msb-profile="tablet" media="not all">${bleedBackgroundCSS('tablet')}</style>
-<style data-msb-profile="tabletLandscape" media="not all">${bleedBackgroundCSS('tabletLandscape')}</style>
+${MSB_BGFX_CSS}
+${motionCSS('desktop')}
+${motionBleedCSS}
+</style><style data-msb-profile="tablet" media="not all">${bleedBackgroundCSS('tablet')}
+${motionCSS('tablet')}</style>
+<style data-msb-profile="tabletLandscape" media="not all">${bleedBackgroundCSS('tabletLandscape')}
+${motionCSS('tabletLandscape')}</style>
 <style data-msb-profile="mobile" media="not all">${bleedBackgroundCSS('mobile')}
-</style>\n<script>window.__msbApplyProfile?.();<\/script>\n</head>\n<body>${autofillOwners}${screen.start}${screen.css?'':headerHTML}${stretchOnExport?`<div class="site-bleed" aria-hidden="true">${bands}</div>`:''}<main id="page-top">\n${anchoredBands}\n${blocks}\n</main>${screen.end}${centerMobile?MSB_CENTER_MOBILE_SCRIPT:''}${stretchOnExport?`<script>(function(){const site=document.querySelector('main'),backdrop=document.querySelector('.site-bleed');function placeBackdropBands(){
+${motionCSS('mobile')}
+</style>\n<script>window.__msbApplyProfile?.();<\/script>\n</head>\n<body>${autofillOwners}${screen.start}${screen.css?'':headerHTML}${stretchOnExport?`<div class="site-bleed" aria-hidden="true">${msbBgfxMarkup()}${bands}</div>`:''}<main id="page-top">\n${codePage?'':msbBgfxMarkup()}${anchoredBands}\n${blocks}\n</main>${screen.end}${centerMobile?MSB_CENTER_MOBILE_SCRIPT:''}${stretchOnExport?`<script>(function(){const site=document.querySelector('main'),backdrop=document.querySelector('.site-bleed');function placeBackdropBands(){
  if(!backdrop)return;
  const inside=[...site.querySelectorAll('.bg-band')],outside=[...backdrop.querySelectorAll('.bg-band')];
  // Align the full-bleed background with the *painted* foreground.
@@ -11790,7 +12090,7 @@ window.addEventListener('resize',fit,{passive:true});window.addEventListener('ms
   window.dispatchEvent(new Event('resize'));
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setupOutside);else setupOutside();
-})()<\/script><script>${MSB_ACTION_SCRIPT}<\/script><script>${MSB_APP_HOST_SCRIPT}<\/script><script>${MSB_APP_FILE_BRIDGE}<\/script><script>${MSB_FILE_PART_JS}<\/script><script>${MSB_CAROUSEL_JS}<\/script>${MSB_IMAGE_SLIDES_SCRIPT}<script>${MSB_LAYOUT_DIAGNOSTIC_JS}<\/script>${MSB_PUBLIC_TEXT_GUARD}${visitorThemeBootstrap(p)}${msbSectionSliderExport(p)}${msbBackgroundSliderExport(p)}</body>\n</html>`;
+})()<\/script><script>${MSB_ACTION_SCRIPT}<\/script><script>${MSB_APP_HOST_SCRIPT}<\/script><script>${MSB_APP_FILE_BRIDGE}<\/script><script>${MSB_FILE_PART_JS}<\/script><script>${MSB_FILE_WORKSPACE_JS}<\/script><script>${MSB_CAROUSEL_JS}<\/script>${MSB_IMAGE_SLIDES_SCRIPT}<script>${MSB_LAYOUT_DIAGNOSTIC_JS}<\/script>${MSB_PUBLIC_TEXT_GUARD}${visitorThemeBootstrap(p)}${msbSectionSliderExport(p)}${msbBackgroundSliderExport(p)}${!codePage?`<script>(${msbStartLiveBackgrounds.toString()})();<\/script>`:''}</body>\n</html>`;
  }
  function publishedPages(){return project.pages.filter(p=>p.contentMode!=='popup');}
  
@@ -11803,6 +12103,7 @@ window.addEventListener('resize',fit,{passive:true});window.addEventListener('ms
      /(?:PDF\s*エディター|pdfCanvas|morhirc-pdf-editor|pdf-editor|application\/pdf)/i.test(String(e.text||'')+' '+String(e.htmlCode||'').slice(0,5000)));
  }
  function msbRenderNativePdfExport(p,builderPage){
+   if((p.elements||[]).some(e=>e.type==='filePicker'&&e.fileAppTargetId||e.type==='html'&&String(e.htmlCode||'').includes('name="msb-file-app"')))return builderPage;
    if(!msbHasPdfAppResource(p))return builderPage;
    // Keep the exact native PDF editor HTML; no DOMParser reserialization,
    // no document.write, no Blob URL, no iframe containing the PDF engine.
@@ -11979,7 +12280,7 @@ function emulatedHTML(p){
   // PC preview behaves like the published page: browser zoom can switch to
   // tablet/phone layouts. Explicit tablet/phone selections stay locked.
   const profile=choice.value==='desktop'?'auto':choice.value;
-  return p.html.replace('<html lang="ja">','<html lang="ja" data-msb-preview-device="'+profile+'">');
+  return p.html.replace('<html lang="ja">','<html lang="ja" data-msb-preview-motion="on" data-msb-preview-device="'+profile+'">');
 }
 function show(file,hash=''){
   const p=pages.find(p=>p.file===file)||pages[0];if(!p)return;activeFile=p.file;
@@ -12539,7 +12840,7 @@ setView(initialView);
  $('githubPublishBtn').onclick=ghShowDialog;
 
  $('loadBtn').onclick=()=>$('openFile').click();
- $('openFile').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data.pages)||!data.pages.length||!data.pages.every(p=>p.id&&Array.isArray(p.elements)))throw Error('不正な形式');if(!confirm('現在の編集内容を読み込みファイルで置き換えますか？'))return;lastPublishPackage=null;mutate(()=>{project=data;if(!Array.isArray(project.userColors))project.userColors=storedUserColors();else try{localStorage.setItem(USER_COLORS_KEY,JSON.stringify(cleanUserColors(project.userColors)))}catch{};normalizeIndependentLayouts(project);pageId=data.pages[0].id;selectedId=null;selectedSectionId=null});notify('プロジェクトを読み込みました。端末別の配置は個別に固定しています。')}catch(e){notify('JSONファイルを読み込めませんでした。')}finally{ev.target.value=''}};
+ $('openFile').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data.pages)||!data.pages.length||!data.pages.every(p=>p.id&&Array.isArray(p.elements)))throw Error('不正な形式');if(msbHelperBusy)return alert('公開処理中はJSONを切り替えられません。');if(!confirm('現在の編集内容を読み込みファイルで置き換えますか？'))return;lastPublishPackage=null;msbHelperMessage='';mutate(()=>{project=data;if(!Array.isArray(project.userColors))project.userColors=storedUserColors();else try{localStorage.setItem(USER_COLORS_KEY,JSON.stringify(cleanUserColors(project.userColors)))}catch{};normalizeIndependentLayouts(project);pageId=data.pages[0].id;selectedId=null;selectedSectionId=null});notify('プロジェクトを読み込みました。端末別の配置は個別に固定しています。')}catch(e){notify('JSONファイルを読み込めませんでした。')}finally{ev.target.value=''}};
  $('carouselImageFile').onchange=async ev=>{
    const file=ev.target.files?.[0];ev.target.value='';const target=carouselImageTarget;carouselImageTarget=null;
    if(!file||!target)return;
@@ -12599,7 +12900,7 @@ setView(initialView);
    if(!section)return notify('セクションが見つかりません。');
    const next=[];
    for(const file of files){
-     if(!(await supportedImageFile(file))){unsupportedImageNotice();continue;}
+     if(!(await supportedImageFile(file,true))){notify('背景画像はJPEG・PNG・WebP・GIF形式に対応しています。');continue;}
      if(file.size>12*1024*1024){notify('画像は12MB以下にしてください。');continue;}
      try{const src=await new Promise((ok,fail)=>{const r=new FileReader();r.onload=()=>ok(String(r.result||''));r.onerror=fail;r.readAsDataURL(file)});if(safeBackgroundImage(src))next.push(src)}catch{notify('画像を読み込めませんでした。')}
    }
@@ -12702,13 +13003,14 @@ setView(initialView);
    }
    if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='z'&&!inField){ev.preventDefault();ev.shiftKey?redo():undo()}
    if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='y'&&!inField){ev.preventDefault();redo()}
-   if((ev.key==='Delete'||ev.key==='Backspace')&&!inField&&!ev.repeat){if(selected()){ev.preventDefault();deletePartsCompletely(groupParts().length>1?groupParts().map(p=>p.id):[selectedId]);}else if(selectedSectionId){ev.preventDefault();deleteSectionCompletely(selectedSectionId);}}
+   if((ev.key==='Delete'||ev.key==='Backspace')&&!inField&&!ev.repeat){if(selected()){ev.preventDefault();deletePartsHere(groupParts().length>1?groupParts().map(p=>p.id):[selectedId]);}else if(selectedSectionId){ev.preventDefault();hideSectionWithPartsHere(selectedSectionId);}}
    if(ev.key==='Escape'){if(partDetailOpen){closePartDetails();return}if(pendingPlacementType){cancelPlacement();notify('位置指定を中止しました。');return}closeModal();if(editingId)return;selectedId=null;clearMultiSelection();selectedSectionId=null;renderCanvas();renderInspector();renderSections()}
  });
  normalizeIndependentLayouts(project);
  saveLocal();
  refreshPanelLayout();
  renderAll();
+ msbStartLiveBackgrounds();
 })();
 </script>
 </body>
