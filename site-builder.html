@@ -5,7 +5,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>morhirc Site Builder v3.08 - 背景スライドの継ぎ目修正</title>
+<title>morhirc Site Builder v3.10 - 詳細編集・一括編集の統一</title>
 <!-- 2026-11-27: fixes landscape text overlap after automatic text height adjustment -->
 <style>
   :root {font-family: -apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Kaku Gothic ProN",Meiryo,sans-serif; color:#202936; background:#eef1f5; font-size:14px}
@@ -1348,11 +1348,18 @@ html[data-msb-active="mobile"] .msb-carousel{--msb-car-title:var(--msb-car-title
 }
 .part-detail-window #siteSettingsPanel .section-head:first-child{margin-top:3px}
 .part-detail-window #layoutPanel .section-head:first-child{margin-top:3px}
-.msb-inspector-nav{position:sticky;top:-13px;z-index:11;display:flex;flex-wrap:wrap;gap:4px;
+.msb-inspector-nav{position:sticky;top:-13px;z-index:11;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;
  padding:8px 0 10px;background:#fff;border-bottom:1px solid #e1e9f3;margin-bottom:14px}
 .msb-inspector-nav button{flex:1 1 70px;min-width:0;padding:8px 5px;
  color:#43566e;border:1px solid #d4dfec;border-radius:7px;background:#f5f8fc;
  font-size:12px;cursor:pointer}
+.msb-inspector-nav [data-msb-editor-tab="basic"]{grid-column:1;grid-row:1}
+.msb-inspector-nav [data-msb-editor-tab="geometry"]{grid-column:2;grid-row:1}
+.msb-inspector-nav [data-msb-editor-tab="appearance"]{grid-column:3;grid-row:1}
+.msb-inspector-nav [data-msb-editor-tab="text"]{grid-column:1;grid-row:2}
+.msb-inspector-nav [data-msb-editor-tab="effects"]{grid-column:2;grid-row:2}
+.msb-inspector-nav [data-msb-editor-tab="actions"]{grid-column:3;grid-row:2}
+.msb-inspector-nav [data-msb-editor-tab="appChoice"]{grid-column:1/-1;grid-row:3}
 .msb-inspector-nav button[aria-selected="true"]{background:#e6f1ff;border-color:#8fbdf0;
  color:#1555a0;font-weight:800}
 .msb-inspector-nav button:focus-visible{outline:2px solid #2876db;outline-offset:1px}
@@ -1513,7 +1520,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
 #pagesPanel .msb-page-add-actions button{white-space:nowrap}
 #pagesPanel #addPopupBtn[hidden]{display:none!important}
 #inspector .msb-inspector-nav button{flex:1 1 22%;white-space:normal;min-width:0;font-size:12px}
-#inspector .msb-inspector-nav:has([data-msb-editor-tab="appChoice"]) button{flex:1 1 18%;min-width:68px}
+#inspector .msb-inspector-nav:has([data-msb-editor-tab="appChoice"]) button{min-width:0}
 
 
 .msb-bgfx{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1;background-size:inherit;background-position:inherit;background-repeat:inherit;display:var(--msb-bgfx-display,none)}
@@ -1665,7 +1672,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
 </head>
 <body>
 <header class="top" id="editorTopBar">
-  <div class="brand"><span class="brand-full">morhirc Site Builder</span><span class="brand-short" aria-hidden="true">m</span><span class="version">v3.08 / 背景スライド修正</span></div>
+  <div class="brand"><span class="brand-full">morhirc Site Builder</span><span class="brand-short" aria-hidden="true">m</span><span class="version">v3.10 / 編集UI統一</span></div>
   <input id="projectName" class="project-name" value="新しいサイト" title="サイト名" aria-label="サイト名">
   <button id="newBtn" class="hide-narrow" title="新しい白紙サイト">新規</button>
   <button id="undoBtn" title="元に戻す Ctrl+Z">↶</button>
@@ -2642,9 +2649,19 @@ body.msb-top-collapsed .msb-topbar-toggle{
    if(selectedIds.size===1)selectedId=[...selectedIds][0];
    if(selectedIds.size<2)clearMultiSelection();
    selectedSectionId=null;headerSelected=false;
+   // A part group edits complete objects, not the old inline text range.
+   detailRichSelection=null;textSelection=null;partDetailTextScope='whole';
+   if(partDetailOpen&&editorWindowKind==='inspector'){
+     if(groupParts().length>1||menuPreviewPinnedId!==selectedId){
+       menuPreviewPinnedEnabled=false;menuPreviewPinnedId=null;closeEditorMenus(null,true);
+     }
+     if(groupParts().length>1||qaEditorPinnedId!==selectedId){
+       qaEditorPinnedEnabled=false;qaEditorPinnedId=null;
+     }
+   }
    refreshPartSelectionVisual();renderInspector();renderSections();
+   syncQaEditPreview();syncAppChoiceEditPreview();
    showQuickToolbar();showPartToolbar();
-   if(partDetailOpen&&editorWindowKind==='inspector'&&groupParts().length>1)$('partDetailTitle').textContent=groupParts().length+'件 ｜ 一括編集';
  }
 
  // v1.13: backgrounds (page + section) are visual attributes, not shared content.
@@ -5863,12 +5880,15 @@ body.msb-top-collapsed .msb-topbar-toggle{
  let activeEditorCategory='basic';
  let lastEditorPartId=null;
  const EDITOR_CATEGORY_META=[
-   ['basic','基本'],['text','文字'],['appearance','外観'],['icon','アイコン'],['actions','動作'],['menu','メニュー'],['answer','展開パネル'],['geometry','配置'],['appChoice','選択メニュー']
+   ['basic','基本'],['geometry','位置・サイズ'],['appearance','デザイン'],['text','文字・アイコン'],['effects','エフェクト'],['actions','動作・固有設定'],['appChoice','選択メニュー'],['icon','アイコン'],['menu','メニュー'],['answer','展開パネル']
  ];
  function editorCategoryForFocus(focus){
    if(focus==='text')return 'text';
-   if(['effects','clickAction','link','media','hoverContent'].includes(focus))return 'actions';
-   if(['decoration','gradient'].includes(focus))return 'appearance';
+   if(['effects','hoverContent'].includes(focus))return 'effects';
+   if(focus==='clickAction')return 'actions';
+   if(['link','media'].includes(focus))return 'basic';
+   if(focus==='gradient')return 'text';
+   if(focus==='decoration')return 'appearance';
    return 'basic';
  }
  // v1.45: 「動き・効果」と同様に、詳細編集内の各設定群を手動で展開・収納します。
@@ -6088,10 +6108,9 @@ body.msb-top-collapsed .msb-topbar-toggle{
      const b=document.createElement('button');b.type='button';b.id='msb-cat-tab-'+id;b.dataset.msbEditorTab=id;b.setAttribute('role','tab');b.setAttribute('aria-controls','msb-cat-panel-'+id);b.textContent=label;nav.append(b);
      dst=document.createElement('section');dst.className='msb-inspector-content';dst.id='msb-cat-panel-'+id;dst.dataset.msbEditorContent=id;dst.setAttribute('role','tabpanel');dst.setAttribute('aria-labelledby',b.id);panel.append(dst);return dst;
    };
-   const labels={basic:'基本・配置',text:'文字・アイコン',appearance:'外観',actions:'動作',appChoice:'選択メニュー'};
-   for(const [src,to,label] of [['geometry','basic','配置'],['icon','text','アイコン'],['menu','actions','メニュー項目・展開窓'],['answer','actions','展開パネル']]){
+   const labels=Object.fromEntries(EDITOR_CATEGORY_META);
+   for(const [src,to,label] of [['icon','text','アイコン'],['menu','actions','メニュー項目・展開窓'],['answer','actions','展開パネル']]){
      const from=section(src);if(!from)continue;const target=ensure(to,labels[to]);
-     if(src==='geometry'){while(from.firstChild)target.append(from.firstChild);from.remove();tab(src)?.remove();if(activeEditorCategory===src)activeEditorCategory=to;continue;}
      const fold=document.createElement('details');fold.className='msb-settings-fold';fold.id='msb-compact-'+src;fold.open=true;const head=document.createElement('summary');head.textContent=label;const body=document.createElement('div');body.className='msb-settings-fold-body';while(from.firstChild)body.append(from.firstChild);fold.append(head,body);target.append(fold);from.remove();tab(src)?.remove();
      if(activeEditorCategory===src)activeEditorCategory=to;
    }
@@ -6099,19 +6118,41 @@ body.msb-top-collapsed .msb-topbar-toggle{
    const basic=section('basic');
    const fieldNode=id=>panel.querySelector('#field-'+id)?.closest('.field');
    const group=(target,title,id,nodes)=>{const present=nodes.filter(Boolean);if(!present.length)return;const d=document.createElement('details');d.className='msb-settings-fold';d.id=id;d.open=true;const h=document.createElement('summary');h.textContent=title;const body=document.createElement('div');body.className='msb-settings-fold-body';body.append(...present);d.append(h,body);target.append(d);};
+   // Move line orientation/rotation to geometry, and ink-only decoration
+   // to Text. Preserve all their original IDs and event bindings.
+   if(e.type==='line'){
+     group(ensure('geometry',labels.geometry),'線の向き・角度','msb-line-geometry',['lineOrientation','lineAngle'].map(fieldNode));
+     const appearance=ensure('appearance',labels.appearance);
+     group(appearance,'線','msb-line-design',['color','lineWidth','lineStrokeStyle'].map(fieldNode));
+     const lineDesign=appearance.querySelector('#msb-line-design');if(lineDesign)appearance.prepend(lineDesign);
+   }
+   if(['heading','text','button','box'].includes(e.type)){
+     group(ensure('text',labels.text),'文字の影・縁取り','msb-text-ink',['textShadowLevel','textShadowColor','textOutlineWidth','textOutlineColor'].map(fieldNode));
+     const summary=panel.querySelector('.decoration-settings>summary');if(summary)summary.textContent='枠線・影・余白';
+   }
    if(FORM_INPUT_TYPES.has(e.type)||CHOICE_TYPES.has(e.type)){
      const old=panel.querySelector('#formInputAppearanceSettings,#choiceAppearanceSettings');
      const textKeys=['fontFamily','fontSize','color','choiceOptionFontSize','choiceOptionColor','choiceOptionBold','formPlaceholderColor','choiceLetterSpacing','choiceLineHeight'];
      group(ensure('text',labels.text),'項目名・入力文字','msb-form-typography',textKeys.map(fieldNode));
      if(old){old.querySelector(':scope > summary').textContent='入力欄・選択肢の外観';ensure('appearance',labels.appearance).append(old);}
    }
+   if(e.type==='icon'){
+     group(ensure('appearance',labels.appearance),'アイコンの背景','msb-icon-background',['iconBackgroundEnabled','iconBackgroundColor','iconCornerRadius'].map(fieldNode));
+   }
+   if(CHOICE_TYPES.has(e.type)){
+     group(ensure('geometry',labels.geometry),'選択肢の配置','msb-choice-geometry',['choiceLayout','choiceColumns'].map(fieldNode));
+     const reset=panel.querySelector('#resetChoicePositions');const groupBody=panel.querySelector('#msb-choice-geometry .msb-settings-fold-body');if(reset&&groupBody)groupBody.append(reset);
+   }
+   if(['heading','text'].includes(e.type)){
+     const auto=fieldNode('autoTextSize');const sizeGroup=panel.querySelector('#msbPositionSize .msb-group-content');if(auto&&sizeGroup)sizeGroup.append(auto);
+   }
    if(e.type==='image'){
      group(ensure('appearance',labels.appearance),'画像の見た目','msb-image-appearance',['radius','opacity','imageFit'].map(fieldNode));
-     const slides=panel.querySelector('#msbImageSlideEnabled')?.closest('details');if(slides)ensure('actions',labels.actions).prepend(slides);
+     const slides=panel.querySelector('#msbImageSlideEnabled')?.closest('details');if(slides)ensure('effects',labels.effects).append(slides);
    }
    if(e.type==='carousel'){
      group(ensure('text',labels.text),'スライドの文字','msb-carousel-type',['carouselFontFamily','carouselTitleSize','carouselDescriptionSize'].map(fieldNode));
-     group(ensure('actions',labels.actions),'再生・操作','msb-carousel-play',['carouselAutoplay','carouselInterval','carouselLoop','carouselShowArrows','carouselShowDots'].map(fieldNode));
+     group(ensure('effects',labels.effects),'再生・操作','msb-carousel-play',['carouselAutoplay','carouselInterval','carouselLoop','carouselShowArrows','carouselShowDots'].map(fieldNode));
      const sizes=fieldNode('carouselDesktop')?.closest('.twocol');group(ensure('appearance',labels.appearance),'同時表示枚数','msb-carousel-layout',[sizes,fieldNode('carouselMobile')]);
    }
    if(['menu','sidebar'].includes(e.type)){
@@ -6127,7 +6168,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
        const share=panel.querySelector('.msb-menu-share-row');if(share&&basic)basic.prepend(share);
      }
    }
-   for(const id of ['basic','text','appearance','actions','appChoice']){const b=tab(id);if(b){b.textContent=labels[id];nav.append(b);}}
+   for(const id of ['basic','geometry','appearance','text','effects','actions','appChoice']){const b=tab(id);if(b){b.textContent=labels[id];nav.append(b);}}
    if(!tab(activeEditorCategory))activeEditorCategory=nav.querySelector('[data-msb-editor-tab]')?.dataset.msbEditorTab||'basic';
  }
  function bindEditorCategoryControls(panel){
@@ -6325,6 +6366,14 @@ body.msb-top-collapsed .msb-topbar-toggle{
      moveDetailPanelToPopout();
      popup.document.getElementById('msbReturnToMain').addEventListener('click',()=>restoreDetailFromPopout());
      popup.document.getElementById('msbCloseDetached').addEventListener('click',()=>closePartDetails());
+     popup.document.addEventListener('click',ev=>{
+       const trigger=ev.target.closest?.('[data-color-for]');
+       if(!trigger)return;
+       const input=popup.document.getElementById(trigger.dataset.colorFor);
+       if(!input)return;
+       ev.preventDefault();
+       try{input.showPicker()}catch{input.click()}
+     });
      // Closing the external window must always return its live fields to the main document.
      popup.addEventListener('pagehide',()=>{if(detailPopout===popup)restoreDetailFromPopout();});
      popup.document.addEventListener('keydown',ev=>{
@@ -6460,6 +6509,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
      const target=focus==='effects'?$('fxSettings'):focus==='link'?$('field-linkType'):focus==='media'?$('field-videoUrl')||$('field-embedUrl'):focus==='decoration'?panel.querySelector('.decoration-settings'):focus==='gradient'?$('gradientSettings'):focus==='hoverContent'?$('hoverContentSettings'):focus==='clickAction'?$('msbClickSettings'):null;
      if(target){
        if(target.tagName==='DETAILS')target.open=true;
+       for(let parent=target.parentElement;parent&&parent!==panel;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true;
        panel.scrollTop=Math.max(0,target.getBoundingClientRect().top-panel.getBoundingClientRect().top+panel.scrollTop-10);
      }else panel.scrollTop=0;
    });
@@ -6870,13 +6920,26 @@ body.msb-top-collapsed .msb-topbar-toggle{
  function startDrag(ev,id,resizing){
    if(ev.button!==0)return;
    if(ev.target.closest?.('.msb-menu-drawer')){ev.stopPropagation();return;}
-   // Switch directly to another part even while a text-edit mode or floating details panel is active.
-   // The first click deliberately selects rather than drags: completing the previous edit
-   // re-renders the artboard, invalidating this pointer event's original DOM target.
-   if(id!==selectedId&&(editingId||partDetailOpen)){
+   // Modifier clicks must run before the details-window single-selection branch.
+   // Commit any pending field/inline edit before replacing the inspector controls.
+   const commitDetailField=()=>{
+     if(!partDetailOpen)return;
+     const active=$('inspector')?.ownerDocument.activeElement;
+     if(active?.closest?.('#inspector'))active.blur();
+   };
+   if((ev.ctrlKey||ev.metaKey)&&editingId!==id){
      ev.preventDefault();ev.stopPropagation();
-     const active=document.activeElement;
-     if(partDetailOpen&&active?.closest?.('#inspector'))active.blur(); // commit pending change
+     commitDetailField();
+     if(editingId)finishInlineEdit();
+     if(page().elements.some(e=>e.id===id&&e.type!=='sidebar'&&partVisibleOnDevice(e,page(),device)))toggleMultiPart(id);
+     return;
+   }
+   // A previously selected group member remains draggable with Details open.
+   // A new unmodified selection still switches directly without closing Details.
+   const inGroup=groupParts().some(p=>p.id===id);
+   if(id!==selectedId&&(editingId||(partDetailOpen&&!inGroup))){
+     ev.preventDefault();ev.stopPropagation();
+     commitDetailField();
      if(editingId)finishInlineEdit();
      // Keep the floating editor mounted; renderInspector refreshes it for the new selection.
      if(!page().elements.some(e=>e.id===id))return;
@@ -6892,8 +6955,10 @@ body.msb-top-collapsed .msb-topbar-toggle{
    }
    if(editingId===id)return;
    if(detailRichSelection?.id===id&&!partDetailOpen){detailRichSelection=null;textSelection=null;}
-   // Ctrl+click only changes the selection. It never starts a drag.
-   if(ev.ctrlKey||ev.metaKey){ev.preventDefault();ev.stopPropagation();toggleMultiPart(id);return}
+   // A committed pending field may rebuild the canvas. In that case the
+   // selection stays intact and the next pointer action can safely drag it.
+   if(inGroup&&partDetailOpen)commitDetailField();
+   if(!ev.currentTarget.isConnected)return;
    ev.preventDefault();const e=page().elements.find(x=>x.id===id);if(!e)return;
    // Clicking a selected member preserves the group so it can be moved together.
    const existing=groupParts();if(!existing.some(p=>p.id===id))clearMultiSelection();
@@ -7498,7 +7563,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
    // Match the public runtime: the picker is a viewport overlay, not a scaled part.
    document.querySelectorAll('.msb-app-choice-editor').forEach(n=>n.remove());
    const paper=$('paper'),work=$('workarea'),board=$('siteArtboard');if(!paper||!work||!board)return;
-   if(!partDetailOpen||editorWindowKind!=='inspector'||activeEditorCategory!=='appChoice')return;
+   if(!partDetailOpen||editorWindowKind!=='inspector'||activeEditorCategory!=='appChoice'||groupParts().length>1)return;
    const actual=selected();if(!actual||actual.clickAction!=='appFile'||(actual.clickAppOpenMode||(actual.clickAppFolder?'folder':'file'))!=='choice')return;
    const trigger=[...paper.querySelectorAll(':scope > .element')].find(n=>n.dataset.id===actual.id);if(!trigger)return;
    const c=msbAppChoicePublic(draft?.id===actual.id?draft:actual,device);
@@ -7815,99 +7880,292 @@ body.msb-top-collapsed .msb-topbar-toggle{
      for(const [key,set] of Object.entries(setters))handleField(key,set);
    }
 
- // v0.93: shared controls for selected parts, with no cross-device geometry changes.
+ // v3.10: The batch inspector uses the same categories as the single inspector.
+ // Each field has an explicit target set and write function. A mixed selection is
+ // never silently assigned a default, and a device-local edit is one undoable mutation.
  function renderMultiInspector(panel,parts){
-   // v0.96: Full renders must not collapse the size group during batch edits.
-   // The signature prevents another selection or device from inheriting UI state.
    const signature=currentSelectionScope()+'|'+parts.map(e=>e.id).sort().join(',');
    const sameSelection=panel.dataset.msbMultiSignature===signature;
-   const expanded= sameSelection
-     ? Array.from(panel.querySelectorAll(':scope > details.msb-group'),d=>d.open)
-     : null;
-   const previousScroll= sameSelection ? panel.scrollTop : null;
-   const count=parts.length,allText=parts.every(p=>['heading','text','button','box'].includes(p.type));
-   const editableText=parts.filter(p=>['heading','text','button','box'].includes(p.type));
-   const common=(key)=>{const values=parts.map(p=>styleSource(p,device)[key]);return values.every(v=>JSON.stringify(v)===JSON.stringify(values[0]))?values[0]:null};
-   const commonText=(key)=>{const values=editableText.map(p=>styleSource(p,device)[key]);return values.length&&values.every(v=>JSON.stringify(v)===JSON.stringify(values[0]))?values[0]:null};
-   const st=styleSource(parts[0],device),rects=parts.map(p=>rect(p));
-   const bg=common('background'),color=commonText('color');
-   const selectField=(id,label,options)=>`<div class="field"><label for="${id}">${label}</label><select id="${id}"><option value="">変更しない</option>${options.map(([value,text])=>`<option value="${value}">${text}</option>`).join('')}</select></div>`;
-   panel.innerHTML=`<div class="section-head">一括編集 <button id="multiDone" class="small-btn">解除</button></div>
-     <div class="msb-multi-count">${count}件のパーツを選択中</div>
-     <div class="msb-multi-actions"><button class="small-btn" id="multiAlignLeft">左揃え</button><button class="small-btn" id="multiAlignTop">上揃え</button></div>
-     <div class="msb-multi-actions"><button class="small-btn" id="multiAlignCenter">横中央</button><button class="small-btn" id="multiDistribute">縦に等間隔</button></div>
-     <details class="msb-group" open><summary>共通のデザイン</summary><div class="msb-group-content">
-     ${field('背景色',validColor(bg&&bg!=='transparent'?bg:'#ffffff'),'multiBackground','color')}
-     ${field('角丸（px）',num(common('radius'),num(st.radius,0)),'multiRadius','number')}
-     ${field('枠線の太さ（px）',num(common('borderWidth'),0),'multiBorderWidth','number')}
-     ${field('枠線の色',validColor(common('borderColor')||'#cbd5e1'),'multiBorderColor','color')}
-     ${selectField('multiBorderStyle','枠線の種類',[['solid','実線'],['dashed','破線'],['dotted','点線'],['double','二重線']])}
-     ${selectField('multiOpacity','不透明度',[['100','100％'],['75','75％'],['50','50％'],['25','25％']])}
-     </div></details>
-     ${editableText.length?`<details class="msb-group" open><summary>文字（${editableText.length}件）</summary><div class="msb-group-content">
-       ${field('文字色',validColor(color||'#202936'),'multiColor','color')}
-       ${field('文字サイズ（px）',num(commonText('fontSize'),num(styleSource(editableText[0],device).fontSize,18)),'multiFontSize','number')}
-       ${field('行間（倍率・空欄＝標準）',commonText('lineHeight')??'','multiLineHeight','number')}
-       ${selectField('multiBold','太字',[['true','太字'],['false','標準']])}
-       ${selectField('multiTextAlign','文字揃え',[['left','左'],['center','中央'],['right','右']])}
-       </div></details>`:''}
-     <details class="msb-group"><summary>共通のサイズ</summary><div class="msb-group-content">
-       ${field('幅（px）',Math.round(rects[0].w),'multiWidth','number')}
-       ${field('高さ（px）',Math.round(rects[0].h),'multiHeight','number')}
-     </div></details>
-     <button class="small-btn danger fullbtn" id="multiDelete">選択した${count}件をこの端末から削除</button>
-     <p class="msb-multi-help">Ctrl＋クリックで追加・解除。選択中のパーツをドラッグするとまとめて移動します。</p>`;
-   panel.dataset.msbMultiSignature=signature;
-   if(expanded){
-     panel.querySelectorAll(':scope > details.msb-group').forEach((d,i)=>{
-       if(i<expanded.length)d.open=expanded[i];
+   const oldScroll=sameSelection?panel.scrollTop:0;
+   const expanded=new Map(sameSelection?[...panel.querySelectorAll('details[data-msb-batch-group]')].map(d=>[d.dataset.msbBatchGroup,d.open]):[]);
+   const count=parts.length,kind=parts.every(e=>e.type===parts[0].type)?parts[0].type:null;
+   const textParts=parts.filter(e=>['heading','text','button','box'].includes(e.type));
+   const lineParts=parts.filter(e=>e.type==='line');
+   const surfaceParts=parts.filter(e=>['heading','text','button','box'].includes(e.type));
+   const roundedParts=parts.filter(e=>['heading','text','button','box','image'].includes(e.type));
+   const paddedParts=parts.filter(e=>['button','box'].includes(e.type));
+   const paragraphParts=parts.filter(e=>['heading','text'].includes(e.type));
+   const imageParts=parts.filter(e=>e.type==='image');
+   const iconParts=parts.filter(e=>e.type==='icon');
+   const buttonParts=parts.filter(e=>e.type==='button');
+   const shapeParts=parts.filter(e=>e.type==='box');
+   const qaParts=parts.filter(e=>e.type==='button'&&e.qaDedicated);
+   const carouselParts=parts.filter(e=>e.type==='carousel');
+   const formParts=parts.filter(e=>FORM_INPUT_TYPES.has(e.type));
+   const choiceParts=parts.filter(e=>CHOICE_TYPES.has(e.type));
+   const formChoiceParts=parts.filter(e=>FORM_INPUT_TYPES.has(e.type)||CHOICE_TYPES.has(e.type));
+   const groups=new Map(),bindings=[];
+   const boolOptions=[['true','有効'],['false','無効']];
+   const shadowOptions=[['0','なし'],['1','弱'],['2','中'],['3','強']];
+   const gradientDirections=[['horizontal','横'],['vertical','縦'],['diagonal','斜め']];
+   const borderOptions=[['solid','実線'],['dashed','破線'],['dotted','点線'],['double','二重線']];
+   const strokeOptions=[...borderOptions.slice(0,3),['dashdot','一点鎖線'],['dashdotdot','二点鎖線'],borderOptions[3]];
+   const alignOptions=[['left','左'],['center','中央'],['right','右']];
+   const fontChoices=FONT_PRESETS.map(f=>[f.id,f.label]);
+   const groupKey=(cat,name)=>cat+'-'+name;
+   const addGroup=(cat,name,title,targets,html,open=false)=>{
+     if(!html||!targets.length)return;
+     const key=groupKey(cat,name);
+     if(!groups.has(cat))groups.set(cat,new Map());
+     const g=groups.get(cat);
+     if(!g.has(key))g.set(key,{key,title,html:'',open});
+     g.get(key).html+=html;
+   };
+   const fieldFor=(cat,name,title,targets,key,label,config)=>{
+     if(!targets.length)return;
+     const {type='number',read,write,normalize=x=>x,options=[],min,max,step=1,local=true,open=false,emptyValue}=config;
+     const values=targets.map(e=>read(e)),first=values[0],mixed=!values.every(v=>Object.is(v,first));
+     const fieldKey='multi'+name+'_'+key;
+     const id='field-'+fieldKey;
+     const shown=label+(targets.length<count?'（対象 '+targets.length+'件）':'')+(mixed?'（混在）':'')+(!local?'（全端末）':'');
+     let html;
+     if(type==='color'){
+       html=field(shown,validColor(first),fieldKey,'color');
+     }else if(type==='select'){
+       html='<div class="field"><label for="'+id+'">'+htmlEscape(shown)+'</label><select id="'+id+'"><option value=""'+(mixed?' selected':'')+'>'+ (mixed?'混在・変更しない':'変更しない')+'</option>'+options.map(([v,l])=>'<option value="'+attr(v)+'"'+(!mixed&&String(first)===String(v)?' selected':'')+'>'+htmlEscape(l)+'</option>').join('')+'</select></div>';
+     }else{
+       const val=mixed?'':(first??'');
+       html='<div class="field"><label for="'+id+'">'+htmlEscape(shown)+'</label><input type="number" id="'+id+'" value="'+attr(val)+'" placeholder="'+(mixed?'混在・未変更':'')+'" step="'+step+'"'+(min==null?'':' min="'+min+'"')+(max==null?'':' max="'+max+'"')+'></div>';
+     }
+     addGroup(cat,name,title,targets,html,open);
+     bindings.push({id,targets,write,normalize,local,emptyValue,type});
+   };
+   const number=(min,max,step=1)=>({type:'number',min,max,step,normalize:v=>clamp(Number(v),min,max)});
+   const color={type:'color',normalize:validColor};
+   const select=options=>({type:'select',options,normalize:v=>options.some(([key])=>String(key)===String(v))?v:undefined});
+   const bool={type:'select',options:boolOptions,normalize:v=>v==='true'};
+   const style=(cat,name,title,targets,key,label,defaultValue,conf,extra={})=>{
+     fieldFor(cat,name,title,targets,key[0].toUpperCase()+key.slice(1),label,{
+       ...conf,...extra,read:extra.read||((e)=>styleSource(e,device)[key]??defaultValue),
+       write:(e,v)=>{
+         const target=editableDeviceStyle(e,device);
+         if(extra.set)extra.set(e,target,v);else target[key]=v;
+         if(extra.fit)fitTextBox(e,device);
+       }
      });
-     if(previousScroll!==null)panel.scrollTop=previousScroll;
+   };
+   const shared=(cat,name,title,targets,key,label,defaultValue,conf,extra={})=>{
+     fieldFor(cat,name,title,targets,key[0].toUpperCase()+key.slice(1),label,{
+       ...conf,...extra,local:false,read:extra.read||((e)=>e[key]??defaultValue),
+       write:(e,v)=>extra.set?extra.set(e,v):e[key]=v
+     });
+   };
+   // Position and size: alignment remains a single group action, sizes affect each selected part.
+   const alignHtml='<div class="msb-multi-actions"><button class="small-btn" id="multiAlignLeft">左揃え</button><button class="small-btn" id="multiAlignTop">上揃え</button></div><div class="msb-multi-actions"><button class="small-btn" id="multiAlignCenter">横中央</button><button class="small-btn" id="multiDistribute">縦に等間隔</button></div>';
+   addGroup('geometry','align','揃え・間隔',parts,alignHtml,true);
+   const setRect=(e,r)=>{if(device==='desktop')Object.assign(e,r);else{e.layouts=e.layouts||{};e.layouts[device]=r;}};
+   for(const [key,label] of [['w','幅（px）'],['h','高さ（px）']]){
+     fieldFor('geometry','size','位置・サイズ',parts,key==='w'?'Width':'Height',label,{...number(1,100000),open:true,read:e=>Math.round(rect(e)[key]),write:(e,v)=>{
+       const r={...rect(e),[key]:v};if(key==='w')r.w=Math.max(1,Math.min(r.w,editorCanvasWidth()-r.x));
+       if(['heading','text'].includes(e.type))setAutoTextSize(e,false,device);
+       setRect(e,r);
+     }});
    }
-   $('multiDone').onclick=()=>{clearMultiSelection();selectedId=null;closePartDetails();renderCanvas();renderInspector();};
-   const applyStyle=(id,key,normalize,targets=parts)=>{$(id)?.addEventListener('change',ev=>{
-      const v=ev.currentTarget.value;if(v===''&&key!=='lineHeight')return;
-      mutate(()=>{if(device!=='desktop')freezeDeviceLayout(page(),device);for(const e of targets){const t=editableDeviceStyle(e,device);t[key]=normalize(v);if(key==='fontSize')t.sizeMarks=[];}});
-   })};
-   applyStyle('field-multiBackground','background',v=>validColor(v));
-   applyStyle('field-multiRadius','radius',v=>clamp(num(v,0),0,200));
-   applyStyle('field-multiBorderWidth','borderWidth',v=>clamp(num(v,0),0,30));
-   applyStyle('field-multiBorderColor','borderColor',v=>validColor(v));
-   applyStyle('multiBorderStyle','borderStyle',v=>fileBorderStyle(v));
-   applyStyle('multiOpacity','opacity',v=>clamp(num(v,100),0,100));
-   applyStyle('field-multiColor','color',v=>validColor(v),editableText);
-   applyStyle('field-multiFontSize','fontSize',v=>clamp(num(v,18),1,144),editableText);
-   applyStyle('field-multiLineHeight','lineHeight',v=>Number(v)>0?clamp(num(v,1.2),0.6,3):undefined,editableText);
-   applyStyle('multiBold','bold',v=>v==='true',editableText);
-   applyStyle('multiTextAlign','align',v=>['left','center','right'].includes(v)?v:'left',editableText);
-   const applySize=(id,key,min)=>$(id).addEventListener('change',ev=>mutate(()=>{
-     if(device!=='desktop')freezeDeviceLayout(page(),device);
-     for(const e of parts){const r={...rect(e),[key]:Math.max(min,num(ev.currentTarget.value,min))};if(key==='w')r.w=Math.min(r.w,editorCanvasWidth()-r.x);if(device==='desktop')Object.assign(e,r);else{e.layouts=e.layouts||{};e.layouts[device]=r}}
-   }));
-   applySize('field-multiWidth','w',1);applySize('field-multiHeight','h',1);
-   const moveGroup=(kind)=>mutate(()=>{
+   fieldFor('geometry','size','位置・サイズ',paragraphParts,'AutoTextSize','文字量に合わせて枠を自動調整',{...bool,read:e=>isAutoTextSize(e,device),write:(e,v)=>{setAutoTextSize(e,v,device);if(v)fitTextBox(e,device);}});
+   shared('geometry','visibility','表示',parts,'printHide','印刷時に非表示',false,bool);
+   fieldFor('geometry','line','線の向き・角度',lineParts,'LineOrientation','線の向き',{...select([['horizontal','横線'],['vertical','縦線']]),read:e=>styleSource(e,device).lineOrientation||'horizontal',write:(e,v)=>{
+     if((styleSource(e,device).lineOrientation||'horizontal')===v)return;
+     const r=rect(e);editableDeviceStyle(e,device).lineOrientation=v;setRect(e,{...r,w:Math.max(1,r.h),h:Math.max(1,r.w)});
+   }});
+   style('geometry','line','線の向き・角度',lineParts,'lineAngle','回転角度（-180〜180°）',0,number(-180,180));
+
+   // Design: same storage and units as individual fields. Keep separate from the outer border.
+   fieldFor('appearance','line','線',lineParts,'LineColor',lineParts.some(e=>styleSource(e,device).lineGradientMode==='gradient')?'線の色（単色に変更）':'線の色',{...color,open:true,read:e=>styleSource(e,device).color||'#202936',write:(e,v)=>{const t=editableDeviceStyle(e,device);t.color=v;t.lineGradientMode='none';}});
+   style('appearance','line','線',lineParts,'lineWidth','線の太さ（px）',2,number(1,20),{open:true});
+   style('appearance','line','線',lineParts,'lineStrokeStyle','線の種類','solid',select(strokeOptions));
+   style('appearance','lineGradient','線のグラデーション',lineParts,'lineGradientMode','表示方法','none',select([['none','単色'],['gradient','グラデーション']]));
+   style('appearance','lineGradient','線のグラデーション',lineParts,'lineGradientColor1','開始色','#164b87',color,{read:e=>styleSource(e,device).lineGradientColor1||styleSource(e,device).color||'#164b87'});
+   style('appearance','lineGradient','線のグラデーション',lineParts,'lineGradientColor2','終了色','#52cde6',color);
+   style('appearance','lineGradient','線のグラデーション',lineParts,'lineGradientDirection','方向','horizontal',select(gradientDirections));
+   style('appearance','lineGradient','線のグラデーション',lineParts,'lineGradientFade','終端を透明にする',false,bool);
+   style('appearance','surface','背景・角丸',surfaceParts,'background','背景色','#ffffff',color,{open:true,read:e=>styleSource(e,device).background==='transparent'?'#ffffff':styleSource(e,device).background||'#ffffff'});
+   fieldFor('appearance','surface','背景・角丸',surfaceParts,'BackgroundTransparent','背景を透明にする',{...bool,read:e=>styleSource(e,device).background==='transparent',write:(e,v)=>{const t=editableDeviceStyle(e,device);if(v)t.background='transparent';else if(!t.background||t.background==='transparent')t.background='#ffffff';}});
+   style('appearance','surface','背景・角丸',roundedParts,'radius','角丸（px）',0,number(0,200),{open:true});
+   style('appearance','surface','背景・角丸',parts,'opacity','パーツ全体の不透明度（％）',100,number(0,100),{open:true});
+   style('appearance','border','枠線・影・余白',surfaceParts,'borderWidth','枠線の太さ（px）',0,number(0,30));
+   style('appearance','border','枠線・影・余白',surfaceParts,'borderColor','枠線の色','#cbd5e1',color);
+   style('appearance','border','枠線・影・余白',surfaceParts,'borderStyle','枠線の種類','solid',select(borderOptions));
+   style('appearance','border','枠線・影・余白',surfaceParts,'shadow','パーツの影',0,{...select(shadowOptions),normalize:Number});
+   style('appearance','border','枠線・影・余白',paragraphParts,'insetPadding','内側の余白（px）',0,number(0,200),{fit:true});
+   style('appearance','border','枠線・影・余白',paddedParts,'innerPaddingY','内側の余白・上下（px）',0,number(0,200),{read:e=>partInnerPadding(e,device).y});
+   style('appearance','border','枠線・影・余白',paddedParts,'innerPaddingX','内側の余白・左右（px）',0,number(0,200),{read:e=>partInnerPadding(e,device).x});
+   for(const [key,label,def,conf] of [
+     ['partBgGradientMode','背景の表示','none',select([['none','単色'],['gradient','グラデーション']])],
+     ['partBgGradientColor1','開始色','#164b87',color],['partBgGradientColor2','終了色','#51a9e8',color],
+     ['partBgGradientAngle','色の方向（角度 °）',90,number(-360,360)],['partBgGradientFade','終端を透明にする',false,bool]
+   ])style('appearance','backgroundGradient','背景グラデーション',paddedParts,key,label,def,conf);
+   style('appearance','image','画像の見た目',imageParts,'imageFit','画像の表示方法','cover',select([['cover','枠いっぱい（切り抜き）'],['contain','画像全体を表示']]),{open:true});
+   // Typography: edit the whole part; partial range overrides for the changed ink property
+   // are cleared only when that property is deliberately applied to the selected group.
+   style('text','typography','文字',textParts,'fontSize','文字サイズ（px）',18,number(1,144),{open:true,fit:true,set:(e,t,v)=>{t.fontSize=v;t.sizeMarks=[];}});
+   style('text','typography','文字',textParts,'color','文字色','#202936',color,{set:(e,t,v)=>{t.color=v;t.colorMarks=[];}});
+   style('text','typography','文字',textParts,'fontFamily','フォント','system',select(fontChoices),{fit:true,set:(e,t,v)=>{t.fontFamily=validFont(v);t.fontMarks=[];}});
+   style('text','typography','文字',textParts,'fontWeight','文字の太さ（100〜900）',400,number(100,900,100),{read:e=>textWeight(styleSource(e,device)),fit:true,set:(e,t,v)=>{t.fontWeight=textWeight({fontWeight:v});t.bold=t.fontWeight>=600;t.boldMarks=[];}});
+   style('text','typography','文字',textParts,'bold','太字',false,{...bool,options:[['true','太字'],['false','標準']]},{read:e=>textWeight(styleSource(e,device))>=600,fit:true,set:(e,t,v)=>{t.bold=v;t.fontWeight=v?700:400;t.boldMarks=[];}});
+   fieldFor('text','typography','文字',textParts,'Underline','下線',{...bool,read:e=>isRangeUnderlined(styleSource(e,device),0,partText(e,device).length),write:(e,v)=>{const n=partText(e,device).length;editableDeviceStyle(e,device).underlineMarks=v&&n?[{start:0,end:n,underline:true}]:[];}});
+   style('text','typography','文字',textParts,'align','文字揃え','left',select(alignOptions),{read:e=>e.type==='button'?buttonTextAlign(e,device):styleSource(e,device).align||'left',set:(e,t,v)=>{t.align=v;if(e.type==='button')t.buttonAlignExplicit=true;}});
+   style('text','typography','文字',shapeParts,'boxTextVertical','文字の縦位置','middle',select([['top','上'],['middle','中央'],['bottom','下']]));
+   style('text','spacing','字間・行間',textParts,'letterSpacing','文字間隔（px）',0,number(-10,30,.1),{fit:true});
+   style('text','spacing','字間・行間',textParts,'fontWidth','文字幅（％）',100,number(50,150),{fit:true});
+   style('text','spacing','字間・行間',textParts,'lineHeight','行間（倍率・0＝標準）',0,number(0,3,.1),{fit:true,set:(e,t,v)=>{t.lineHeight=v>0?clamp(v,.6,3):undefined;}});
+   for(const [key,label,def,conf] of [
+     ['textShadowLevel','文字の影',0,{...select(shadowOptions),normalize:Number}],['textShadowColor','文字影の色','#000000',color],
+     ['textOutlineWidth','縁取りの太さ（px）',0,number(0,10,.1)],['textOutlineColor','縁取りの色','#1f2937',color]
+   ])style('text','ink','文字の影・縁取り',textParts,key,label,def,conf,{fit:key==='textOutlineWidth'||key==='textShadowLevel'});
+   for(const [key,label,def,conf] of [
+     ['gradientMode','表示方法','none',select([['none','単色'],['static','グラデーション'],['animated','流れるグラデーション']])],
+     ['gradientColor1','最初の色','#1d70d5',color],['gradientColor2','次の色','#bc39b6',color],
+     ['gradientAngle','方向','horizontal',select(gradientDirections)],['gradientDuration','動く速さ（秒）',5,number(2,20)]
+   ])style('text','textGradient','文字のグラデーション',textParts,key,label,def,conf);
+   // Existing form/choice style keys are device-specific.
+   for(const [key,label,def,conf] of [
+     ['fontFamily','フォント','system',select(fontChoices)],['fontSize','項目名の文字サイズ（px）',16,number(1,144)],['color','項目名の文字色','#26364c',color],
+     ['choiceOptionFontSize','入力・選択肢の文字サイズ（0＝項目名と同じ）',0,number(0,72)],['choiceOptionColor','入力・選択肢の文字色','#26364c',color],
+     ['choiceLetterSpacing','文字間隔（px）',0,number(-2,15,.1)],['choiceLineHeight','行間（倍率）',1.55,number(1,3,.1)]
+   ])style('text','formTypography','入力・選択肢の文字',formChoiceParts,key,label,def,conf,{open:true});
+   style('text','formTypography','入力・選択肢の文字',formParts,'formPlaceholderColor','案内文の色','#b8bbc2',color);
+   style('text','formTypography','入力・選択肢の文字',choiceParts,'choiceOptionBold','選択肢の太字',false,bool);
+   for(const [key,label,def,conf] of [
+     ['choiceFieldBg','入力欄・選択欄の背景色','#ffffff',color],['choiceFieldBorderColor','枠線の色','#b7c2d1',color],
+     ['choiceFieldBorderWidth','枠線の太さ（px）',1,number(0,8)],['choiceFieldRadius','角丸（px）',6,number(0,36)],['choiceFieldPadding','内側の余白（px）',14,number(0,36)],['choiceLabelGap','項目名との間隔（px）',8,number(0,50)]
+   ])style('appearance','form','入力欄・選択肢の外観',formChoiceParts,key,label,def,conf,{open:true});
+   for(const [key,label,def,conf] of [
+     ['choiceAccentColor','選択時の色','#276fe1',color],['choiceCheckmarkColor','チェックマークの色','#ffffff',color],
+     ['choiceControlSize','チェック・ラジオのサイズ（px）',17,number(1,40)],['choiceRowGap','行の間隔（px）',0,number(0,60)],['choiceColumnGap','列の間隔（px）',12,number(0,60)]
+   ])style('appearance','choice','選択肢の外観',choiceParts.filter(e=>key==='choiceCheckmarkColor'?e.type==='choiceCheckbox':e.type!=='choiceSelect'),key,label,def,conf);
+   fieldFor('geometry','choice','選択肢の配置',choiceParts.filter(e=>e.type!=='choiceSelect'),'ChoiceLayout','配置',{...select([['vertical','縦'],['horizontal','横'],['grid','グリッド'],['free','自由配置']]),read:e=>choiceLayoutMode(styleSource(e,device)),write:(e,v)=>{if(v==='free'&&choiceLayoutMode(styleSource(e,device))!=='free')setDisplayValue(e,'choicePositions',captureChoicePositions(e,device,page()));editableDeviceStyle(e,device).choiceLayout=v;}});
+   style('geometry','choice','選択肢の配置',choiceParts.filter(e=>e.type!=='choiceSelect'),'choiceColumns','列数',3,number(1,6));
+   style('appearance','choice','選択肢の外観',choiceParts.filter(e=>e.type==='choiceSelect'),'choiceSelectHeight','選択欄の高さ（px）',40,number(1,100));
+
+   // Icon design and animation parameters are shared across devices in the single editor as well.
+   const iconOptions=MSB_ICON_CATALOG.map(([,key,label])=>[key,label]);
+   style('text','icon','アイコン',iconParts,'color','アイコン色','#26364c',color,{open:true});
+   shared('text','icon','アイコン',iconParts,'iconName','アイコンの種類','laptop',select(iconOptions));
+   shared('text','icon','アイコン',iconParts,'iconStroke','線の太さ（0.5〜5）',1.8,number(.5,5,.1));
+   shared('text','icon','アイコン',iconParts,'iconOpacity','透明度（％）',100,number(0,100));
+   shared('appearance','icon','アイコンの背景',iconParts,'iconBackgroundEnabled','背景色を使う',false,bool);
+   shared('appearance','icon','アイコンの背景',iconParts,'iconBackgroundColor','背景色','#eef5ff',color);
+   shared('appearance','icon','アイコンの背景',iconParts,'iconCornerRadius','背景の角丸（px）',0,number(0,100));
+   for(const [key,label,def,conf] of [
+     ['buttonIconEnabled','アイコンを表示',false,bool],['buttonIconName','アイコンの種類','chevron-right',select(iconOptions)],
+     ['buttonIconSide','アイコンの位置','left',select([['left','左'],['right','右']])],['buttonIconSize','アイコンの大きさ（px）',20,number(8,80)],
+     ['buttonIconGap','アイコンと文字の間隔（px）',8,number(0,32)],['buttonIconStroke','アイコンの線幅',1.8,number(.5,5,.1)],['buttonIconColor','アイコン色（文字色とは別）','#ffffff',color]
+   ])shared('text','buttonIcon','ボタン内のアイコン',buttonParts,key,label,def,conf,{set:key==='buttonIconName'?((e,v)=>{e.buttonIconName=v;e.buttonIconEnabled=true;}):undefined});
+   for(const [key,label,def,conf] of [
+     ['family','フォント','auto',select([['auto','従来の自動フォント'],...fontChoices])],['titleSize','タイトル文字サイズ（px）',17,number(1,144)],['descriptionSize','説明文字サイズ（px）',15,number(1,144)]
+   ])fieldFor('text','carousel','スライドの文字',carouselParts,'CarouselFont'+key,label,{...conf,read:e=>carouselFont(e,device)[key]??def,write:(e,v)=>setCarouselFont(e,key,v,device)});
+   for(const [key,label,def,max] of [['carouselDesktop','PCの同時表示枚数',3,5],['carouselTablet','タブレットの同時表示枚数',2,5],['carouselMobile','スマホの同時表示枚数',1,3]])shared('appearance','carousel','同時表示枚数',carouselParts,key,label,def,number(1,max));
+   for(const [key,label,def] of [['carouselAutoplay','自動再生',true],['carouselLoop','繰り返し',true],['carouselShowArrows','左右ボタン',true],['carouselShowDots','ページ表示',true]])shared('effects','carousel','再生・操作',carouselParts,key,label,def,bool);
+   shared('effects','carousel','再生・操作',carouselParts,'carouselInterval','切り替え間隔（秒）',5,number(2,30));
+   shared('effects','imageSlide','画像の自動切り替え',imageParts,'imageSlideEnabled','自動で画像を切り替える',false,bool);
+   shared('effects','imageSlide','画像の自動切り替え',imageParts,'imageSlideSeconds','切り替え間隔（秒）',6,number(1,60));
+   shared('effects','imageSlide','画像の自動切り替え',imageParts,'imageSlideEffect','切り替え効果','fade',select([['fade','フェード'],['slide','横にスライド'],['flip','ページをめくる']]));
+
+   // The dedicated Q&A panel retains its own device-local design.
+   for(const [key,label,def,conf] of [
+     ['clickDropdownBg','背景色','#ffffff',color],['clickDropdownColor','文字色','#263649',color],['clickDropdownFontFamily','フォント','system',select(fontChoices)],
+     ['clickDropdownFontSize','文字サイズ（px）',16,number(1,72)],['clickDropdownLineHeight','行間（倍率）',1.5,number(.6,3,.1)],['clickDropdownLetterSpacing','文字間隔（px）',0,number(-10,30,.1)],
+     ['clickDropdownAlign','文字揃え','left',select(alignOptions)],['clickDropdownRadius','角丸（px）',10,number(0,200)],
+     ['clickDropdownBorderWidth','枠線の太さ（px）',1,number(0,30)],['clickDropdownBorderColor','枠線の色','#cbd9e9',color],
+     ['clickDropdownPaddingX','左右の内側余白（px）',16,number(0,200)],['clickDropdownPaddingY','上下の内側余白（px）',16,number(0,200)],
+     ['clickDropdownArrow','開閉マークを表示',true,bool],['clickDropdownMarkColor','マークの色','#174b87',color],['clickDropdownMarkSize','マークの大きさ（px）',20,number(8,60)],['clickDropdownGap','ボタンとパネルの間隔（px）',6,number(0,100)]
+   ])fieldFor('actions','qa','展開パネル',qaParts,key,label,{...conf,read:e=>qaView(e,device)[key]??def,write:(e,v)=>setQaValue(e,key,v,device)});
+   for(const [key,label,def,conf] of [
+     ['clickDropdownFontWeight','文字の太さ（100〜900）',400,number(100,900,100)],
+     ['clickDropdownShadow','パネルの影',2,{...select(shadowOptions),normalize:Number}],
+     ['clickDropdownMarkRight','右端からの距離（px）',12,number(0,100)],
+     ['clickDropdownMarkStyle','開閉マークの形','chevron',select([['chevron','⌄ ／ ⌃'],['thin','∨ ／ ∧'],['smallTriangle','▾ ／ ▴'],['triangle','▼ ／ ▲'],['plus','＋ ／ －'],['circledPlus','⊕ ／ ⊖'],['arrow','↓ ／ ↑'],['custom','個別の記号を維持']])]
+   ])fieldFor('actions','qa','展開パネル',qaParts,key,label,{...conf,read:e=>qaView(e,device)[key]??def,write:(e,v)=>setQaValue(e,key,v,device)});
+   for(const [key,label,def,conf] of [
+     ['clickDropdownWidth','幅（px・0＝ボタンに合わせる）',0,number(0,4000)],['clickDropdownHeight','最大高さ（px）',360,number(1,4000)],
+     ['clickDropdownFixedHeight','高さを固定する',false,bool],['clickDropdownSide','ボタンに対する配置','left',select(alignOptions)]
+   ])fieldFor('actions','qaPosition','展開パネルのサイズ・位置',qaParts.filter(e=>!qaView(e,device).qaWideAuto),key,label,{...conf,read:e=>qaView(e,device)[key]??def,write:(e,v)=>setQaValue(e,key,v,device)});
+   for(const [key,label,def] of [['fileEnableClick','クリックでファイルを選択',true],['fileEnableDrop','ドラッグ＆ドロップを受け付ける',true],['fileMultiple','複数ファイルを選択できる',false]])shared('actions','file','ファイル受付',parts.filter(e=>e.type==='filePicker'),key,label,def,bool);
+   // Shared animation fields deliberately use the existing global model.
+   for(const cat of Object.keys(FX_SPEC)){
+     const targets=cat==='click'?parts.filter(e=>!['video','pdf','form'].includes(e.type)):parts;
+     const key=FX_KEYS[cat];shared('effects','motion','動き・効果',targets,key,FX_SPEC[cat].label,'none',select(FX_SPEC[cat].choices),{open:true,read:e=>fxType(e,cat),set:(e,v)=>{e[key]=v;if(cat==='hover')e.hoverLift=false;}});
+   }
+   shared('effects','motion','動き・効果',parts,'fxSpeed','速度',1,{...select([['0.6','速い'],['1','標準'],['1.5','ゆっくり']]),normalize:Number});
+   shared('effects','motion','動き・効果',parts,'fxDelay','登場の遅延',0,{...select([['0','すぐ'],['0.3','0.3秒'],['0.7','0.7秒'],['1.2','1.2秒']]),normalize:Number});
+   const hoverParts=parts.filter(e=>['image','heading','text','button','box'].includes(e.type));
+   shared('effects','hover','ホバー時の内容切り替え',hoverParts,'hoverSwapEnabled','カーソルを重ねると切り替える',false,bool);
+   shared('effects','hover','ホバー時の内容切り替え',shapeParts,'hoverAltBg','ホバー時の色','#8ebbef',color);
+   for(const [key,label,def,conf] of [
+     ['hoverBubblePosition','表示位置','bottom',select([['bottom','下'],['top','上'],['left','左'],['right','右']])],
+     ['hoverBubbleBg','背景色','#223249',color],['hoverBubbleColor','文字色','#ffffff',color],
+     ['hoverBubbleDelay','表示までの時間（秒）',0,number(0,3,.1)],['hoverBubbleFontSize','文字サイズ（px）',12,number(1,100)],
+     ['hoverBubbleMaxWidth','最大幅（px）',260,number(40,600)],['hoverBubbleRadius','角丸（px）',7,number(0,100)],
+     ['hoverBubblePadX','左右余白（px）',11,number(0,100)],['hoverBubblePadY','上下余白（px）',8,number(0,100)],['hoverBubbleGap','パーツとの距離（px）',9,number(0,100)]
+   ])shared('effects','tooltip','ホバー案内のデザイン',parts.filter(e=>!!e.hoverText),key,label,def,conf);
+   // Menu visual settings: device-specific, using the same editor proxy and linked-menu sync.
+   const menuParts=parts.filter(e=>e.type==='menu');
+   for(const [cat,key,label,def,conf] of [
+     ['appearance','menuButtonBg','ボタン背景色','#1c3556',color],['appearance','menuButtonRadius','ボタンの角丸（px）',8,number(0,100)],
+     ['text','menuButtonColor','ボタン文字色','#ffffff',color],['text','menuButtonFontFamily','ボタンフォント','system',select(fontChoices)],['text','menuButtonFontSize','ボタン文字サイズ（px）',14,number(1,100)],
+     ['appearance','menuBg','展開窓の背景色','#ffffff',color],['appearance','menuDrawerRadius','展開窓の角丸（px）',12,number(0,100)],
+     ['text','menuTextColor','メニュー項目の文字色','#24364a',color],['text','menuFontFamily','項目フォント','system',select(fontChoices)],['text','menuFontSize','項目文字サイズ（px）',14,number(1,100)]
+   ])fieldFor(cat,'menu','メニューボタン・展開窓',menuParts,key,label,{...conf,read:e=>menuDeviceView(e,device)[key]??def,write:(e,v)=>{menuDeviceEditor(e,device)[key]=v;syncSharedMenuFrom(e);}});
+   // Make the selected type explicit. Controls on mixed groups state their target
+   // count; content, destination and per-item resources are not overwritten implicitly.
+   const content={};
+   for(const [cat,g] of groups){
+     const blocks=[...g.values()];
+     if(cat==='effects'){const order=['effects-motion','effects-tooltip','effects-hover','effects-imageSlide','effects-carousel'];blocks.sort((a,b)=>order.indexOf(a.key)-order.indexOf(b.key));}
+     content[cat]=blocks.map(({key,title,html,open})=>'<details class="msb-group" data-msb-batch-group="'+attr(key)+'"'+((expanded.has(key)?expanded.get(key):open)?' open':'')+'><summary>'+htmlEscape(title)+'</summary><div class="msb-group-content">'+html+'</div></details>').join('');
+   }
+   const selectionSummary='<div class="msb-multi-count">'+count+'件の'+(kind?htmlEscape(partLabel(parts[0])):'パーツ')+'を選択中</div>';
+   content.basic='<p class="msb-multi-help">Ctrl＋クリックで追加・解除。混在した設定は変更した項目のみ反映されます。文章・個別リンク・画像などの内容は個別編集で変更します。</p><button class="small-btn danger fullbtn" id="multiDelete">選択した'+count+'件をこの端末から削除</button>';
+   // Prefer the design tab on entry from a basic-only selection; retain the
+   // current tab on subsequent edits, including group membership changes.
+   if(!panel.dataset.msbMultiSignature&&activeEditorCategory==='basic')activeEditorCategory='appearance';
+   panel.innerHTML='<div class="section-head">一括編集 <button id="multiDone" class="small-btn">解除</button></div>'+selectionSummary+editorCategorySections(content);
+   panel.dataset.msbMultiSignature=signature;
+   bindEditorCategoryControls(panel);
+   if(sameSelection)panel.scrollTop=oldScroll;
+   $('multiDone').onclick=()=>{clearMultiSelection();selectedId=null;renderCanvas();renderInspector();};
+   for(const item of bindings){
+     $(item.id)?.addEventListener('change',ev=>{
+       const raw=ev.currentTarget.value;
+       if(raw===''||(item.type==='number'&&!Number.isFinite(Number(raw))))return;
+       const value=item.normalize(raw);if(value===undefined)return;
+       mutate(()=>{
+         if(item.local&&device!=='desktop')freezeDeviceLayout(page(),device);
+         for(const e of item.targets)item.write(e,value);
+       });
+     });
+   }
+   const moveGroup=kind=>mutate(()=>{
      if(device!=='desktop')freezeDeviceLayout(page(),device);
      const positions=parts.map(e=>[e,{...rect(e)}]);
      const x0=Math.min(...positions.map(([,r])=>r.x)),y0=Math.min(...positions.map(([,r])=>r.y));
-     const groupRight=Math.max(...positions.map(([,r])=>r.x+r.w));
-     const groupCenter=(x0+groupRight)/2;
+     const groupRight=Math.max(...positions.map(([,r])=>r.x+r.w)),groupCenter=(x0+groupRight)/2;
      const sorted=[...positions].sort((a,b)=>a[1].y-b[1].y);
-     const totalHeight=sorted.reduce((sum,[,r])=>sum+r.h,0);
-     const bottom=Math.max(...positions.map(([,r])=>r.y+r.h));
+     const totalHeight=sorted.reduce((sum,[,r])=>sum+r.h,0),bottom=Math.max(...positions.map(([,r])=>r.y+r.h));
      const gap=Math.max(0,(bottom-y0-totalHeight)/(sorted.length-1));
-     let nextY=y0;
-     const targetYs=new Map();if(kind==='distribute')for(const [e,r] of sorted){targetYs.set(e.id,nextY);nextY+=r.h+gap}
+     let nextY=y0;const targetYs=new Map();
+     if(kind==='distribute')for(const [e,r] of sorted){targetYs.set(e.id,nextY);nextY+=r.h+gap;}
      for(const [e,r] of positions){
        if(kind==='left')r.x=x0;
        else if(kind==='top')r.y=y0;
        else if(kind==='center')r.x=clamp(Math.round(groupCenter-r.w/2),0,Math.max(0,editorCanvasWidth()-r.w));
        else if(kind==='distribute')r.y=Math.round(targetYs.get(e.id));
-       if(device==='desktop')Object.assign(e,r);else{e.layouts=e.layouts||{};e.layouts[device]=r}
+       setRect(e,r);
      }
    });
    $('multiAlignLeft').onclick=()=>moveGroup('left');$('multiAlignTop').onclick=()=>moveGroup('top');
    $('multiAlignCenter').onclick=()=>moveGroup('center');$('multiDistribute').onclick=()=>moveGroup('distribute');
-   $('multiDelete').onclick=()=>deletePartsHere(parts.map(p=>p.id));
+   $('multiDelete').onclick=()=>deletePartsHere(parts.map(e=>e.id));
  }
 
  // v1.10: retain the user's disclosure choices through inspector re-renders.
@@ -8402,7 +8660,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
    ${field('ボタンの背景色',e.menuButtonBg||'#1c3556','menuButtonBg','color')}`}
    ${isEdgeMenu?'<p class="note">取っ手・ボタンは表示しません。公開ページの左右端にカーソルを移すと展開し、サイドバーから離れると閉じます。編集画面ではパーツにカーソルを重ねて確認できます。</p>':''}
    <p class="note">リンク指定例：ホーム | index.html ／ お問い合わせ | #contact</p>`:'';
-   const imageSection=e.type==='image'?`<button class="small-btn fullbtn" id="chooseImg">画像を選択・変更</button>${field('画像の説明（alt）',e.text||'','alt')}${field('角丸（px）',num(st.radius,0),'radius','number')}${field('透明度（％）',num(st.opacity,100),'opacity','number')}<div class="field"><label for="field-imageFit">画像の表示方法</label><select id="field-imageFit"><option value="cover"${st.imageFit!=='contain'?' selected':''}>枠いっぱい（切り抜き）</option><option value="contain"${st.imageFit==='contain'?' selected':''}>画像全体を表示</option></select></div><details class="style-feature" id="msbImageSlideshowSettings" ${e.imageSlideEnabled?'open':''}>
+   const imageSection=e.type==='image'?`<button class="small-btn fullbtn" id="chooseImg">画像を選択・変更</button>${field('画像の説明（alt）',e.text||'','alt')}${field('角丸（px）',num(st.radius,0),'radius','number')}${field('パーツ全体の不透明度（％）',num(st.opacity,100),'opacity','number')}<div class="field"><label for="field-imageFit">画像の表示方法</label><select id="field-imageFit"><option value="cover"${st.imageFit!=='contain'?' selected':''}>枠いっぱい（切り抜き）</option><option value="contain"${st.imageFit==='contain'?' selected':''}>画像全体を表示</option></select></div><details class="style-feature" id="msbImageSlideshowSettings" ${e.imageSlideEnabled?'open':''}>
   <summary>画像の自動切り替え</summary><div class="style-fields">
     <div class="field"><label><input id="msbImageSlideEnabled" type="checkbox" ${e.imageSlideEnabled?'checked':''} style="width:auto"> 自動で画像を切り替える</label></div>
     <div class="field"><label>切り替え間隔（秒）</label><input id="msbImageSlideSeconds" type="number" min="1" max="60" value="${clamp(num(e.imageSlideSeconds,6),1,60)}"></div>
@@ -8500,9 +8758,9 @@ body.msb-top-collapsed .msb-topbar-toggle{
    const textFormatValues=formatAtSelection(st,selectedTextRange);
    const fontSection=['heading','text','button','box'].includes(e.type)?`<div class="field"><label for="field-fontFamily">フォント</label><select id="field-fontFamily">${fontOptions(textFormatValues.font)}</select></div>`+field('サイズ（px）',textFormatValues.size,'fontSize','number')+`<div class="section-head">文字の形（文章全体）</div>`+field('文字の太さ（100：極細～900：極太）',textWeight(st),'fontWeight','number')+field('文字間隔（px・マイナスで詰める）',textTracking(st),'letterSpacing','number')+field('文字幅（%・100が標準）',textWidth(st),'fontWidth','number')+`<p class="note">この3項目はパーツ全体に適用されます。文字幅は枠やボタンの形を変えず、文字だけを伸縮します。フォントによって細字・太字の見え方は異なります。</p>`+field('行間（倍率・空欄＝標準）',st.lineHeight??'','lineHeight','number')+breakGapEditor(e,st):'';
    const colorSection=['heading','text','button','box','line','icon'].includes(e.type)?field(e.type==='line'?'線の色':e.type==='icon'?'アイコン色':'文字色',textFormatValues.color,'color','color'):'';
-   const bgSection=['box','heading','text','button'].includes(e.type)?field('背景色',st.background==='transparent'?'#ffffff':(st.background||'#ffffff'),'bg','color'):'';
+   const bgSection=['box','heading','text','button'].includes(e.type)?field('背景色',st.background==='transparent'?'#ffffff':(st.background||'#ffffff'),'bg','color')+field('背景色を透明にする',st.background==='transparent','backgroundTransparent','checkbox'):'';
    const alignSection=['heading','text','button','box'].includes(e.type)?field('文字揃え',e.type==='button'?buttonTextAlign(e,device,p):(st.align||(e.type==='box'?'center':'left')),'align','select',['left','center','right'])+(e.type==='box'?field('文字の縦位置',st.boxTextVertical||'middle','boxTextVertical','select',['top','middle','bottom']):''):'';
-   const radiusSection=['box','button'].includes(e.type)?field('角丸（px）',st.radius||0,'radius','number'):'';
+   const radiusSection=['heading','text','box','button'].includes(e.type)?field('角丸（px）',st.radius||0,'radius','number'):'';
    const boldSection=['heading','text','button','box'].includes(e.type)?`<div class="msb-text-quick-actions" role="group" aria-label="太字と下線"><button id="msbDetailBold" type="button" aria-label="太字" aria-pressed="${textFormatValues.bold}"><b>B</b></button><button id="msbDetailUnderline" type="button" aria-label="下線" aria-pressed="${textFormatValues.underline}"><u>U</u></button></div>`:'';
    const decorativeSection=['box','text','heading','button'].includes(e.type)?`<details class="decoration-settings"${num(st.shadow,0)||num(st.textShadowLevel,0)||num(st.textOutlineWidth,0)||num(st.borderWidth,0)||num(st.insetPadding,0)?' open':''}><summary>装飾（影・縁取り・枠線・余白）</summary><div class="decoration-fields"><div class="field"><label for="field-shadow">パーツの影</label><select id="field-shadow"><option value="0"${num(st.shadow,0)===0?' selected':''}>なし</option><option value="1"${num(st.shadow,0)===1?' selected':''}>弱</option><option value="2"${num(st.shadow,0)===2?' selected':''}>中</option><option value="3"${num(st.shadow,0)===3?' selected':''}>強</option></select></div><div class="field"><label for="field-textShadowLevel">文字の影</label><select id="field-textShadowLevel"><option value="0"${num(st.textShadowLevel,0)===0?' selected':''}>なし</option><option value="1"${num(st.textShadowLevel,0)===1?' selected':''}>弱</option><option value="2"${num(st.textShadowLevel,0)===2?' selected':''}>中</option><option value="3"${num(st.textShadowLevel,0)===3?' selected':''}>強</option></select></div>${field('文字影の色',st.textShadowColor||'#000000','textShadowColor','color')}${field('縁取りの太さ（px）',num(st.textOutlineWidth,0),'textOutlineWidth','number')}${field('縁取りの色',st.textOutlineColor||'#1f2937','textOutlineColor','color')}${field('枠線の太さ（px）',num(st.borderWidth,0),'borderWidth','number')}${field('枠線の色',st.borderColor||'#cbd5e1','borderColor','color')}${fileBorderStyleField('枠線の種類',fileBorderStyle(st.borderStyle),'borderStyle')}${['text','heading'].includes(e.type)?field('内側の余白（px）',num(st.insetPadding,0),'insetPadding','number'):''}${['button','box'].includes(e.type)?field('内側の余白・上下（px）',partInnerPadding(e,device,p).y,'innerPaddingY','number')+field('内側の余白・左右（px）',partInnerPadding(e,device,p).x,'innerPaddingX','number'):''}</div><p class="note">画像や濃淡のある背景に文字を置くときは、文字影または縁取りを使うと読みやすくなります。</p></details>`:'';
    const gradientSection=['text','heading','button','box'].includes(e.type)?`<details class="style-feature" id="gradientSettings"${gradientMode(st)!=='none'||partDetailOpen&&partDetailFocus==='gradient'?' open':''}><summary>文字のグラデーション</summary><div class="style-fields"><div class="field"><label for="field-gradientMode">表示方法</label><select id="field-gradientMode"><option value="none"${gradientMode(st)==='none'?' selected':''}>単色</option><option value="static"${gradientMode(st)==='static'?' selected':''}>グラデーション</option><option value="animated"${gradientMode(st)==='animated'?' selected':''}>流れるグラデーション</option></select></div>${field('最初の色',st.gradientColor1||'#1d70d5','gradientColor1','color')}${field('次の色',st.gradientColor2||'#bc39b6','gradientColor2','color')}<div class="field"><label for="field-gradientAngle">方向</label><select id="field-gradientAngle"><option value="horizontal"${(st.gradientAngle||'horizontal')==='horizontal'?' selected':''}>横</option><option value="vertical"${st.gradientAngle==='vertical'?' selected':''}>縦</option><option value="diagonal"${st.gradientAngle==='diagonal'?' selected':''}>斜め</option></select></div>${field('動く速さ（秒）',gradientSeconds(st),'gradientDuration','number')}</div></details>`:'';
@@ -8559,14 +8817,15 @@ body.msb-top-collapsed .msb-topbar-toggle{
    const positionSizeWasOpen=disclosureSnapshot?.expanded.get('id:msbPositionSize')??false;
    if(lastEditorPartId!==e.id){lastEditorPartId=e.id;if(!partDetailOpen)activeEditorCategory='basic';partDetailTextScope='whole'}
    const categories=editorCategorySections({
-     basic:msbPartKindInspector(e)+choiceSection+formInputSection+filePartSection+filePieceSection+imageSection+videoSection+embedSection+htmlEmbedSection+carouselSection,
+     basic:msbPartKindInspector(e)+textSection+choiceSection+formInputSection+filePartSection+filePieceSection+imageSection+videoSection+embedSection+htmlEmbedSection+carouselSection+(['video','pdf','form','menu','html','carousel','filePicker'].includes(e.type)||!!e.qaDedicated||CHOICE_TYPES.has(e.type)||FORM_INPUT_TYPES.has(e.type)?'':linkFields(e)),
      answer:qaAnswerSection,
      appChoice:msbAppChoiceInspector(e),
-     text:(e.type==='menu'?'<div data-msb-menu-slot="text"></div>':'')+((FORM_INPUT_TYPES.has(e.type)||CHOICE_TYPES.has(e.type)||['sidebar','carousel'].includes(e.type))?'<div hidden></div>':'')+(!e.qaDedicated?textSection:'')+(['icon','button'].includes(e.type)?msbIconInspector(e):'')+(['heading','text','button','box'].includes(e.type)?`<div id="msbTextFormatScope" class="msb-text-format-scope"><div class="msb-text-scope-buttons"><button type="button" data-msb-text-scope="selection" aria-pressed="${partDetailTextScope==='selection'}">選択部分</button><button type="button" data-msb-text-scope="whole" aria-pressed="${partDetailTextScope==='whole'}">文章全体</button></div><p id="msbTextScopeStatus"></p></div>`:'')+(e.qaDedicated?textSection:'')+boldSection+fontSection+(['heading','text','button','box'].includes(e.type)?colorSection:'')+alignSection,
-     appearance:(e.type==='menu'?'<div data-msb-menu-slot="look"></div>':'')+((FORM_INPUT_TYPES.has(e.type)||CHOICE_TYPES.has(e.type)||['image','sidebar','carousel'].includes(e.type))?'<div hidden></div>':'')+(['line','icon'].includes(e.type)?colorSection:'')+bgSection+radiusSection+decorativeSection+partBackgroundGradientSection+gradientSection+(e.type==='line'?`<div class="field"><label for="field-lineOrientation">線の向き</label><select id="field-lineOrientation"><option value="horizontal"${st.lineOrientation!=='vertical'?' selected':''}>横線</option><option value="vertical"${st.lineOrientation==='vertical'?' selected':''}>縦線</option></select></div>`:'')+(e.type==='line'?`<div class="field"><label for="field-lineStrokeStyle">線の種類</label><select id="field-lineStrokeStyle">${[['solid','実線'],['dashed','破線'],['dotted','点線'],['dashdot','一点鎖線'],['dashdotdot','二点鎖線'],['double','二重線']].map(([key,label])=>`<option value="${key}"${(st.lineStrokeStyle||'solid')===key?' selected':''}>${label}</option>`).join('')}</select></div>`:'')+(e.type==='line'?field('回転角度（-180〜180°）',num(st.lineAngle,0),'lineAngle','number'):'')+lineGradientSection+(e.type==='line'?field('線の太さ（px）',num(st.lineWidth,2),'lineWidth','number'):''),
+     text:(e.type==='menu'?'<div data-msb-menu-slot="text"></div>':'')+((FORM_INPUT_TYPES.has(e.type)||CHOICE_TYPES.has(e.type)||['sidebar','carousel'].includes(e.type))?'<div hidden></div>':'')+(['icon','button'].includes(e.type)?msbIconInspector(e):'')+(['heading','text','button','box'].includes(e.type)?`<div id="msbTextFormatScope" class="msb-text-format-scope"><div class="msb-text-scope-buttons"><button type="button" data-msb-text-scope="selection" aria-pressed="${partDetailTextScope==='selection'}">選択部分</button><button type="button" data-msb-text-scope="whole" aria-pressed="${partDetailTextScope==='whole'}">文章全体</button></div><p id="msbTextScopeStatus"></p></div>`:'')+boldSection+fontSection+(['heading','text','button','box','icon'].includes(e.type)?colorSection:'')+alignSection+gradientSection,
+     appearance:(e.type==='menu'?'<div data-msb-menu-slot="look"></div>':'')+((FORM_INPUT_TYPES.has(e.type)||CHOICE_TYPES.has(e.type)||['image','sidebar','carousel'].includes(e.type))?'<div hidden></div>':'')+(e.type==='line'?colorSection:'')+bgSection+radiusSection+(e.type!=='image'?field('パーツ全体の不透明度（％）',num(st.opacity,100),'opacity','number'):'')+decorativeSection+partBackgroundGradientSection+(e.type==='line'?`<div class="field"><label for="field-lineOrientation">線の向き</label><select id="field-lineOrientation"><option value="horizontal"${st.lineOrientation!=='vertical'?' selected':''}>横線</option><option value="vertical"${st.lineOrientation==='vertical'?' selected':''}>縦線</option></select></div>`:'')+(e.type==='line'?`<div class="field"><label for="field-lineStrokeStyle">線の種類</label><select id="field-lineStrokeStyle">${[['solid','実線'],['dashed','破線'],['dotted','点線'],['dashdot','一点鎖線'],['dashdotdot','二点鎖線'],['double','二重線']].map(([key,label])=>`<option value="${key}"${(st.lineStrokeStyle||'solid')===key?' selected':''}>${label}</option>`).join('')}</select></div>`:'')+(e.type==='line'?field('回転角度（-180〜180°）',num(st.lineAngle,0),'lineAngle','number'):'')+lineGradientSection+(e.type==='line'?field('線の太さ（px）',num(st.lineWidth,2),'lineWidth','number'):''),
      icon:e.type==='menu'?'<div data-msb-menu-slot="icon"></div>':'',
      menu:e.type==='menu'?'<div data-msb-menu-slot="items"></div>':'',
-     actions:hoverSection+menuSection+fileButtonSection+(['video','pdf','form','menu','html','carousel','filePicker'].includes(e.type)||!!e.qaDedicated||CHOICE_TYPES.has(e.type)||FORM_INPUT_TYPES.has(e.type)?'':linkFields(e))+(e.qaDedicated?'':clickActionFields(e,p))+fxPanelHTML(e),
+     effects:fxPanelHTML(e)+hoverSection,
+     actions:menuSection+fileButtonSection+(e.qaDedicated?'':clickActionFields(e,p)),
      geometry:`<details id="msbPositionSize" class="style-feature msb-group" open><summary>位置・サイズ（${deviceLabel}）</summary><div class="msb-group-content"><div class="twocol">${rectInput}</div>${field('印刷時に非表示',e.printHide,'printHide','checkbox')}</div></details>${hideThisDevice?'<button class="small-btn fullbtn" id="hideOnThisDevice" type="button">この端末では非表示</button>':''}<div class="twocol"><button class="small-btn" id="duplicate">複製</button><button class="small-btn danger" id="deleteElement">削除（この端末）</button></div>`
    });
    panel.innerHTML=`<div class="section-head">${htmlEscape(e.qaDedicated&&e.type==='button'?'開閉ボタン':names[e.type]||'パーツ')} <button id="closeProps" class="small-btn">閉じる</button></div>${ownerLink}${appAreaLink}${categories}`;
@@ -9008,6 +9267,7 @@ body.msb-top-collapsed .msb-topbar-toggle{
        if(['text','heading'].includes(e.type)&&['fontSize','lineHeight','fontFamily','fontWeight','letterSpacing','fontWidth','bold','textOutlineWidth','textShadowLevel'].includes(k))fitTextBox(e,device);
      } else e[k]=v;
    });
+   handleField('backgroundTransparent',v=>{if(device!=='desktop')freezeDeviceLayout(p,device);const t=editableDeviceStyle(e,device);if(v)t.background='transparent';else if(!t.background||t.background==='transparent')t.background='#ffffff';});
    if(e.type==='box')handleField('boxTextVertical',v=>{editableDeviceStyle(e,device).boxTextVertical=['top','middle','bottom'].includes(v)?v:'middle'});
    if($('field-underline'))$('field-underline').addEventListener('change',ev=>{
      const range=partDetailTextScope==='selection'?activeRichSelection(e.id):null;
@@ -11135,7 +11395,7 @@ if(new URLSearchParams(location.search).get('msb_diag')==='1'){
    const motionBleedCSS=stretchOnExport?`@media screen{html:not([data-msb-active="tablet"]):not([data-msb-active="tabletLandscape"]) main>.msb-bgfx,html:not([data-msb-active="tablet"]):not([data-msb-active="tabletLandscape"]) main>.msb-bgfx-drift,html:not([data-msb-active="tablet"]):not([data-msb-active="tabletLandscape"]) main>.bg-band>.msb-bgfx,html:not([data-msb-active="tablet"]):not([data-msb-active="tabletLandscape"]) main>.bg-band>.msb-bgfx-drift,html[data-msb-zoom-reflow="true"] main>.msb-bgfx,html[data-msb-zoom-reflow="true"] main>.msb-bgfx-drift,html[data-msb-zoom-reflow="true"] main>.bg-band>.msb-bgfx,html[data-msb-zoom-reflow="true"] main>.bg-band>.msb-bgfx-drift{display:none!important}}`:'';
    const H=codePage?hybridHeight(p,'desktop'):pageHeight('desktop',p),T=codePage?hybridHeight(p,'tablet'):pageHeight('tablet',p),L=codePage?hybridHeight(p,'tabletLandscape'):pageHeight('tabletLandscape',p),M=codePage?hybridHeight(p,'mobile'):pageHeight('mobile',p);
    const googleFonts=getGoogleFontUrl([{...p,elements:[...p.elements,...REGION_KEYS.flatMap(key=>regionPartList(p,key))]}]);
-   return `<!doctype html>\n<html lang="ja">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n${MSB_PUBLIC_PROFILE_BOOT}\n<meta name="generator" content="morhirc Site Builder v3.08">\n<title>${h(seoPageTitle(p))}</title>\n${seoPageDescription(p)?`<meta name="description" content="${attr(seoPageDescription(p))}">\n`:''}${seoCanonical(p)?`<link rel="canonical" href="${attr(seoCanonical(p))}">\n`:''}${faviconLink()}\n${googleFonts?`<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link rel="stylesheet" href="${attr(googleFonts)}">\n`:''}<style>\n*{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}#page-top,.item[id^="anchor-part-"],.bg-band[id^="anchor-section-"]{scroll-margin-top:${showHeader&&headerPosition(hd)!=='normal'?clamp(num(hd.height,62),1,160)+12:12}px}body{margin:0;background:#e9eef4;font-family:${unifiedTextFont()?'"Noto Sans JP",Meiryo,sans-serif':'-apple-system,BlinkMacSystemFont,"Segoe UI",Meiryo,sans-serif'};color:#202936}main{width:100%;max-width:1000px;min-height:${H}px;position:relative;background-color:${attr(p.background||'#ffffff')};${bgCSS}margin:0 auto;overflow:hidden}.bg-band{position:absolute;left:0;width:100%;z-index:0;pointer-events:none}${bandStyles}.item{position:absolute;z-index:2;overflow:visible;overflow-wrap:anywhere}.item-body{display:block;width:100%;height:100%;overflow:hidden;text-decoration:none;color:inherit;transition:transform .18s ease,box-shadow .18s ease}.item-line .item-body{overflow:visible}
+   return `<!doctype html>\n<html lang="ja">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n${MSB_PUBLIC_PROFILE_BOOT}\n<meta name="generator" content="morhirc Site Builder v3.10">\n<title>${h(seoPageTitle(p))}</title>\n${seoPageDescription(p)?`<meta name="description" content="${attr(seoPageDescription(p))}">\n`:''}${seoCanonical(p)?`<link rel="canonical" href="${attr(seoCanonical(p))}">\n`:''}${faviconLink()}\n${googleFonts?`<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link rel="stylesheet" href="${attr(googleFonts)}">\n`:''}<style>\n*{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}#page-top,.item[id^="anchor-part-"],.bg-band[id^="anchor-section-"]{scroll-margin-top:${showHeader&&headerPosition(hd)!=='normal'?clamp(num(hd.height,62),1,160)+12:12}px}body{margin:0;background:#e9eef4;font-family:${unifiedTextFont()?'"Noto Sans JP",Meiryo,sans-serif':'-apple-system,BlinkMacSystemFont,"Segoe UI",Meiryo,sans-serif'};color:#202936}main{width:100%;max-width:1000px;min-height:${H}px;position:relative;background-color:${attr(p.background||'#ffffff')};${bgCSS}margin:0 auto;overflow:hidden}.bg-band{position:absolute;left:0;width:100%;z-index:0;pointer-events:none}${bandStyles}.item{position:absolute;z-index:2;overflow:visible;overflow-wrap:anywhere}.item-body{display:block;width:100%;height:100%;overflow:hidden;text-decoration:none;color:inherit;transition:transform .18s ease,box-shadow .18s ease}.item-line .item-body{overflow:visible}
 /* v2.17: Painted surfaces own their corner clipping. The outer item-body must
    not clip the box-shadow that extends beyond the rounded surface. */
 .item.msb-painted-surface>.fx-motion-enter>.fx-motion-loop>.item-body{overflow:visible}
