@@ -10441,16 +10441,16 @@
           "autoTextSizeByDevice": {},
           "layouts": {
             "mobile": {
-              "x": 40,
+              "x": 30,
               "y": 3945,
-              "w": 305,
-              "h": 60
+              "w": 325,
+              "h": 55
             },
             "tablet": {
-              "x": 130,
+              "x": 115,
               "y": 5835,
-              "w": 450,
-              "h": 89
+              "w": 490,
+              "h": 85
             },
             "tabletLandscape": {
               "x": 545,
@@ -12095,9 +12095,14 @@
           "layoutRegion": "main",
           "hiddenDevices": [
             "tablet",
-            "mobile"
+            "mobile",
+            "desktop",
+            "tabletLandscape"
           ],
-          "explicitHiddenDevices": []
+          "explicitHiddenDevices": [
+            "desktop",
+            "tabletLandscape"
+          ]
         },
         {
           "id": "eqy782urg",
