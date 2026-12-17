@@ -5,7 +5,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>morhirc Site Builder v3.16 - Brave・Firefox公開ページ拡縮対応</title>
+<title>morhirc Site Builder v3.19 - Gecko高倍率レイアウト調整</title>
 <!-- 2026-11-27: fixes landscape text overlap after automatic text height adjustment -->
 <style>
   :root {font-family: -apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Kaku Gothic ProN",Meiryo,sans-serif; color:#202936; background:#eef1f5; font-size:14px}
@@ -10385,6 +10385,14 @@ body.site-nav-menu-open{overflow:hidden}
  .site-menu-item.has-children:hover .site-submenu,.site-menu-item.has-children:focus-within .site-submenu{display:none}
  .site-menu-item.has-children.is-open .site-submenu{display:block}
 }
+/* v3.19: keep the compact header from doubling over the authored hero. */
+html[data-msb-gecko-high-zoom="true"][data-msb-header="compact"] .site-nav-header{height:calc(${height}px * var(--msb-gecko-header-factor,1))}
+html[data-msb-gecko-high-zoom="true"][data-msb-header="compact"] .site-nav-header.msb-header-shrink.msb-header-shrunk{height:calc(${Math.max(1,Math.round(height*.68))}px * var(--msb-gecko-header-factor,1))}
+html[data-msb-gecko-high-zoom="true"][data-msb-header="compact"] .site-nav-brand{font-size:calc(${Math.min(brandSize,26)}px * var(--msb-gecko-header-factor,1));gap:calc(9px * var(--msb-gecko-header-factor,1));min-width:0}
+html[data-msb-gecko-high-zoom="true"][data-msb-header="compact"] .site-nav-toggle{width:calc(40px * var(--msb-gecko-header-factor,1));height:calc(40px * var(--msb-gecko-header-factor,1));font-size:calc(25px * var(--msb-gecko-header-factor,1))}
+html[data-msb-gecko-high-zoom="true"][data-msb-header="compact"] .site-search-toggle{width:calc(38px * var(--msb-gecko-header-factor,1));height:calc(38px * var(--msb-gecko-header-factor,1))}
+html[data-msb-gecko-high-zoom="true"][data-msb-header="compact"] .site-search-toggle svg{width:calc(21px * var(--msb-gecko-header-factor,1));height:calc(21px * var(--msb-gecko-header-factor,1))}
+html[data-msb-gecko-high-zoom="true"][data-msb-header="compact"] .site-nav-inner{padding-inline:calc(12px * var(--msb-gecko-header-factor,1));gap:calc(8px * var(--msb-gecko-header-factor,1))}
 @media(prefers-reduced-motion:reduce){.site-nav-links{transition:none!important}}
 @media print{.site-nav-header{display:none!important}}
 `;
@@ -10639,7 +10647,7 @@ function metrics(){
   const texts=all.flatMap(item=>[...item.querySelectorAll('.txt,.shape-caption')].filter(e=>css(e).display!=='none').map(e=>({item,e})));
   const interesting=texts.filter(({e})=>e.textContent.includes('仲介手数料')||e.textContent.includes('フリーソフトを制作'));
   const selected=[...interesting,...texts].filter((v,i,a)=>a.findIndex(w=>w.e===v.e)===i).slice(0,8);
-  return {time:new Date().toISOString(),userAgent:navigator.userAgent,viewport:{innerWidth:innerWidth,clientWidth:de.clientWidth,innerHeight:innerHeight,visualWidth:vv?.width??null,visualScale:vv?.scale??null,dpr:devicePixelRatio,orientation:screen.orientation?.type||null},layout:{mainWidth:main?.offsetWidth,mainHeight:main?.offsetHeight,inlineZoom:main?.style.zoom,computedZoom:css(main)?.zoom,scaledRect:rect(main),textAdjust:css(de)?.webkitTextSizeAdjust,fontLoading:document.fonts?.status??null,webFontReady:document.fonts?.check('21px "Noto Sans JP"')??null},examples:selected.map(({item,e})=>{const c=css(e);let fragments=null;try{const rng=document.createRange();rng.selectNodeContents(e);fragments=rng.getClientRects().length}catch(err){}return {id:item.id,box:rect(item),textBox:rect(e),cssWidth:c?.width,fontSize:c?.fontSize,fontFamily:c?.fontFamily,lineHeight:c?.lineHeight,letterSpacing:c?.letterSpacing,textAdjust:c?.webkitTextSizeAdjust,lineFragments:fragments,characters:e.textContent.length}})};
+  return {time:new Date().toISOString(),userAgent:navigator.userAgent,viewport:{innerWidth:innerWidth,clientWidth:de.clientWidth,innerHeight:innerHeight,visualWidth:vv?.width??null,visualScale:vv?.scale??null,dpr:devicePixelRatio,orientation:screen.orientation?.type||null},layout:{activeProfile:de.dataset.msbActive,browserZoom:window.__msbBrowserZoom?.(),zoomReference:window.__msbZoomReference?.(),mainWidth:main?.offsetWidth,mainHeight:main?.offsetHeight,inlineZoom:main?.style.zoom,computedZoom:css(main)?.zoom,scaledRect:rect(main),textAdjust:css(de)?.webkitTextSizeAdjust,fontLoading:document.fonts?.status??null,webFontReady:document.fonts?.check('21px "Noto Sans JP"')??null},examples:selected.map(({item,e})=>{const c=css(e);let fragments=null;try{const rng=document.createRange();rng.selectNodeContents(e);fragments=rng.getClientRects().length}catch(err){}return {id:item.id,box:rect(item),textBox:rect(e),cssWidth:c?.width,fontSize:c?.fontSize,fontFamily:c?.fontFamily,lineHeight:c?.lineHeight,letterSpacing:c?.letterSpacing,textAdjust:c?.webkitTextSizeAdjust,lineFragments:fragments,characters:e.textContent.length}})};
 }
 function show(){
   document.getElementById('msb-layout-diagnostics')?.remove();
@@ -10675,25 +10683,51 @@ if(new URLSearchParams(location.search).get('msb_diag')==='1'){
   const initialRatio=initialOuter/initialInner;
   const frameTrim=initialRatio>=.93&&initialRatio<=1.07?initialRatio:1;
   const initialDpr=Math.max(.01,Number(window.devicePixelRatio)||1);
-  // v3.16: Firefox can scale both frame and viewport widths, and Brave Shields
-  // can mask outerWidth. In those browsers the frame ratio can stay at 1
-  // even when the page is zoomed. Use the change in DPR instead.
-  const dprZoomBrowser=/Firefox|FxiOS/i.test(navigator.userAgent)||!!navigator.brave;
+  // v3.17: Gecko scales both the outer and inner browser coordinates.
+  // A DPR reference copied from an unrelated zoom level makes 100% appear
+  // as mobile. Never reuse the v3.16 stored reference in Firefox/Waterfox.
+  const geckoZoomBrowser=/Firefox|Waterfox/i.test(navigator.userAgent);
+  const dprZoomBrowser=geckoZoomBrowser||!!navigator.brave;
   const mobileZoomBrowser=/iPad|iPhone|iPod|Android/i.test(navigator.userAgent);
   let dprBase=initialDpr;
-  // Keep the reference within the same tab and origin when following links
-  // or reloading at a non-default page zoom. No permission or tracking.
-  if(dprZoomBrowser&&!mobileZoomBrowser&&window.self===window.top&&!forced){
+  let dprBaseSource='initial';
+  // A fresh Gecko tab may open already zoomed OUT. A DPR below .75 is not
+  // a credible native Windows display scale; use a neutral reference until
+  // the page is opened/reset at normal zoom. Keep the result tab-local.
+  if(geckoZoomBrowser&&!mobileZoomBrowser&&initialDpr<.75){
+    dprBase=1;
+    dprBaseSource='low-dpr-fallback';
+  }
+  // The Brave branch was already working in v3.16; leave its reference
+  // behavior unchanged. Gecko must not restore a stale site-specific value.
+  if(dprZoomBrowser&&!geckoZoomBrowser&&!mobileZoomBrowser&&window.self===window.top&&!forced){
     try{
       const key='msb:browserZoomDprBase:v1';
       const saved=Number(sessionStorage.getItem(key));
       const candidate=initialDpr/saved;
-      if(saved>=.25&&saved<=8&&Number.isFinite(candidate)&&candidate>=.2&&candidate<=5){
-        dprBase=saved;
+      if(saved>=.25&&saved<=8&&Number.isFinite(candidate)&&candidate>=.19&&candidate<=5.05){
+        dprBase=saved;dprBaseSource='tab';
       }else{
         sessionStorage.setItem(key,String(initialDpr));
       }
     }catch{}
+  }
+  // Browser/OS DPI and absolute page zoom are not separately exposed by
+  // Gecko. The optional diagnostic reports the actual reference and mode.
+  // A delivered Ctrl+0 event allows normal-zoom calibration without reload.
+  if(geckoZoomBrowser&&!mobileZoomBrowser&&window.self===window.top&&!forced){
+    window.addEventListener('keydown',e=>{
+      if((e.ctrlKey||e.metaKey)&&!e.altKey&&(e.key==='0'||e.code==='Digit0'||e.code==='Numpad0')){
+        setTimeout(()=>{
+          const d=Number(window.devicePixelRatio);
+          if(Number.isFinite(d)&&d>=.75&&d<=8){
+            dprBase=d;dprBaseSource='reset';
+            window.__msbApplyProfile?.();
+            window.dispatchEvent(new Event('resize'));
+          }
+        },120);
+      }
+    },true);
   }
   function browserZoom(){
     // Published pages embedded elsewhere retain their normal responsive fit.
@@ -10712,9 +10746,15 @@ if(new URLSearchParams(location.search).get('msb_diag')==='1'){
     const inner=Math.max(1,Number(window.innerWidth)||1);
     const outer=Number(window.outerWidth)||0;
     const byFrame=outer/inner/frameTrim;
-    const byDpr=(Number(window.devicePixelRatio)||initialDpr)/dprBase;
-    const dprValid=Number.isFinite(byDpr)&&byDpr>=.2&&byDpr<=5;
-    if(dprZoomBrowser&&dprValid)return byDpr;
+    const currentDpr=Number(window.devicePixelRatio)||initialDpr;
+    const byDpr=currentDpr/dprBase;
+    // DevicePixelRatio is rounded by Gecko, so a real 20% can be
+    // 0.19999999. Never reject that value and fall back to ~100%.
+    const dprValid=Number.isFinite(byDpr)&&byDpr>=.19&&byDpr<=5.05;
+    if((geckoZoomBrowser&&Number.isFinite(byDpr)&&byDpr>0)||(dprZoomBrowser&&dprValid)){
+      const value=Math.max(.2,Math.min(5,byDpr));
+      return Math.abs(value-1)<.002?1:value;
+    }
     // If privacy settings hide the Brave-specific API, both widths still
     // follow the CSS viewport. Use DPR only when frame zoom stays near 1
     // and the width change agrees with the DPR change. Ordinary Chrome/Edge
@@ -10725,6 +10765,7 @@ if(new URLSearchParams(location.search).get('msb_diag')==='1'){
     return dprValid?byDpr:1;
   }
   window.__msbBrowserZoom=browserZoom;
+  window.__msbZoomReference=()=>({gecko:geckoZoomBrowser,dprBase,dprBaseSource,initialDpr,initialInner,initialOuter,innerWidth:window.innerWidth,outerWidth:window.outerWidth,dpr:window.devicePixelRatio,zoom:browserZoom()});
   function landscape(){
     // iPad Safari can retain a stale screen.orientation.type after rotation.
     // Prefer the physical screen dimensions / iOS legacy angle over the webpage
@@ -10748,7 +10789,9 @@ if(new URLSearchParams(location.search).get('msb_diag')==='1'){
     // When zooming *in*, use the visible CSS viewport so the mobile/tablet
     // authored layout reflows instead of keeping the oversized desktop canvas.
     // When zooming *out*, preserve the existing desktop profile and scale.
-    const pageZoom=browserZoom();
+    const detectedZoom=browserZoom();
+    const pageZoom=geckoZoomBrowser&&detectedZoom>=1.595
+      ?Math.round(detectedZoom*1000)/1000:detectedZoom;
     const w=cssWidth*(pageZoom>1.03?1:pageZoom);
     const touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>1;
     const screenW=Number(window.screen?.width)||0,screenH=Number(window.screen?.height)||0;
@@ -10793,7 +10836,19 @@ if(new URLSearchParams(location.search).get('msb_diag')==='1'){
       // semantic parent/child grouping exists, use the authored tablet
       // portrait layout at those browser zoom levels. Keep the stable
       // <=150% PC composition and >=250% mobile profile untouched.
-      if(pageZoom>=2.35)return 'mobile';
+      if(pageZoom>=2.35){
+        if(geckoZoomBrowser&&cssWidth>=1024&&Number(window.devicePixelRatio)<=2.25){
+          // The live viewport contradicts the inferred mobile zoom. Rebase
+          // the suspicious low reference instead of locking a wide desktop
+          // into the phone profile at a normal display scale.
+          const actualDpr=Number(window.devicePixelRatio);
+          if(actualDpr>=.75&&dprBase<.95){
+            dprBase=actualDpr;dprBaseSource='wide-viewport-recovery';
+            return 'desktop';
+          }
+        }
+        return 'mobile';
+      }
       if(pageZoom>1.60)return 'tablet';
       if(cssWidth<=840 || pageZoom>=1.95)return 'tablet';
       if(pageZoom<=1.60 && cssWidth>=680)return 'desktop';
@@ -11514,7 +11569,7 @@ if(new URLSearchParams(location.search).get('msb_diag')==='1'){
    const motionBleedCSS=stretchOnExport?`@media screen{html:not([data-msb-active="tablet"]):not([data-msb-active="tabletLandscape"]) main>.msb-bgfx,html:not([data-msb-active="tablet"]):not([data-msb-active="tabletLandscape"]) main>.msb-bgfx-drift,html:not([data-msb-active="tablet"]):not([data-msb-active="tabletLandscape"]) main>.bg-band>.msb-bgfx,html:not([data-msb-active="tablet"]):not([data-msb-active="tabletLandscape"]) main>.bg-band>.msb-bgfx-drift,html[data-msb-zoom-reflow="true"] main>.msb-bgfx,html[data-msb-zoom-reflow="true"] main>.msb-bgfx-drift,html[data-msb-zoom-reflow="true"] main>.bg-band>.msb-bgfx,html[data-msb-zoom-reflow="true"] main>.bg-band>.msb-bgfx-drift{display:none!important}}`:'';
    const H=codePage?hybridHeight(p,'desktop'):pageHeight('desktop',p),T=codePage?hybridHeight(p,'tablet'):pageHeight('tablet',p),L=codePage?hybridHeight(p,'tabletLandscape'):pageHeight('tabletLandscape',p),M=codePage?hybridHeight(p,'mobile'):pageHeight('mobile',p);
    const googleFonts=getGoogleFontUrl([{...p,elements:[...p.elements,...REGION_KEYS.flatMap(key=>regionPartList(p,key))]}]);
-   return `<!doctype html>\n<html lang="ja">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n${MSB_PUBLIC_PROFILE_BOOT}\n<meta name="generator" content="morhirc Site Builder v3.16">\n<title>${h(seoPageTitle(p))}</title>\n${seoPageDescription(p)?`<meta name="description" content="${attr(seoPageDescription(p))}">\n`:''}${seoCanonical(p)?`<link rel="canonical" href="${attr(seoCanonical(p))}">\n`:''}${faviconLink()}\n${googleFonts?`<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link rel="stylesheet" href="${attr(googleFonts)}">\n`:''}<style>\n*{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}#page-top,.item[id^="anchor-part-"],.bg-band[id^="anchor-section-"]{scroll-margin-top:${showHeader&&headerPosition(hd)!=='normal'?clamp(num(hd.height,62),1,160)+12:12}px}body{margin:0;background:#e9eef4;font-family:${unifiedTextFont()?'"Noto Sans JP",Meiryo,sans-serif':'-apple-system,BlinkMacSystemFont,"Segoe UI",Meiryo,sans-serif'};color:#202936}main{width:100%;max-width:1000px;min-height:${H}px;position:relative;background-color:${attr(p.background||'#ffffff')};${bgCSS}margin:0 auto;overflow:hidden}.bg-band{position:absolute;left:0;width:100%;z-index:0;pointer-events:none}${bandStyles}.item{position:absolute;z-index:2;overflow:visible;overflow-wrap:anywhere}.item-body{display:block;width:100%;height:100%;overflow:hidden;text-decoration:none;color:inherit;transition:transform .18s ease,box-shadow .18s ease}.item-line .item-body{overflow:visible}
+   return `<!doctype html>\n<html lang="ja">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n${MSB_PUBLIC_PROFILE_BOOT}\n<meta name="generator" content="morhirc Site Builder v3.19">\n<title>${h(seoPageTitle(p))}</title>\n${seoPageDescription(p)?`<meta name="description" content="${attr(seoPageDescription(p))}">\n`:''}${seoCanonical(p)?`<link rel="canonical" href="${attr(seoCanonical(p))}">\n`:''}${faviconLink()}\n${googleFonts?`<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link rel="stylesheet" href="${attr(googleFonts)}">\n`:''}<style>\n*{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}#page-top,.item[id^="anchor-part-"],.bg-band[id^="anchor-section-"]{scroll-margin-top:${showHeader&&headerPosition(hd)!=='normal'?clamp(num(hd.height,62),1,160)+12:12}px}body{margin:0;background:#e9eef4;font-family:${unifiedTextFont()?'"Noto Sans JP",Meiryo,sans-serif':'-apple-system,BlinkMacSystemFont,"Segoe UI",Meiryo,sans-serif'};color:#202936}main{width:100%;max-width:1000px;min-height:${H}px;position:relative;background-color:${attr(p.background||'#ffffff')};${bgCSS}margin:0 auto;overflow:hidden}.bg-band{position:absolute;left:0;width:100%;z-index:0;pointer-events:none}${bandStyles}.item{position:absolute;z-index:2;overflow:visible;overflow-wrap:anywhere}.item-body{display:block;width:100%;height:100%;overflow:hidden;text-decoration:none;color:inherit;transition:transform .18s ease,box-shadow .18s ease}.item-line .item-body{overflow:visible}
 /* v2.17: Painted surfaces own their corner clipping. The outer item-body must
    not clip the box-shadow that extends beyond the rounded surface. */
 .item.msb-painted-surface>.fx-motion-enter>.fx-motion-loop>.item-body{overflow:visible}
@@ -12176,6 +12231,44 @@ function msbZoomBridgeMetrics(browserZoom,available){
  const phoneScale=1.08;
  return {pcAt150,mobileText,phoneScale};
 }
+// v3.19: Gecko's browser magnification and the independently authored
+// tablet/mobile type sizes must not be multiplied without a transition.
+// Select the same early prominent text across all three profiles, then
+// fit the entire authored canvas (not its individual parts) to the target.
+function msbGeckoZoomReference(){
+ const candidates=[];
+ for(const item of document.querySelectorAll('main#page-top > .item')){
+  if(!/^(?:heading|text)$/.test(item.getAttribute('data-msb-part-type')||''))continue;
+  const names=['desktop','tablet','mobile'];
+  const sizes=names.map(name=>{
+   const el=item.querySelector('.txt.view-'+name);
+   if(!el||!el.textContent.trim())return 0;
+   return parseFloat(el.dataset.msbOriginalFontSize||el.style.fontSize||getComputedStyle(el).fontSize)||0;
+  });
+  if(sizes.every(n=>n>=8&&n<=200))candidates.push(sizes);
+  if(candidates.length>=12)break;
+ }
+ if(candidates.length){
+  // Authored DOM order favors the first section; anchor to its prominent
+  // heading rather than an unrelated small nav caption or a hidden copy.
+  const first=candidates.slice(0,6).sort((a,b)=>b[0]-a[0])[0];
+  return {desktop:first[0],tablet:first[1],mobile:first[2]};
+ }
+ const result={};
+ for(const name of ['desktop','tablet','mobile'])result[name]=msbProfileMedianTextPx(name);
+ return result;
+}
+function msbGeckoHighZoomScale(profile,zoom,rawWidth,base,reference){
+ const physicalWidth=rawWidth*zoom;
+ const desktopText=reference.desktop||16;
+ const profileText=reference[profile]||desktopText;
+ // Match the working PC160% surface in physical pixels. Increase gradually
+ // even on the 10% Gecko steps, and never let a responsive profile overflow
+ // the available width. A width-limited phone may plateau at high zoom.
+ const pcAt160=desktopText*Math.max(.1,(physicalWidth-81)/1000)*1.6;
+ const target=pcAt160*(1+.35*Math.max(0,zoom-1.6));
+ return Math.max(.01,Math.min(rawWidth/base,target/(profileText*zoom)));
+}
 function msbBridgeTabletSize(browserZoom,available,base){
  const tabletText=msbProfileMedianTextPx('tablet');
  const m=msbZoomBridgeMetrics(browserZoom,available);
@@ -12261,8 +12354,20 @@ function fit(){
   });
   const finePointer=!(matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>1);
   const stagePc=false; // v2.52: disabled the destructive guessed-overlap PC group reflow.
-  const stageMobile=finePointer&&active==='mobile'&&browserZoom>=2.35;
-  root.dataset.msbStepZoom=(stagePc||stageMobile)?'true':'false';
+  const geckoHighZoom=finePointer&&/Firefox|Waterfox/i.test(navigator.userAgent)&&
+    (window.self===window.top||hostPreview)&&browserZoom>1.605&&
+    (active==='tablet'||active==='mobile');
+  const stageMobile=finePointer&&active==='mobile'&&browserZoom>=2.35&&!geckoHighZoom;
+  root.dataset.msbStepZoom=(stagePc||stageMobile||geckoHighZoom)?'true':'false';
+  // Only the compact header's top row is capped; drawer text remains
+  // natively zoomable. Clear the factor immediately on leaving this stage.
+  if(geckoHighZoom){
+    root.dataset.msbGeckoHighZoom='true';
+    root.style.setProperty('--msb-gecko-header-factor',String(Math.min(1,2.35/browserZoom)));
+  }else{
+    delete root.dataset.msbGeckoHighZoom;
+    root.style.removeProperty('--msb-gecko-header-factor');
+  }
   if(stagePc){
     msbStepReflowPc(site,sourceParts.map(e=>({...e,visible:e.visible})),sourceBands,available,browserZoom);
     root.dataset.msbRigidPcZoom='false';
@@ -12302,11 +12407,18 @@ function fit(){
     // No per-part text resizing or collision reflow.  Center the complete
     // canvas; if it exceeds the viewport, initially show its middle.
     const originalPcScale=Math.max(.1,(available*browserZoom-81)/base);
-    const tabletBridge=active==='tablet'&&finePointer&&browserZoom>=1.70&&browserZoom<2.35
+    const tabletBridge=!geckoHighZoom&&active==='tablet'&&finePointer&&browserZoom>=1.70&&browserZoom<2.35
       ?msbBridgeTabletSize(browserZoom,available,base):null;
-    const actualRatio=(rigidPcZoom||rigidPcZoomOut)?originalPcScale:
+    const actualRatio=geckoHighZoom
+      ?msbGeckoHighZoomScale(active,browserZoom,rawAvailable,base,msbGeckoZoomReference()):
+      (rigidPcZoom||rigidPcZoomOut)?originalPcScale:
       tabletBridge!=null?tabletBridge:
       Math.max(.1,Math.min(fittingWidth/base,available/base)*zoomOutFactor);
+    if(geckoHighZoom){
+      site.style.setProperty('width',base+'px','important');
+      site.style.setProperty('max-width','none','important');
+      site.dataset.msbNarrowPhone='false';
+    }
     site.style.zoom='1';
     site.style.transformOrigin='top left';
     site.style.transform='scale('+actualRatio+')';
@@ -12314,7 +12426,7 @@ function fit(){
     // v2.46: center the PAINTED canvas, even when its scaled width exceeds
     // the viewport. A positive-only margin clamps the page to the left edge.
     // A symmetric negative left margin keeps the visual midpoint fixed.
-    site.style.marginLeft=((available-scaledPageWidth)/2)+'px';
+    site.style.marginLeft=(((geckoHighZoom?rawAvailable:available)-scaledPageWidth)/2)+'px';
     site.style.marginRight='0';
     site.style.marginBottom=((actualRatio-1)*site.offsetHeight)+'px';
     root.dataset.msbRigidPcZoom=rigidPcZoom?'true':'false';
@@ -12687,6 +12799,10 @@ html body.editor-open>#landing{display:none!important}
      const initialRatio=initialOuter/initialInner;
      const frameTrim=initialRatio>=.93&&initialRatio<=1.07?initialRatio:1;
      const initialDpr=Math.max(.01,Number(window.devicePixelRatio)||1);
+     // Native PDF landing shell: mirror the public/preview zoom resolver.
+     const shellGecko=/Firefox|Waterfox/i.test(navigator.userAgent);
+     const shellDprBrowser=shellGecko||!!navigator.brave;
+     const shellDprBase=shellGecko&&initialDpr<.75?1:initialDpr;
      window.__msbPreviewBrowserZoom=function(){
        try{
          if(window.self!==window.top){
@@ -12699,9 +12815,13 @@ html body.editor-open>#landing{display:none!important}
        const inner=Math.max(1,Number(window.innerWidth)||1);
        const outer=Number(window.outerWidth)||0;
        const ratio=outer/inner/frameTrim;
+       const dpr=(Number(window.devicePixelRatio)||initialDpr)/shellDprBase;
+       const valid=Number.isFinite(dpr)&&dpr>0;
+       if(shellDprBrowser&&valid)return Math.max(.2,Math.min(5,Math.abs(dpr-1)<.002?1:dpr));
+       if(valid&&Math.abs(dpr-1)>.06&&Math.abs(ratio-1)<.04&&Math.abs(inner*dpr/initialInner-1)<.04)
+         return Math.max(.2,Math.min(5,dpr));
        if(Number.isFinite(ratio)&&ratio>=.2&&ratio<=5)return ratio;
-       const dpr=(Number(window.devicePixelRatio)||initialDpr)/initialDpr;
-       return Number.isFinite(dpr)&&dpr>=.2&&dpr<=5?dpr:1;
+       return valid&&dpr>=.19&&dpr<=5.05?Math.max(.2,Math.min(5,dpr)):1;
      };
      let landingHtml=${siteLiteral};
      const profile=['desktop','tablet','tabletLandscape','mobile','auto'].includes(previewDevice)?previewDevice:'';
@@ -12821,11 +12941,23 @@ const previewInitialInner=Math.max(1,Number(window.innerWidth)||1);
 const previewInitialOuter=Math.max(1,Number(window.outerWidth)||previewInitialInner);
 const previewInitialRatio=previewInitialOuter/previewInitialInner;
 const previewFrameTrim=previewInitialRatio>=.93&&previewInitialRatio<=1.07?previewInitialRatio:1;
+// v3.18: the detached blob preview is itself a host for srcdoc pages.
+// It must use the same DPR-based fallback as the published page.
+const previewGecko=/Firefox|Waterfox/i.test(navigator.userAgent);
+const previewDprBrowser=previewGecko||!!navigator.brave;
+const previewMobile=/iPad|iPhone|iPod|Android/i.test(navigator.userAgent);
+const previewInitialDpr=Math.max(.01,Number(window.devicePixelRatio)||1);
+let previewDprBase=previewGecko&&previewInitialDpr<.75?1:previewInitialDpr;
 window.__msbPreviewBrowserZoom=()=>{
-  if(choice.value!=='desktop')return 1;
+  if(choice.value!=='desktop'||previewMobile)return 1;
   const inner=Math.max(1,Number(window.innerWidth)||1);
   const outer=Math.max(1,Number(window.outerWidth)||inner);
   const ratio=outer/inner/previewFrameTrim;
+  const dpr=(Number(window.devicePixelRatio)||previewInitialDpr)/previewDprBase;
+  const valid=Number.isFinite(dpr)&&dpr>0;
+  if(previewDprBrowser&&valid)return Math.max(.2,Math.min(5,Math.abs(dpr-1)<.002?1:dpr));
+  if(valid&&Math.abs(dpr-1)>.06&&Math.abs(ratio-1)<.04&&Math.abs(inner*dpr/previewInitialInner-1)<.04)
+    return Math.max(.2,Math.min(5,dpr));
   return Number.isFinite(ratio)?Math.max(.2,Math.min(5,ratio)):1;
 };
 let activeFile=initialPage;
