@@ -5,7 +5,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>morhirc Site Builder v3.15 - PDF更新時の旧画面表示防止</title>
+<title>morhirc Site Builder v3.16 - Brave・Firefox公開ページ拡縮対応</title>
 <!-- 2026-11-27: fixes landscape text overlap after automatic text height adjustment -->
 <style>
   :root {font-family: -apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Kaku Gothic ProN",Meiryo,sans-serif; color:#202936; background:#eef1f5; font-size:14px}
@@ -10675,6 +10675,26 @@ if(new URLSearchParams(location.search).get('msb_diag')==='1'){
   const initialRatio=initialOuter/initialInner;
   const frameTrim=initialRatio>=.93&&initialRatio<=1.07?initialRatio:1;
   const initialDpr=Math.max(.01,Number(window.devicePixelRatio)||1);
+  // v3.16: Firefox can scale both frame and viewport widths, and Brave Shields
+  // can mask outerWidth. In those browsers the frame ratio can stay at 1
+  // even when the page is zoomed. Use the change in DPR instead.
+  const dprZoomBrowser=/Firefox|FxiOS/i.test(navigator.userAgent)||!!navigator.brave;
+  const mobileZoomBrowser=/iPad|iPhone|iPod|Android/i.test(navigator.userAgent);
+  let dprBase=initialDpr;
+  // Keep the reference within the same tab and origin when following links
+  // or reloading at a non-default page zoom. No permission or tracking.
+  if(dprZoomBrowser&&!mobileZoomBrowser&&window.self===window.top&&!forced){
+    try{
+      const key='msb:browserZoomDprBase:v1';
+      const saved=Number(sessionStorage.getItem(key));
+      const candidate=initialDpr/saved;
+      if(saved>=.25&&saved<=8&&Number.isFinite(candidate)&&candidate>=.2&&candidate<=5){
+        dprBase=saved;
+      }else{
+        sessionStorage.setItem(key,String(initialDpr));
+      }
+    }catch{}
+  }
   function browserZoom(){
     // Published pages embedded elsewhere retain their normal responsive fit.
     // Only the SiteBuilder preview frame inherits the host browser zoom.
@@ -10688,13 +10708,21 @@ if(new URLSearchParams(location.search).get('msb_diag')==='1'){
         return 1;
       }
     }catch{return 1;}
-    if(/iPad|iPhone|iPod|Android/i.test(navigator.userAgent))return 1;
+    if(mobileZoomBrowser)return 1;
     const inner=Math.max(1,Number(window.innerWidth)||1);
     const outer=Number(window.outerWidth)||0;
     const byFrame=outer/inner/frameTrim;
+    const byDpr=(Number(window.devicePixelRatio)||initialDpr)/dprBase;
+    const dprValid=Number.isFinite(byDpr)&&byDpr>=.2&&byDpr<=5;
+    if(dprZoomBrowser&&dprValid)return byDpr;
+    // If privacy settings hide the Brave-specific API, both widths still
+    // follow the CSS viewport. Use DPR only when frame zoom stays near 1
+    // and the width change agrees with the DPR change. Ordinary Chrome/Edge
+    // frame-zoom detection continues on its existing path.
+    if(dprValid&&Math.abs(byDpr-1)>.06&&Math.abs(byFrame-1)<.04&&
+       Math.abs(inner*byDpr/initialInner-1)<.04)return byDpr;
     if(Number.isFinite(byFrame)&&byFrame>=.2&&byFrame<=5)return byFrame;
-    const byDpr=(Number(window.devicePixelRatio)||initialDpr)/initialDpr;
-    return Number.isFinite(byDpr)&&byDpr>=.2&&byDpr<=5?byDpr:1;
+    return dprValid?byDpr:1;
   }
   window.__msbBrowserZoom=browserZoom;
   function landscape(){
@@ -11486,7 +11514,7 @@ if(new URLSearchParams(location.search).get('msb_diag')==='1'){
    const motionBleedCSS=stretchOnExport?`@media screen{html:not([data-msb-active="tablet"]):not([data-msb-active="tabletLandscape"]) main>.msb-bgfx,html:not([data-msb-active="tablet"]):not([data-msb-active="tabletLandscape"]) main>.msb-bgfx-drift,html:not([data-msb-active="tablet"]):not([data-msb-active="tabletLandscape"]) main>.bg-band>.msb-bgfx,html:not([data-msb-active="tablet"]):not([data-msb-active="tabletLandscape"]) main>.bg-band>.msb-bgfx-drift,html[data-msb-zoom-reflow="true"] main>.msb-bgfx,html[data-msb-zoom-reflow="true"] main>.msb-bgfx-drift,html[data-msb-zoom-reflow="true"] main>.bg-band>.msb-bgfx,html[data-msb-zoom-reflow="true"] main>.bg-band>.msb-bgfx-drift{display:none!important}}`:'';
    const H=codePage?hybridHeight(p,'desktop'):pageHeight('desktop',p),T=codePage?hybridHeight(p,'tablet'):pageHeight('tablet',p),L=codePage?hybridHeight(p,'tabletLandscape'):pageHeight('tabletLandscape',p),M=codePage?hybridHeight(p,'mobile'):pageHeight('mobile',p);
    const googleFonts=getGoogleFontUrl([{...p,elements:[...p.elements,...REGION_KEYS.flatMap(key=>regionPartList(p,key))]}]);
-   return `<!doctype html>\n<html lang="ja">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n${MSB_PUBLIC_PROFILE_BOOT}\n<meta name="generator" content="morhirc Site Builder v3.15">\n<title>${h(seoPageTitle(p))}</title>\n${seoPageDescription(p)?`<meta name="description" content="${attr(seoPageDescription(p))}">\n`:''}${seoCanonical(p)?`<link rel="canonical" href="${attr(seoCanonical(p))}">\n`:''}${faviconLink()}\n${googleFonts?`<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link rel="stylesheet" href="${attr(googleFonts)}">\n`:''}<style>\n*{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}#page-top,.item[id^="anchor-part-"],.bg-band[id^="anchor-section-"]{scroll-margin-top:${showHeader&&headerPosition(hd)!=='normal'?clamp(num(hd.height,62),1,160)+12:12}px}body{margin:0;background:#e9eef4;font-family:${unifiedTextFont()?'"Noto Sans JP",Meiryo,sans-serif':'-apple-system,BlinkMacSystemFont,"Segoe UI",Meiryo,sans-serif'};color:#202936}main{width:100%;max-width:1000px;min-height:${H}px;position:relative;background-color:${attr(p.background||'#ffffff')};${bgCSS}margin:0 auto;overflow:hidden}.bg-band{position:absolute;left:0;width:100%;z-index:0;pointer-events:none}${bandStyles}.item{position:absolute;z-index:2;overflow:visible;overflow-wrap:anywhere}.item-body{display:block;width:100%;height:100%;overflow:hidden;text-decoration:none;color:inherit;transition:transform .18s ease,box-shadow .18s ease}.item-line .item-body{overflow:visible}
+   return `<!doctype html>\n<html lang="ja">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n${MSB_PUBLIC_PROFILE_BOOT}\n<meta name="generator" content="morhirc Site Builder v3.16">\n<title>${h(seoPageTitle(p))}</title>\n${seoPageDescription(p)?`<meta name="description" content="${attr(seoPageDescription(p))}">\n`:''}${seoCanonical(p)?`<link rel="canonical" href="${attr(seoCanonical(p))}">\n`:''}${faviconLink()}\n${googleFonts?`<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link rel="stylesheet" href="${attr(googleFonts)}">\n`:''}<style>\n*{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}#page-top,.item[id^="anchor-part-"],.bg-band[id^="anchor-section-"]{scroll-margin-top:${showHeader&&headerPosition(hd)!=='normal'?clamp(num(hd.height,62),1,160)+12:12}px}body{margin:0;background:#e9eef4;font-family:${unifiedTextFont()?'"Noto Sans JP",Meiryo,sans-serif':'-apple-system,BlinkMacSystemFont,"Segoe UI",Meiryo,sans-serif'};color:#202936}main{width:100%;max-width:1000px;min-height:${H}px;position:relative;background-color:${attr(p.background||'#ffffff')};${bgCSS}margin:0 auto;overflow:hidden}.bg-band{position:absolute;left:0;width:100%;z-index:0;pointer-events:none}${bandStyles}.item{position:absolute;z-index:2;overflow:visible;overflow-wrap:anywhere}.item-body{display:block;width:100%;height:100%;overflow:hidden;text-decoration:none;color:inherit;transition:transform .18s ease,box-shadow .18s ease}.item-line .item-body{overflow:visible}
 /* v2.17: Painted surfaces own their corner clipping. The outer item-body must
    not clip the box-shadow that extends beyond the rounded surface. */
 .item.msb-painted-surface>.fx-motion-enter>.fx-motion-loop>.item-body{overflow:visible}
