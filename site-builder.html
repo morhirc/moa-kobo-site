@@ -5,7 +5,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>morhirc Site Builder v3.14 - 旧HTML受付互換</title>
+<title>morhirc Site Builder v3.15 - PDF更新時の旧画面表示防止</title>
 <!-- 2026-11-27: fixes landscape text overlap after automatic text height adjustment -->
 <style>
   :root {font-family: -apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Kaku Gothic ProN",Meiryo,sans-serif; color:#202936; background:#eef1f5; font-size:14px}
@@ -11486,7 +11486,7 @@ if(new URLSearchParams(location.search).get('msb_diag')==='1'){
    const motionBleedCSS=stretchOnExport?`@media screen{html:not([data-msb-active="tablet"]):not([data-msb-active="tabletLandscape"]) main>.msb-bgfx,html:not([data-msb-active="tablet"]):not([data-msb-active="tabletLandscape"]) main>.msb-bgfx-drift,html:not([data-msb-active="tablet"]):not([data-msb-active="tabletLandscape"]) main>.bg-band>.msb-bgfx,html:not([data-msb-active="tablet"]):not([data-msb-active="tabletLandscape"]) main>.bg-band>.msb-bgfx-drift,html[data-msb-zoom-reflow="true"] main>.msb-bgfx,html[data-msb-zoom-reflow="true"] main>.msb-bgfx-drift,html[data-msb-zoom-reflow="true"] main>.bg-band>.msb-bgfx,html[data-msb-zoom-reflow="true"] main>.bg-band>.msb-bgfx-drift{display:none!important}}`:'';
    const H=codePage?hybridHeight(p,'desktop'):pageHeight('desktop',p),T=codePage?hybridHeight(p,'tablet'):pageHeight('tablet',p),L=codePage?hybridHeight(p,'tabletLandscape'):pageHeight('tabletLandscape',p),M=codePage?hybridHeight(p,'mobile'):pageHeight('mobile',p);
    const googleFonts=getGoogleFontUrl([{...p,elements:[...p.elements,...REGION_KEYS.flatMap(key=>regionPartList(p,key))]}]);
-   return `<!doctype html>\n<html lang="ja">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n${MSB_PUBLIC_PROFILE_BOOT}\n<meta name="generator" content="morhirc Site Builder v3.14">\n<title>${h(seoPageTitle(p))}</title>\n${seoPageDescription(p)?`<meta name="description" content="${attr(seoPageDescription(p))}">\n`:''}${seoCanonical(p)?`<link rel="canonical" href="${attr(seoCanonical(p))}">\n`:''}${faviconLink()}\n${googleFonts?`<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link rel="stylesheet" href="${attr(googleFonts)}">\n`:''}<style>\n*{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}#page-top,.item[id^="anchor-part-"],.bg-band[id^="anchor-section-"]{scroll-margin-top:${showHeader&&headerPosition(hd)!=='normal'?clamp(num(hd.height,62),1,160)+12:12}px}body{margin:0;background:#e9eef4;font-family:${unifiedTextFont()?'"Noto Sans JP",Meiryo,sans-serif':'-apple-system,BlinkMacSystemFont,"Segoe UI",Meiryo,sans-serif'};color:#202936}main{width:100%;max-width:1000px;min-height:${H}px;position:relative;background-color:${attr(p.background||'#ffffff')};${bgCSS}margin:0 auto;overflow:hidden}.bg-band{position:absolute;left:0;width:100%;z-index:0;pointer-events:none}${bandStyles}.item{position:absolute;z-index:2;overflow:visible;overflow-wrap:anywhere}.item-body{display:block;width:100%;height:100%;overflow:hidden;text-decoration:none;color:inherit;transition:transform .18s ease,box-shadow .18s ease}.item-line .item-body{overflow:visible}
+   return `<!doctype html>\n<html lang="ja">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n${MSB_PUBLIC_PROFILE_BOOT}\n<meta name="generator" content="morhirc Site Builder v3.15">\n<title>${h(seoPageTitle(p))}</title>\n${seoPageDescription(p)?`<meta name="description" content="${attr(seoPageDescription(p))}">\n`:''}${seoCanonical(p)?`<link rel="canonical" href="${attr(seoCanonical(p))}">\n`:''}${faviconLink()}\n${googleFonts?`<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link rel="stylesheet" href="${attr(googleFonts)}">\n`:''}<style>\n*{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}#page-top,.item[id^="anchor-part-"],.bg-band[id^="anchor-section-"]{scroll-margin-top:${showHeader&&headerPosition(hd)!=='normal'?clamp(num(hd.height,62),1,160)+12:12}px}body{margin:0;background:#e9eef4;font-family:${unifiedTextFont()?'"Noto Sans JP",Meiryo,sans-serif':'-apple-system,BlinkMacSystemFont,"Segoe UI",Meiryo,sans-serif'};color:#202936}main{width:100%;max-width:1000px;min-height:${H}px;position:relative;background-color:${attr(p.background||'#ffffff')};${bgCSS}margin:0 auto;overflow:hidden}.bg-band{position:absolute;left:0;width:100%;z-index:0;pointer-events:none}${bandStyles}.item{position:absolute;z-index:2;overflow:visible;overflow-wrap:anywhere}.item-body{display:block;width:100%;height:100%;overflow:hidden;text-decoration:none;color:inherit;transition:transform .18s ease,box-shadow .18s ease}.item-line .item-body{overflow:visible}
 /* v2.17: Painted surfaces own their corner clipping. The outer item-body must
    not clip the box-shadow that extends beyond the rounded surface. */
 .item.msb-painted-surface>.fx-motion-enter>.fx-motion-loop>.item-body{overflow:visible}
@@ -12627,6 +12627,17 @@ window.addEventListener('resize',fit,{passive:true});window.addEventListener('ms
    const imported=String(pdfResource.htmlCode||'');
    const nativeHtml=['landing','fileInput','editor','pdfCanvas'].every(id=>new RegExp('\\bid\\s*=\\s*["\']'+id+'["\']','i').test(imported))&&/<\/body>\s*<\/html>\s*$/i.test(imported)
      ?imported:msbDecodeBase64Utf8(MSB_NATIVE_PDF_HTML_B64);
+   // v3.15: suppress the native entry page from the very first paint.
+   // Preserve its DOM until the editor has initialized; the bridge will
+   // replace the old entrance with SiteBuilder's iframe as before.
+   const landingGuard=`<style id="msb-native-pdf-landing-guard">
+html body:not(.editor-open)>header,html body:not(.editor-open)>#editor{display:none!important}
+html body:not(.editor-open)>#landing{display:block!important;height:100dvh!important;min-height:0!important;margin:0!important;padding:0!important;width:100%!important;align-items:initial!important;justify-content:initial!important;background:#fff!important}
+html body:not(.editor-open)>#landing>:not(#msbSiteBuilderLanding){display:none!important}
+html body:not(.editor-open)>#landing>#msbSiteBuilderLanding{display:block!important;width:100%!important;height:100dvh!important;min-height:0!important;margin:0!important;border:0!important}
+html body.editor-open>#landing{display:none!important}
+</style>`;
+   const guardedNative=/<head(?:\s[^>]*)?>/i.test(nativeHtml)?nativeHtml.replace(/<head(?:\s[^>]*)?>/i,match=>match+landingGuard):nativeHtml.replace(/<body(?:\s[^>]*)?>/i,match=>landingGuard+match);
    const nativeTargetLiteral=JSON.stringify(String(pdfResource.id)).replace(/</g,'\\u003c');
    const pickerScript=`<script>window.__msbNativePdfTarget=${nativeTargetLiteral};`+'<'+'/script>';
    builderPage=builderPage.replace(/<head(\s[^>]*)?>/i,match=>match+pickerScript);
@@ -12672,9 +12683,6 @@ window.addEventListener('resize',fit,{passive:true});window.addEventListener('ms
      frame.srcdoc=landingHtml;
      landing.replaceChildren(frame);
      landing.style.cssText='display:block;min-height:100dvh;padding:0;margin:0;width:100%';
-     const extra=document.createElement('style');
-     extra.textContent='body:not(.editor-open)>header{display:none!important}body:not(.editor-open) #landing{display:block!important;height:100dvh!important;min-height:0!important;margin:0!important;padding:0!important;width:100%!important;align-items:initial!important;justify-content:initial!important}#msbSiteBuilderLanding{display:block!important;width:100%!important;height:100dvh!important;min-height:0!important;margin:0!important;border:0!important}body.editor-open #landing{display:none!important}';
-     document.head.appendChild(extra);
      window.__msbShowLayoutDiagnostics=()=>frame.contentWindow?.__msbShowLayoutDiagnostics?.();
      window.__msbLayoutMetrics=()=>frame.contentWindow?.__msbLayoutMetrics?.();
      window.addEventListener('message',function(event){
@@ -12697,7 +12705,7 @@ window.addEventListener('resize',fit,{passive:true});window.addEventListener('ms
      });
    })();`+'<'+'/script>';
    // The native editor and its full script execute exactly once, unchanged.
-   return nativeHtml.replace(/<\/body>\s*<\/html>\s*$/i,bridge+'</body></html>');
+   return guardedNative.replace(/<\/body>\s*<\/html>\s*$/i,bridge+'</body></html>');
  }
  const MSB_IMAGE_SLIDES_SCRIPT=`<script>(function(){
  const roots=Array.from(document.querySelectorAll('[data-msb-image-slides]'));
