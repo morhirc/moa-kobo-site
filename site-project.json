@@ -7815,7 +7815,7 @@
           "linkType": "url",
           "linkPageId": "",
           "linkAnchorTarget": "top",
-          "newTab": false,
+          "newTab": true,
           "hoverText": "",
           "hoverLift": false,
           "fxHover": "zoom",
